@@ -1,13 +1,14 @@
 # This workflow will build a package using Maven and then publish it to GitHub packages when a release is created
 # For more information see: https://github.com/actions/setup-java/blob/main/docs/advanced-usage.md#apache-maven-with-a-settings-path
 
-name: Maven Package
+name: Maven Deploy
 
 on:
-  release:
-    types: [published]
-  push:
-    branches: [develop]
+  workflow_dispatch:
+    inputs:
+      releaseversion:
+        description: 'Release version'
+        required: true
 
 jobs:
   build:
@@ -31,15 +32,9 @@ jobs:
         server-password: NEXUS_PASSWORD
         gpg-private-key: ${{ secrets.MAVEN_PGP_SECRET_KEY }}
         gpg-passphrase: MAVEN_PGP_PASSPHRASE
-    - name: Get the version
-      id: get_version
-      if: ${{ github.event_name == 'release' }}
-      run: echo "VERSION=${GITHUB_REF/refs\/tags\//}" >> $GITHUB_OUTPUT
-      shell: bash
     - name: Set version
-      if: ${{ github.event_name == 'release' }}
       run: |
-        mvn versions:set -DnewVersion=${{ steps.get_version.outputs.VERSION }}
+        mvn versions:set -DnewVersion=${{ github.event.inputs.releaseversion }}
         mvn --no-transfer-progress versions:commit
     - name: Publish to Nexus
       env:
@@ -47,6 +42,11 @@ jobs:
         NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
         NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
       run: mvn --no-transfer-progress --batch-mode clean deploy -P release
-    - name: Increment version number
-      if: ${{ github.event_name == 'release' }}
-      run: mvn -B release:prepare
+    - name: Create GitHub Release
+      id: create_release
+      uses: actions/create-release@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      with:
+        tag_name: ${{ github.event.inputs.releaseversion }}
+        release_name: ${{ github.event.inputs.releaseversion }}
