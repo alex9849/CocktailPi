@@ -393,6 +393,8 @@ export default {
       none: 'Ingen',
       default_glass_headline: 'Standardglas:',
       description_headline: 'Beskrivelse:',
+      glass_headline: 'Glas',
+      alcohol_headline: 'Alkoholindhold',
       notifications: {
         recipe_deleted: 'Opskrift slettet succesfuldt'
       },
