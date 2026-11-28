@@ -516,6 +516,11 @@ public class TransferService {
                 IngredientDto.Response.Detailed dto = ingredientsToImport.get(i);
                 byte[] image = readImageFromExport(importId, "ingredient_images", dto.getId());
                 IngredientDto.Request.Create dtoCreate = IngredientDto.Request.Create.fromDetailedDto(dto);
+                // The parent group id refers to the exporting database. Parents are imported before their
+                // children (see collectIngredientTree), so the new id is already known.
+                if (dtoCreate.getParentGroupId() != null) {
+                    dtoCreate.setParentGroupId(oldIngredientToNewIngredientIdMap.get(dtoCreate.getParentGroupId()));
+                }
                 Ingredient ingredient = ingredientService.fromDto(dtoCreate);
                 Ingredient existingIngredient = ingredientService.getByName(ingredient.getName());
                 if (existingIngredient != null) {

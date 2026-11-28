@@ -37,7 +37,7 @@ public class LoadCellReader extends Thread implements ILoadCellReader {
                     synchronized (taskMap) {
                         if(arrayFilled && taskMap.containsKey(dataPointIdx)) {
                             for(Request request : taskMap.get(dataPointIdx)) {
-                                request.future.complete(mean(request.rounds));
+                                request.future.complete(mean(request.rounds, dataPointIdx));
                             }
                             taskMap.remove(dataPointIdx);
                         }
@@ -76,8 +76,12 @@ public class LoadCellReader extends Thread implements ILoadCellReader {
         this.join();
     }
 
-    private long mean(int rounds) {
-        int rangeMin = (dataPointIdx - rounds + 1) % dataPoints.length;
+    /**
+     * @param newestIdx index of the newest sample in the ring buffer
+     * @return the median of the {@code rounds} newest samples
+     */
+    private long mean(int rounds, int newestIdx) {
+        int rangeMin = (newestIdx - rounds + 1) % dataPoints.length;
         if(rangeMin < 0) {
             rangeMin += dataPoints.length;
         }
@@ -103,7 +107,9 @@ public class LoadCellReader extends Thread implements ILoadCellReader {
             }
             if(arrayFilled) {
                 CompletableFuture<Long> future = new CompletableFuture<>();
-                future.complete(mean(rounds));
+                // dataPointIdx already points to the next slot to write, which holds the oldest sample
+                int newestIdx = (dataPointIdx - 1 + dataPoints.length) % dataPoints.length;
+                future.complete(mean(rounds, newestIdx));
                 return future;
             }
             List<Request> list = taskMap.computeIfAbsent(dataPoints.length - 1, k -> new ArrayList<>());
