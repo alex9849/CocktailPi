@@ -73,8 +73,8 @@
 </template>
 
 <script>
-import CIngredientSelector from 'components/CIngredientSelector'
-import IngredientService from 'src/services/ingredient.service'
+import CIngredientSelector from '@/components/CIngredientSelector.vue'
+import IngredientService from '@/services/ingredient.service.js'
 export default {
   name: 'CMakeCocktailDialogIngredientGroupReplacementsCard',
   components: { CIngredientSelector },

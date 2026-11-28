@@ -107,10 +107,10 @@
 
 <script>
 import { mdiDelete, mdiRestart, mdiPencilOutline } from '@mdi/js'
-import GpioService from 'src/services/gpio.service'
+import GpioService from '@/services/gpio.service.js'
 import { mapGetters } from 'vuex'
-import { complementColor } from 'src/mixins/utils'
-import { i2cExpanderBoardTypes } from 'src/mixins/constants'
+import { complementColor } from '@/mixins/utils.js'
+import { i2cExpanderBoardTypes } from '@/mixins/constants.js'
 export default {
   name: 'CGpioExpanderExpansionItem',
   mixins: [i2cExpanderBoardTypes],

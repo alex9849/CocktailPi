@@ -44,8 +44,8 @@
 </template>
 
 <script>
-import CIngredientManagement from 'components/CIngredientManagement'
-import CIngredientGroupManagement from 'components/CIngredientGroupManagement'
+import CIngredientManagement from '@/components/CIngredientManagement.vue'
+import CIngredientGroupManagement from '@/components/CIngredientGroupManagement.vue'
 import { mdiInformation } from '@mdi/js'
 
 export default {

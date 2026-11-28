@@ -204,13 +204,13 @@
 
 <script>
 import { maxLength, minLength, required } from '@vuelidate/validators'
-import CollectionService, { collectionDtoMapper } from 'src/services/collection.service'
+import CollectionService, { collectionDtoMapper } from '@/services/collection.service.js'
 import { mdiDelete, mdiPlusCircleOutline } from '@mdi/js'
-import TopButtonArranger from 'components/TopButtonArranger'
-import CQuestion from 'components/CQuestion'
-import CEditDialog from 'components/CEditDialog'
-import CRecipeSelector from 'components/CRecipeSelector'
-import CRecipeSearchList from 'components/CRecipeSearchList'
+import TopButtonArranger from '@/components/TopButtonArranger.vue'
+import CQuestion from '@/components/CQuestion.vue'
+import CEditDialog from '@/components/CEditDialog.vue'
+import CRecipeSelector from '@/components/CRecipeSelector.vue'
+import CRecipeSearchList from '@/components/CRecipeSearchList.vue'
 import useVuelidate from '@vuelidate/core'
 import { mapGetters } from 'vuex'
 

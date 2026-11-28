@@ -160,11 +160,11 @@
 
 <script>
 
-import GlassService from 'src/services/glass.service'
+import GlassService from '@/services/glass.service.js'
 import { mdiMinus, mdiMinusThick, mdiPlus, mdiPlusThick, mdiSwapHorizontalBold } from '@mdi/js'
 import { mapGetters } from 'vuex'
-import { calcTextColor, complementColor } from 'src/mixins/utils'
-import WebsocketService from 'src/services/websocket.service'
+import { calcTextColor, complementColor } from '@/mixins/utils.js'
+import WebsocketService from '@/services/websocket.service.js'
 
 export default {
   name: 'CMakeCocktailDialogAmountToProduce',

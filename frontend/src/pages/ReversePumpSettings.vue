@@ -120,10 +120,10 @@
 </template>
 
 <script>
-import CGpioSelector from 'components/CGpioSelector.vue'
+import CGpioSelector from '@/components/CGpioSelector.vue'
 import useVuelidate from '@vuelidate/core'
 import { mapActions, mapGetters } from 'vuex'
-import PumpSettingsService from 'src/services/pumpsettings.service'
+import PumpSettingsService from '@/services/pumpsettings.service.js'
 import { maxValue, minValue, required, requiredIf } from '@vuelidate/validators'
 
 export default {

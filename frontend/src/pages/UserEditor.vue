@@ -111,7 +111,7 @@
 </template>
 
 <script>
-import UserService from '../services/user.service'
+import UserService from '../services/user.service.js'
 import { mapActions, mapGetters } from 'vuex'
 import useVuelidate from '@vuelidate/core'
 import { mdiEye, mdiEyeOff } from '@mdi/js'

@@ -236,9 +236,9 @@
 import { mdiCallSplit, mdiDelete, mdiPencilOutline, mdiPlusCircleOutline, mdiDrag } from '@mdi/js'
 import draggable from 'vuedraggable'
 import cloneDeep from 'lodash/cloneDeep'
-import CEditDialog from 'components/CEditDialog'
-import ProductionStepListEditor from 'components/ProductionStepListEditor'
-import { calcTextColor, complementColor, isDark } from 'src/mixins/utils'
+import CEditDialog from '@/components/CEditDialog.vue'
+import ProductionStepListEditor from '@/components/ProductionStepListEditor.vue'
+import { calcTextColor, complementColor, isDark } from '@/mixins/utils.js'
 
 export default {
   name: 'IngredientList',

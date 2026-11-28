@@ -63,7 +63,7 @@
 import useVuelidate from '@vuelidate/core'
 import { maxLength, maxValue, minValue, required } from '@vuelidate/validators'
 import { mdiReload } from '@mdi/js'
-import PumpSettingsService from 'src/services/pumpsettings.service'
+import PumpSettingsService from '@/services/pumpsettings.service.js'
 
 export default {
   name: 'CGlassForm',

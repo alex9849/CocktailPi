@@ -66,8 +66,8 @@
 <script>
 import { defineComponent } from 'vue'
 import { mdiProgressClock, mdiPump, mdiPipeValve } from '@mdi/js'
-import { stepperMotor } from 'src/services/svg.service'
-import PumpService from 'src/services/pump.service'
+import { stepperMotor } from '@/services/svg.service.js'
+import PumpService from '@/services/pump.service.js'
 
 export default defineComponent({
   name: 'CPumpSetupTypeSelector',

@@ -52,8 +52,8 @@
 
 <script>
 
-import IngredientProductionStepForm from './IngredientProductionStepForm'
-import WrittenInstructionProductionStepForm from 'components/WrittenInstructionProductionStepForm'
+import IngredientProductionStepForm from './IngredientProductionStepForm.vue'
+import WrittenInstructionProductionStepForm from '@/components/WrittenInstructionProductionStepForm.vue'
 import { mdiCupWater, mdiPencilOutline } from '@mdi/js'
 
 export default {

@@ -30,9 +30,9 @@
 </template>
 
 <script>
-import CSimpleRecipeCard from 'components/CSimpleRecipeCard'
-import CMakeCocktailDialog from 'components/CMakeCocktailDialog'
-import RecipeService from 'src/services/recipe.service'
+import CSimpleRecipeCard from '@/components/CSimpleRecipeCard.vue'
+import CMakeCocktailDialog from '@/components/CMakeCocktailDialog.vue'
+import RecipeService from '@/services/recipe.service.js'
 export default {
   name: 'CSimpleRecipeList',
   components: { CMakeCocktailDialog, CSimpleRecipeCard },

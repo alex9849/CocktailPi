@@ -130,7 +130,7 @@
 
 <script>
 
-import GpioService from 'src/services/gpio.service'
+import GpioService from '@/services/gpio.service.js'
 import { mdiCloseCircle } from '@mdi/js'
 
 export default {

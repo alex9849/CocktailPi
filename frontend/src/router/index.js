@@ -1,13 +1,13 @@
-import { defineRouter } from '#q-app/wrappers'
+import { defineRouter } from '#q-app'
 import { createRouter, createMemoryHistory, createWebHistory, createWebHashHistory } from 'vue-router'
 import routes from './routes.js'
 import { store } from '../store/index.js'
 
-// Quasar CLI (app-webpack v4) no longer passes the Vuex store to the router, so it is imported directly
+// Quasar CLI (app-vite v3) does not pass the Vuex store to the router, so it is imported directly
 export default defineRouter(function (/* { ssrContext } */) {
-  const createHistory = process.env.SERVER
+  const createHistory = import.meta.env.QUASAR_SERVER
     ? createMemoryHistory
-    : process.env.VUE_ROUTER_MODE === 'history' ? createWebHistory : createWebHashHistory
+    : import.meta.env.QUASAR_VUE_ROUTER_MODE === 'history' ? createWebHistory : createWebHashHistory
 
   const Router = createRouter({
     scrollBehavior (to, from, savedPosition) {
@@ -24,7 +24,7 @@ export default defineRouter(function (/* { ssrContext } */) {
     // Leave this as is and make changes in quasar.conf.js instead!
     // quasar.conf.js -> build -> vueRouterMode
     // quasar.conf.js -> build -> publicPath
-    history: createHistory(process.env.MODE === 'ssr' ? void 0 : process.env.VUE_ROUTER_BASE)
+    history: createHistory(import.meta.env.QUASAR_VUE_ROUTER_BASE)
   })
 
   // Role-based access: routes declare the required admin level in meta.reqLevel (see routes.js).

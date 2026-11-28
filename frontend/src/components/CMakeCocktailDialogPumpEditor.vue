@@ -127,7 +127,7 @@
                 >
                   <div class="q-gutter-xs row">
                     <q-icon class="text-white">
-                      <img style="filter: brightness(0) invert(1);" src="~assets/icons/refill-bottle.svg"/>
+                      <img style="filter: brightness(0) invert(1);" src="~@/assets/icons/refill-bottle.svg"/>
                     </q-icon>
                     <p>
                       {{ $t('component.make_cocktail_pump_editor.pump_table.refill_btn_label') }}
@@ -185,15 +185,15 @@
 </template>
 
 <script>
-import PumpService, { pumpDtoMapper } from 'src/services/pump.service'
+import PumpService, { pumpDtoMapper } from '@/services/pump.service.js'
 import { mapGetters } from 'vuex'
-import CIngredientSelector from 'components/CIngredientSelector'
-import CPumpUpButton from 'components/CPumpUpButton'
-import CPumpTurnOnOffButton from 'components/CPumpTurnOnOffButton'
-import CPumpedUpIconButton from 'components/CPumpedUpIconButton'
-import WebsocketService from 'src/services/websocket.service'
+import CIngredientSelector from '@/components/CIngredientSelector.vue'
+import CPumpUpButton from '@/components/CPumpUpButton.vue'
+import CPumpTurnOnOffButton from '@/components/CPumpTurnOnOffButton.vue'
+import CPumpedUpIconButton from '@/components/CPumpedUpIconButton.vue'
+import WebsocketService from '@/services/websocket.service.js'
 import { mdiProgressClock, mdiPump, mdiPipeValve } from '@mdi/js'
-import { stepperMotor } from 'src/services/svg.service'
+import { stepperMotor } from '@/services/svg.service.js'
 
 export default {
   name: 'CMakeCocktailDialogPumpEditor',

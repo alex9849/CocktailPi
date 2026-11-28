@@ -95,10 +95,10 @@
 <script>
 import { mapGetters } from 'vuex'
 import { mdiAlertOutline, mdiCheckBold, mdiMagnify, mdiStop, mdiTimerSandEmpty } from '@mdi/js'
-import CocktailService from '../services/cocktail.service'
-import CRecipeCard from './CRecipeCard'
-import CCocktailProgressBar from 'components/CCocktailProgressBar'
-import CCocktailProductionManualStepCard from 'components/CCocktailProductionManualStepCard'
+import CocktailService from '../services/cocktail.service.js'
+import CRecipeCard from './CRecipeCard.vue'
+import CCocktailProgressBar from '@/components/CCocktailProgressBar.vue'
+import CCocktailProductionManualStepCard from '@/components/CCocktailProductionManualStepCard.vue'
 
 export default {
   name: 'Circular-Cocktail-Progress',

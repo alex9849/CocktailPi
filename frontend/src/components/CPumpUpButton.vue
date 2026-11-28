@@ -16,7 +16,7 @@
 
 <script>
 import { mdiReply, mdiShare } from '@mdi/js'
-import PumpService from 'src/services/pump.service'
+import PumpService from '@/services/pump.service.js'
 import { mapGetters } from 'vuex'
 
 export default {

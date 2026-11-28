@@ -14,10 +14,10 @@
 
 <script>
 
-import { store } from '../store'
-import AppSocket from 'components/AppSocket'
-import AppQrLink from 'components/AppQrLink.vue'
-import AppDonationDisclaimer from 'components/AppDonationDisclaimer.vue'
+import { store } from '../store/index.js'
+import AppSocket from '@/components/AppSocket.vue'
+import AppQrLink from '@/components/AppQrLink.vue'
+import AppDonationDisclaimer from '@/components/AppDonationDisclaimer.vue'
 
 export default {
   name: 'LoggedInLayout',

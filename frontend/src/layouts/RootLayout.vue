@@ -8,7 +8,7 @@
 
 <script>
 import { mapMutations } from 'vuex'
-import store from '../store'
+import store from '../store/index.js'
 import { setupKeyboard } from '../services/keyboard/content/keyboard/keyboardScript.js'
 
 export default {

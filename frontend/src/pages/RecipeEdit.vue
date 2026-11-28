@@ -160,13 +160,13 @@
 </template>
 
 <script>
-import RecipeService, { recipeDtoMapper } from '../services/recipe.service'
-import IngredientList from 'components/IngredientList.vue'
+import RecipeService, { recipeDtoMapper } from '../services/recipe.service.js'
+import IngredientList from '@/components/IngredientList.vue'
 import useVuelidate from '@vuelidate/core'
 import { maxLength, minLength, required } from '@vuelidate/validators'
 import { mapGetters } from 'vuex'
-import Recipe from 'src/models/Recipe'
-import GlassService from 'src/services/glass.service'
+import Recipe from '@/models/Recipe.js'
+import GlassService from '@/services/glass.service.js'
 
 export default {
   name: 'RecipeEdit',

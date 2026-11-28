@@ -22,7 +22,7 @@
       </div>
     </div>
     <div class="col-0 col-sm-6 row justify-center">
-      <img style="height: 90vh; max-width: inherit; object-fit: contain" src="~assets/cocktailfaces/orange_juice_character_6.svg">
+      <img style="height: 90vh; max-width: inherit; object-fit: contain" src="~@/assets/cocktailfaces/orange_juice_character_6.svg">
     </div>
   </div>
 </template>

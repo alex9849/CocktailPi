@@ -26,10 +26,10 @@
 </template>
 
 <script>
-import CQHeadlinedCard from 'components/CQHeadlinedCard'
+import CQHeadlinedCard from '@/components/CQHeadlinedCard.vue'
 import { mdiClose, mdiCheck } from '@mdi/js'
 import CMakeCocktailDialogIngredientGroupReplacementsCard
-  from 'components/CMakeCocktailDialogIngredientGroupReplacementsCard'
+  from '@/components/CMakeCocktailDialogIngredientGroupReplacementsCard.vue'
 export default {
   name: 'CMakeCocktailDialogIngredientGroupReplacements',
   components: { CMakeCocktailDialogIngredientGroupReplacementsCard, CQHeadlinedCard },

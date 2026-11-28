@@ -1,4 +1,4 @@
-import AuthService from 'src/services/auth.service.js'
+import AuthService from '@/services/auth.service.js'
 import { mapActions, mapGetters, mapMutations } from 'vuex'
 
 export const logback = {
