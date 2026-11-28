@@ -169,8 +169,8 @@
             v-if="pump.type === 'dc'"
             :time-per-cl-in-ms="pump.timePerClInMs"
             @update:time-per-cl-in-ms="setPumpAttr('timePerClInMs', pump.timePerClInMs, $event, $event === '')"
-            :time-per-cl-in-ms-error-msg-error-msg="attrState.timePerClInMs.errorMsg"
-            :time-per-cl-in-ms-loading-loading="attrState.timePerClInMs.loading"
+            :time-per-cl-in-ms-error-msg="attrState.timePerClInMs.errorMsg"
+            :time-per-cl-in-ms-loading="attrState.timePerClInMs.loading"
           />
           <c-pump-setup-valve-calibration
             v-if="pump.type === 'valve'"

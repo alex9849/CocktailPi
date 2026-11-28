@@ -186,6 +186,29 @@ class CocktailFactoryTest {
         assertThatThrownBy(() -> factory.cancelCocktail(false)).isInstanceOf(IllegalStateException.class);
     }
 
+    /**
+     * Regression: between two steps the factory pauses for 300 ms. A cancellation during that pause made the
+     * factory start the next (already cancelled) worker, which threw an IllegalStateException.
+     */
+    @Test
+    void cancellingBetweenTwoStepsDoesNotStartTheNextStep() throws Exception {
+        CocktailFactory factory = new CocktailFactory(feasible(instruction("Shake"), instruction("Serve")),
+                null, Set.of(), null);
+        factory.makeCocktail();
+        List<Throwable> errors = Collections.synchronizedList(new ArrayList<>());
+        Thread finishingStep = new Thread(factory::continueProduction); // runs the 300 ms pause
+        finishingStep.setUncaughtExceptionHandler((t, e) -> errors.add(e));
+
+        finishingStep.start();
+        Thread.sleep(100);
+        factory.cancelCocktail(false);
+        finishingStep.join(2000);
+
+        assertThat(errors).isEmpty();
+        assertThat(factory.getCocktailprogress().getState()).isEqualTo(CocktailProgress.State.CANCELLED);
+        assertThat(workers(factory).get(1).isStarted()).isFalse();
+    }
+
     @Test
     void neededAmountIsSummedUpPerIngredientOverAllSteps() {
         AutomatedIngredient juice = automated("Juice");
