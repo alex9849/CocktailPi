@@ -41,7 +41,15 @@ The installer asks for
 
 It updates the system, installs Java and all other dependencies, downloads the
 [latest release](https://github.com/alex9849/CocktailPi/releases/latest) into `/root/cocktailpi` and
-registers CocktailPi as the autostart service `cocktailpi` (`service cocktailpi status|restart`).
+registers CocktailPi as the systemd service `cocktailpi`, which starts automatically on boot.
+
+Useful commands (as root):
+
+```bash
+systemctl status cocktailpi     # is it running?
+systemctl restart cocktailpi    # restart CocktailPi
+tail -f /var/log/cocktailpi.log # follow the log
+```
 
 ::: tip
 Depending on your Pi it can take a moment after boot until the web UI is reachable.

@@ -43,7 +43,7 @@ if __name__ == "__main__":
     with urllib.request.urlopen(releases_url) as request:
         releases = json.loads(request.read().decode())
 
-    os.system("service cocktailpi stop")
+    os.system("systemctl stop cocktailpi")
 
     # Backup database
     if os.path.exists(f"./db-backup/{args.current_version}"):
@@ -85,12 +85,12 @@ if __name__ == "__main__":
                 break
 
     if not current_version_found:
-        os.system("service cocktailpi start")
+        os.system("systemctl start cocktailpi")
         print("Current version not found!")
         exit(1)
 
     if installation_candidate_url == None:
-        os.system("service cocktailpi start")
+        os.system("systemctl start cocktailpi")
         print("Couldn't find installation candidate!")
         exit(1)
 
