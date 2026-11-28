@@ -1,0 +1,16 @@
+# Render Blueprint for the public CocktailPi demo (https://demo.cocktailpi.org).
+# Runs the prebuilt demo image from Docker Hub (built from script/demo/Dockerfile on every release).
+# The release workflow triggers a redeploy via the RENDER_DEPLOY_HOOK_URL secret.
+services:
+  - type: web
+    name: cocktailpi-demo
+    runtime: image
+    image:
+      url: docker.io/alex9849/cocktailpi:latest
+    plan: free
+    region: frankfurt
+    envVars:
+      - key: PORT
+        value: "8080"
+    domains:
+      - demo.cocktailpi.org
