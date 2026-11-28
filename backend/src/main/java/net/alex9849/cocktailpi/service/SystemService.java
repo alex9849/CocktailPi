@@ -77,6 +77,12 @@ public class SystemService {
     @Value("${alex9849.app.build.version}")
     private String appVersion; // = "1.0.0";
 
+    @Value("${alex9849.app.releasesUrl:https://api.github.com/repos/alex9849/CocktailPi/releases}")
+    private String releasesUrl;
+
+    @Value("${alex9849.app.updaterHealthTimeout:300}")
+    private int updaterHealthTimeout;
+
     @Autowired
     private PumpMaintenanceService pumpUpService;
 
@@ -93,6 +99,9 @@ public class SystemService {
     private WebSocketService webSocketService;
     @Autowired
     private AuthService authService;
+
+    @Autowired
+    private org.springframework.core.env.Environment environment;
 
     public void shutdown(boolean isRestart) throws IOException {
         if(isDemoMode) {
@@ -460,17 +469,37 @@ public class SystemService {
         return version;
     }
 
+    /**
+     * All releases, newest first. The GitHub API pages its results (30 per page by default), so all pages are read -
+     * otherwise installations older than the newest page could never find their own version and update.
+     */
+    private List<JsonNode> fetchAllReleases(ObjectMapper mapper) throws IOException {
+        final int pageSize = 100;
+        List<JsonNode> releases = new ArrayList<>();
+        for (int page = 1; page <= 100; page++) {
+            URL pageUrl = new URL(releasesUrl + "?per_page=" + pageSize + "&page=" + page);
+            JsonNode pageContent;
+            try (InputStream releasesStream = pageUrl.openStream()) {
+                pageContent = mapper.readTree(releasesStream);
+            }
+            if (!pageContent.isArray() || pageContent.isEmpty()) {
+                break;
+            }
+            releases.addAll(pageContent.values());
+            if (pageContent.size() < pageSize) {
+                break;
+            }
+        }
+        return releases;
+    }
+
     public CheckUpdateResult checkUpdate() {
         ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
         CheckUpdateResult cuResult = new CheckUpdateResult();
         cuResult.setCurrentVersion(this.appVersion);
 
         try {
-            URL releasesUrl = new URL("https://api.github.com/repos/alex9849/CocktailPi/releases");
-            Iterator<JsonNode> releases;
-            try (InputStream releasesStream = releasesUrl.openStream()) {
-                releases = mapper.readTree(releasesStream).values().iterator();
-            }
+            Iterator<JsonNode> releases = fetchAllReleases(mapper).iterator();
 
             String newestCandidateTag = null;
             boolean ownTagFound = false;
@@ -529,7 +558,14 @@ public class SystemService {
         filePermissions.add(PosixFilePermission.OWNER_WRITE);
         filePermissions.add(PosixFilePermission.OWNER_EXECUTE);
         Files.setPosixFilePermissions(updaterFile.toPath(), filePermissions);
-        Process process = Runtime.getRuntime().exec("python3 updater.py -c " + this.appVersion + " -f " + jarFile.getName());
+        String port = environment.getProperty("local.server.port", environment.getProperty("server.port", "8080"));
+        new ProcessBuilder("python3", updaterFile.getAbsolutePath(),
+                "-c", this.appVersion, "-f", jarFile.getName(), "--port", port,
+                "--releases-url", releasesUrl, "--health-timeout", String.valueOf(updaterHealthTimeout))
+                .directory(parentDir)
+                .redirectErrorStream(true)
+                .redirectOutput(ProcessBuilder.Redirect.appendTo(new File(parentDir, "updater.log")))
+                .start();
 
     }
 }

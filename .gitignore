@@ -50,3 +50,6 @@ cocktailpi-data.db*
 docs/node_modules/
 docs/.vitepress/dist/
 docs/.vitepress/cache/
+
+# Installer tests (.github/installer-test)
+installer-test-artifacts/
