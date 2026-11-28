@@ -86,6 +86,11 @@ public class CocktailFactory {
                     Thread.sleep(300);
                 } catch (InterruptedException e) {
                     new Thread(() -> this.cancelCocktail(true)).start();
+                    return;
+                }
+                if (this.isCanceled() || this.isFinished()) {
+                    // cancelled during the pause between the steps
+                    return;
                 }
                 nextWorker.start();
             });
