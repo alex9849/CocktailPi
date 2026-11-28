@@ -25,10 +25,10 @@
 </template>
 
 <script>
-import CollectionService from 'src/services/collection.service'
-import SimpleRecipesSearchList from 'components/SimpleRecipesSearchList'
+import CollectionService from '@/services/collection.service.js'
+import SimpleRecipesSearchList from '@/components/SimpleRecipesSearchList.vue'
 import { mdiAlert } from '@mdi/js'
-import store from '../store'
+import store from '../store/index.js'
 
 export default {
   name: 'SimpleCollection',

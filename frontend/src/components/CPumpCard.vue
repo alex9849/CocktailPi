@@ -416,9 +416,9 @@ import {
   mdiAlert,
   mdiPipeValve
 } from '@mdi/js'
-import { stepperMotor } from 'src/services/svg.service'
-import WebSocketService from '../services/websocket.service'
-import PumpService from 'src/services/pump.service'
+import { stepperMotor } from '@/services/svg.service.js'
+import WebSocketService from '../services/websocket.service.js'
+import PumpService from '@/services/pump.service.js'
 import { mapGetters } from 'vuex'
 
 export default {

@@ -79,7 +79,7 @@
 
 <script>
 import { mapGetters } from 'vuex'
-import CocktailService from 'src/services/cocktail.service'
+import CocktailService from '@/services/cocktail.service.js'
 
 export default {
   name: 'CCocktailProductionManualStepCard',

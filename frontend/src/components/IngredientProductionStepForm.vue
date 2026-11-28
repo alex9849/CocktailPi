@@ -40,7 +40,7 @@
 
 <script>
 import { minValue, required } from '@vuelidate/validators'
-import CIngredientSelector from './CIngredientSelector'
+import CIngredientSelector from './CIngredientSelector.vue'
 import useVuelidate from '@vuelidate/core'
 
 export default {

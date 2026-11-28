@@ -29,7 +29,7 @@
 </template>
 
 <script>
-import CIngredientSelector from 'components/CIngredientSelector'
+import CIngredientSelector from '@/components/CIngredientSelector.vue'
 import useVuelidate from '@vuelidate/core'
 import { maxLength, required } from '@vuelidate/validators'
 

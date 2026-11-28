@@ -40,8 +40,8 @@
 
 <script>
 import { defineComponent } from 'vue'
-import CAssistantContainer from 'components/CAssistantContainer.vue'
-import CGpioSelector from 'components/CGpioSelector.vue'
+import CAssistantContainer from '@/components/CAssistantContainer.vue'
+import CGpioSelector from '@/components/CGpioSelector.vue'
 import { mapGetters, mapMutations } from 'vuex'
 
 export default defineComponent({

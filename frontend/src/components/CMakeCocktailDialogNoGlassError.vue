@@ -10,7 +10,7 @@
 
 <script>
 import { defineComponent } from 'vue'
-import CQHeadlinedCard from 'components/CQHeadlinedCard.vue'
+import CQHeadlinedCard from '@/components/CQHeadlinedCard.vue'
 import { mdiClose } from '@mdi/js'
 
 export default defineComponent({

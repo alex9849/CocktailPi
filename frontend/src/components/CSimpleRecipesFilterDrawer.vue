@@ -179,8 +179,8 @@
 
 <script>
 import { mdiMagnify } from '@mdi/js'
-import { recipeOrderOptions } from 'src/mixins/constants'
-import CIngredientSelector from 'components/CIngredientSelector'
+import { recipeOrderOptions } from '@/mixins/constants.js'
+import CIngredientSelector from '@/components/CIngredientSelector.vue'
 import { mapGetters } from 'vuex'
 
 export default {

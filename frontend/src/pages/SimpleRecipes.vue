@@ -23,9 +23,9 @@
 </template>
 
 <script>
-import SimpleRecipesSearchList from 'components/SimpleRecipesSearchList'
+import SimpleRecipesSearchList from '@/components/SimpleRecipesSearchList.vue'
 import { mdiAlert } from '@mdi/js'
-import store from '../store'
+import store from '../store/index.js'
 
 export default {
   name: 'SimpleRecipes',

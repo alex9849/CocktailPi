@@ -37,7 +37,7 @@
 
 <script>
 import { defineComponent } from 'vue'
-import CAssistantContainer from 'components/CAssistantContainer.vue'
+import CAssistantContainer from '@/components/CAssistantContainer.vue'
 import { mapGetters } from 'vuex'
 import { mdiCogs, mdiCheck, mdiAlertOutline } from '@mdi/js'
 

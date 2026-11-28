@@ -213,14 +213,14 @@
 <script>
 
 import { mdiPlay, mdiDelete, mdiPencilOutline, mdiSkullCrossbones, mdiConsole } from '@mdi/js'
-import WebSocketService from '../services/websocket.service'
-import TopButtonArranger from 'components/TopButtonArranger'
-import CEditDialog from 'components/CEditDialog'
-import EventAction from '../models/EventAction'
-import EventActionService, { eventActionDtoMapper } from '../services/eventaction.service'
-import CEventActionEditorForm from 'components/CEventActionEditorForm'
-import { eventActionTriggerDisplayNames } from '../mixins/constants'
-import CDeleteWarning from 'components/CDeleteWarning'
+import WebSocketService from '../services/websocket.service.js'
+import TopButtonArranger from '@/components/TopButtonArranger.vue'
+import CEditDialog from '@/components/CEditDialog.vue'
+import EventAction from '../models/EventAction.js'
+import EventActionService, { eventActionDtoMapper } from '../services/eventaction.service.js'
+import CEventActionEditorForm from '@/components/CEventActionEditorForm.vue'
+import { eventActionTriggerDisplayNames } from '../mixins/constants.js'
+import CDeleteWarning from '@/components/CDeleteWarning.vue'
 import { mapGetters } from 'vuex'
 
 export default {

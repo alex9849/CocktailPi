@@ -127,7 +127,7 @@
 
 import { mapActions, mapGetters } from 'vuex'
 import { mdiUpdate } from '@mdi/js'
-import SystemService from 'src/services/system.service'
+import SystemService from '@/services/system.service.js'
 
 export default {
   name: 'CSettingsUpdater',

@@ -1,4 +1,4 @@
-import SystemService from 'src/services/system.service.js'
+import SystemService from '@/services/system.service.js'
 
 export const fetchAppearanceSettings = ({ commit }) => {
   return SystemService.getAppearanceSettings().then(

@@ -68,13 +68,13 @@
 </template>
 
 <script>
-import CCollectionCard from 'components/CCollectionCard'
-import CollectionService from '../services/collection.service'
+import CCollectionCard from '@/components/CCollectionCard.vue'
+import CollectionService from '../services/collection.service.js'
 import { mdiAlert, mdiPlusCircleOutline } from '@mdi/js'
-import CEditDialog from 'components/CEditDialog'
+import CEditDialog from '@/components/CEditDialog.vue'
 import { mapGetters } from 'vuex'
 import { maxLength, minLength, required } from '@vuelidate/validators'
-import TopButtonArranger from 'components/TopButtonArranger'
+import TopButtonArranger from '@/components/TopButtonArranger.vue'
 import useVuelidate from '@vuelidate/core'
 
 export default {

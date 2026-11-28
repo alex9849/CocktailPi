@@ -116,8 +116,8 @@
 <script>
 
 import { mdiPlusCircleOutline } from '@mdi/js'
-import CIngredientSelector from 'components/CIngredientSelector'
-import CIngredientAdditionalMlCard from 'components/CIngredientAdditionalMlCard'
+import CIngredientSelector from '@/components/CIngredientSelector.vue'
+import CIngredientAdditionalMlCard from '@/components/CIngredientAdditionalMlCard.vue'
 import { mapGetters } from 'vuex'
 
 export default {

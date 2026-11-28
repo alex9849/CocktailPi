@@ -123,10 +123,10 @@
 
 <script>
 import { mdiMagnify } from '@mdi/js'
-import CIngredientSelector from 'components/CIngredientSelector'
-import { recipeOrderOptions } from '../mixins/constants'
+import CIngredientSelector from '@/components/CIngredientSelector.vue'
+import { recipeOrderOptions } from '../mixins/constants.js'
 import { mapGetters } from 'vuex'
-import { complementColor } from 'src/mixins/utils'
+import { complementColor } from '@/mixins/utils.js'
 
 export default {
   name: 'CRecipeSearchFilterCard',

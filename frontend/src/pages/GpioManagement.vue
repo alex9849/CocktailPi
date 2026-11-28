@@ -260,12 +260,12 @@
 
 <script>
 import { mdiAlert, mdiDelete, mdiPencilOutline, mdiPlusCircleOutline } from '@mdi/js'
-import CGpioExpanderExpansionItem from 'components/gpiosetup/CGpioExpanderExpansionItem.vue'
-import GpioService from 'src/services/gpio.service'
-import SystemService from 'src/services/system.service'
-import CQuestion from 'components/CQuestion.vue'
+import CGpioExpanderExpansionItem from '@/components/gpiosetup/CGpioExpanderExpansionItem.vue'
+import GpioService from '@/services/gpio.service.js'
+import SystemService from '@/services/system.service.js'
+import CQuestion from '@/components/CQuestion.vue'
 import { mapGetters } from 'vuex'
-import StatusCard from 'components/StatusCard.vue'
+import StatusCard from '@/components/StatusCard.vue'
 export default {
   name: 'GpioManagement',
   data: () => {

@@ -112,10 +112,10 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
-import TransferService from 'src/services/transfer.service'
-import CollectionService from 'src/services/collection.service'
-import RecipeSelectionTable from 'components/transfer/RecipeSelectionTable.vue'
-import CollectionSelectionTable from 'components/transfer/CollectionSelectionTable.vue'
+import TransferService from '@/services/transfer.service.js'
+import CollectionService from '@/services/collection.service.js'
+import RecipeSelectionTable from '@/components/transfer/RecipeSelectionTable.vue'
+import CollectionSelectionTable from '@/components/transfer/CollectionSelectionTable.vue'
 import { useStore } from 'vuex'
 const store = useStore()
 

@@ -7,7 +7,7 @@
 </template>
 
 <script>
-import CLoginCard from 'components/CLoginCard.vue'
+import CLoginCard from '@/components/CLoginCard.vue'
 
 export default {
   name: 'Login',

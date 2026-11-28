@@ -19,7 +19,7 @@
                 v-if="recipe.hasImage"
                 :no-spinner="imgNoSpinner"
                 :no-transition="imgNoSpinner"
-                placeholder-src="~assets/cocktail-solid.png"
+                placeholder-src="~@/assets/cocktail-solid.png"
                 :ratio="16 / 9"
                 class="rounded-borders full-height"
               />
@@ -27,8 +27,8 @@
                 v-else
                 :ratio="16 / 9"
                 class="rounded-borders full-height"
-                placeholder-src="~assets/cocktail-solid.png"
-                src="~assets/cocktail-solid.png"
+                placeholder-src="~@/assets/cocktail-solid.png"
+                src="~@/assets/cocktail-solid.png"
               />
             </div>
           </div>
@@ -93,8 +93,8 @@
 import { computed } from 'vue'
 import { useStore } from 'vuex'
 import { useI18n } from 'vue-i18n'
-import CRecipeFabricableIcon from 'components/CRecipeFabricableIcon'
-import { calcTextColor, complementColor, isDark as isDarkUtil } from 'src/mixins/utils'
+import CRecipeFabricableIcon from '@/components/CRecipeFabricableIcon.vue'
+import { calcTextColor, complementColor, isDark as isDarkUtil } from '@/mixins/utils.js'
 
 // Props
 const props = defineProps({

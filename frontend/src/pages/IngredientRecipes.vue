@@ -27,13 +27,13 @@
                      v-if="iRecipe.hasImage"
                      class="rounded-borders"
                      :src="$store.getters['auth/getFormattedServerAddress'] + '/api/recipe/' + iRecipe.id + '/image?timestamp=' + iRecipe.lastUpdate.getTime() + '&isIngredient=true'"
-                     placeholder-src="~assets/cocktail-solid.png"
+                     placeholder-src="~@/assets/cocktail-solid.png"
               />
               <q-img :ratio="1"
                      v-else
                      class="rounded-borders"
-                     placeholder-src="~assets/cocktail-solid.png"
-                     src="~assets/cocktail-solid.png"
+                     placeholder-src="~@/assets/cocktail-solid.png"
+                     src="~@/assets/cocktail-solid.png"
               />
             </q-card-section>
             <q-card-section class="col-8 q-pa-sm flex column">
@@ -76,11 +76,11 @@
 
 <script>
 
-import RecipeService from 'src/services/recipe.service'
+import RecipeService from '@/services/recipe.service.js'
 import { mdiAlert } from '@mdi/js'
-import CMakeCocktailDialog from 'components/CMakeCocktailDialog.vue'
+import CMakeCocktailDialog from '@/components/CMakeCocktailDialog.vue'
 import { mapGetters } from 'vuex'
-import { complementColor } from 'src/mixins/utils'
+import { complementColor } from '@/mixins/utils.js'
 
 export default {
   name: 'IngredientRecipes',

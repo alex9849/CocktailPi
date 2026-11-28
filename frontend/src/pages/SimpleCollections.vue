@@ -35,10 +35,10 @@
 </template>
 
 <script>
-import CollectionService from 'src/services/collection.service'
+import CollectionService from '@/services/collection.service.js'
 import { mapGetters } from 'vuex'
 import { mdiAlert } from '@mdi/js'
-import CSimpleCollectionCard from 'components/CSimpleCollectionCard.vue'
+import CSimpleCollectionCard from '@/components/CSimpleCollectionCard.vue'
 
 export default {
   name: 'SimpleCollections',

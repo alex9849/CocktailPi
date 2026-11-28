@@ -201,7 +201,7 @@
 import { mdiCogs, mdiHandPointingRight, mdiInformation } from '@mdi/js'
 import { maxLength, maxValue, minValue, required, requiredIf } from '@vuelidate/validators'
 import useVuelidate from '@vuelidate/core'
-import CIngredientSelector from 'components/CIngredientSelector'
+import CIngredientSelector from '@/components/CIngredientSelector.vue'
 import { mapGetters } from 'vuex'
 
 export default {

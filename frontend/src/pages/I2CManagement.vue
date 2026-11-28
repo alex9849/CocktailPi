@@ -97,11 +97,11 @@
 </template>
 
 <script>
-import CAssistantContainer from 'components/CAssistantContainer.vue'
+import CAssistantContainer from '@/components/CAssistantContainer.vue'
 import { required, requiredIf } from '@vuelidate/validators'
 import useVuelidate from '@vuelidate/core'
-import CGpioSelector from 'components/CGpioSelector.vue'
-import SystemService from 'src/services/system.service'
+import CGpioSelector from '@/components/CGpioSelector.vue'
+import SystemService from '@/services/system.service.js'
 import { mapGetters } from 'vuex'
 
 export default {

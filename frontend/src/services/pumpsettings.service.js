@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { pinDtoMapper } from 'src/services/gpio.service.js'
+import { pinDtoMapper } from '@/services/gpio.service.js'
 
 const API_PATH = 'api/pump/settings/'
 

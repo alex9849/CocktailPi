@@ -28,10 +28,10 @@
 </template>
 
 <script>
-import CRecipeSearchList from '../components/CRecipeSearchList'
+import CRecipeSearchList from '../components/CRecipeSearchList.vue'
 import { mapGetters } from 'vuex'
-import store from '../store'
-import TopButtonArranger from 'components/TopButtonArranger'
+import store from '../store/index.js'
+import TopButtonArranger from '@/components/TopButtonArranger.vue'
 
 export default {
   name: 'PublicRecipes',
