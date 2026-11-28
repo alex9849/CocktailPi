@@ -1,0 +1,76 @@
+name: Installer test
+
+# Installs and updates CocktailPi in Raspberry Pi OS-like containers (Debian + Raspberry Pi archive, systemd, arm64).
+# Runs for pull requests that touch the installation / update code, and manually (e.g. before a release).
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'script/installer/**'
+      - 'script/update/**'
+      - 'updater/**'
+      - 'backend/launch.script'
+      - 'backend/src/main/java/net/alex9849/cocktailpi/service/SystemService.java'
+      - '.github/installer-test/**'
+      - '.github/workflows/installer-test.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: installer-test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build test releases
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      # Two versions of this branch: the "installed" one (9.9.8) and the "update" (9.9.9)
+      - name: Build 9.9.8 and 9.9.9
+        run: |
+          mkdir installer-test-artifacts
+          mvn -B -q versions:set -DnewVersion=9.9.8 -DgenerateBackupPoms=false
+          mvn -B install -P prod -DskipTests
+          cp backend/target/server.jar installer-test-artifacts/server-9.9.8.jar
+          mvn -B -q versions:set -DnewVersion=9.9.9 -DgenerateBackupPoms=false
+          mvn -B -pl backend package -P prod -DskipTests
+          cp backend/target/server.jar installer-test-artifacts/server-9.9.9.jar
+          tar -C script/ -cf installer-test-artifacts/wait-for-app.tar wait-for-app-html
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installer-test-artifacts
+          path: installer-test-artifacts
+          retention-days: 3
+
+  test:
+    name: ${{ matrix.debian }} (${{ matrix.scenarios }})
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Bookworm: existing installations (SysV init script) and their update path
+          - debian: bookworm
+            scenarios: fresh-1 migration
+          # Trixie: current Raspberry Pi OS
+          - debian: trixie
+            scenarios: fresh-2 update
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: installer-test-artifacts
+          path: installer-test-artifacts
+      - name: Run scenarios
+        run: .github/installer-test/test.sh ${{ matrix.debian }} ${{ matrix.scenarios }}
