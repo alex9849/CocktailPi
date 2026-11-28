@@ -104,19 +104,19 @@
 </template>
 
 <script>
-import CocktailService from '../services/cocktail.service'
+import CocktailService from '../services/cocktail.service.js'
 import { mapGetters } from 'vuex'
 import { mdiAlertOutline, mdiPlay, mdiPlusThick, mdiPlus, mdiMinusThick, mdiMinus, mdiClose } from '@mdi/js'
 import { maxValue, minValue, required } from '@vuelidate/validators'
 import useVuelidate from '@vuelidate/core'
-import CMakeCocktailDialogInsufficientIngredients from 'components/CMakeCocktailDialogInsufficientIngredients'
-import CMakeCocktailDialogPumpEditor from 'components/CMakeCocktailDialogPumpEditor'
-import CMakeCocktailDialogIngredientGroupReplacements from 'components/CMakeCocktailDialogIngredientGroupReplacements'
-import CMakeCocktailDialogPumpsInUse from 'components/CMakeCocktailDialogPumpsInUse'
-import CMakeCocktailDialogRecipeCustomiser from 'components/CMakeCocktailDialogRecipeCustomiser'
-import WebsocketService from 'src/services/websocket.service'
-import CMakeCocktailDialogAmountToProduce from 'components/CMakeCocktailDialogAmountToProduce.vue'
-import CMakeCocktailDialogNoGlassError from 'components/CMakeCocktailDialogNoGlassError.vue'
+import CMakeCocktailDialogInsufficientIngredients from '@/components/CMakeCocktailDialogInsufficientIngredients.vue'
+import CMakeCocktailDialogPumpEditor from '@/components/CMakeCocktailDialogPumpEditor.vue'
+import CMakeCocktailDialogIngredientGroupReplacements from '@/components/CMakeCocktailDialogIngredientGroupReplacements.vue'
+import CMakeCocktailDialogPumpsInUse from '@/components/CMakeCocktailDialogPumpsInUse.vue'
+import CMakeCocktailDialogRecipeCustomiser from '@/components/CMakeCocktailDialogRecipeCustomiser.vue'
+import WebsocketService from '@/services/websocket.service.js'
+import CMakeCocktailDialogAmountToProduce from '@/components/CMakeCocktailDialogAmountToProduce.vue'
+import CMakeCocktailDialogNoGlassError from '@/components/CMakeCocktailDialogNoGlassError.vue'
 
 export default {
   name: 'CMakeCocktailDialog',

@@ -151,3 +151,7 @@ You can also support the development via [PayPal](https://www.paypal.com/donate/
 
 Questions, want to share your setup or just talk about cocktail machines?
 Join the **[Discord server](https://discord.gg/kGy7Up4b6S)** or open an [issue](https://github.com/alex9849/CocktailPi/issues).
+
+## 📄 License
+
+CocktailPi is licensed under the [Apache License 2.0](LICENSE).

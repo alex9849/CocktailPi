@@ -24,7 +24,7 @@
       <q-img
         :src="imageLink + '&width=500'"
         v-if="recipe.hasImage"
-        placeholder-src="~assets/cocktail-solid.png"
+        placeholder-src="~@/assets/cocktail-solid.png"
         :ratio="16/9"
         style="border-radius: 0 0 4px 4px"
       />
@@ -32,8 +32,8 @@
         v-else
         :ratio="16/9"
         style="border-radius: 0 0 4px 4px"
-        placeholder-src="~assets/cocktail-solid.png"
-        src="~assets/cocktail-solid.png"
+        placeholder-src="~@/assets/cocktail-solid.png"
+        src="~@/assets/cocktail-solid.png"
       />
     </q-card-section>
   </q-card>

@@ -12,7 +12,7 @@
 </template>
 
 <script>
-import CQHeadlinedCard from 'components/CQHeadlinedCard'
+import CQHeadlinedCard from '@/components/CQHeadlinedCard.vue'
 import { mdiCheck, mdiClose } from '@mdi/js'
 import { mapGetters } from 'vuex'
 

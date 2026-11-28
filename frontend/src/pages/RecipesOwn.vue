@@ -26,17 +26,17 @@
 </template>
 
 <script>
-import CRecipeSearchList from '../components/CRecipeSearchList'
-import TopButtonArranger from 'components/TopButtonArranger'
+import CRecipeSearchList from '../components/CRecipeSearchList.vue'
+import TopButtonArranger from '@/components/TopButtonArranger.vue'
 import { mapGetters } from 'vuex'
-import store from '../store'
+import store from '../store/index.js'
 
 export default {
   name: 'OwnRecipes',
   components: { TopButtonArranger, CRecipeSearchList },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     await store().dispatch('common/fetchDefaultFilter')
-    next()
+    return true
   },
   computed: {
     ...mapGetters({

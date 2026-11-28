@@ -337,10 +337,10 @@
 <script>
 
 import useVuelidate from '@vuelidate/core'
-import EventActionService from '../services/eventaction.service'
-import SystemService from '../services/system.service'
+import EventActionService from '../services/eventaction.service.js'
+import SystemService from '../services/system.service.js'
 import { maxLength, maxValue, minValue, required, url } from '@vuelidate/validators'
-import { eventActionTriggerDisplayNames } from '../mixins/constants'
+import { eventActionTriggerDisplayNames } from '../mixins/constants.js'
 import { mdiInformation } from '@mdi/js'
 
 export default {

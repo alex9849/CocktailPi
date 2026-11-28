@@ -101,14 +101,14 @@
 </template>
 
 <script>
-import CIngredientSelector from 'components/CIngredientSelector'
+import CIngredientSelector from '@/components/CIngredientSelector.vue'
 import { required } from '@vuelidate/validators'
-import CEditDialog from 'components/CEditDialog'
+import CEditDialog from '@/components/CEditDialog.vue'
 import { mdiDelete } from '@mdi/js'
-import TopButtonArranger from 'components/TopButtonArranger'
+import TopButtonArranger from '@/components/TopButtonArranger.vue'
 import { mapGetters } from 'vuex'
 import useVuelidate from '@vuelidate/core'
-import IngredientService from '../services/ingredient.service'
+import IngredientService from '../services/ingredient.service.js'
 
 export default {
   name: 'Bar',
@@ -126,12 +126,12 @@ export default {
       }
     }
   },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     const ownedIngredients = await IngredientService
       .getIngredientsFilter(null, null, null, null, null, true, null, null)
-    next(vm => {
+    return vm => {
       vm.ownedIngredients = ownedIngredients
-    })
+    }
   },
   setup () {
     return {

@@ -1,0 +1,69 @@
+# Weekly dependency updates. Minor and patch updates are bundled into one pull request per ecosystem/folder,
+# major updates (possible breaking changes) come as separate pull requests. The CI checks every pull request.
+version: 2
+
+updates:
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "deps"
+    groups:
+      maven-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Pi4J 3/4 need Java 21/25 (Raspberry Pi OS Bookworm ships Java 17) and a motorlib rebuild
+      - dependency-name: "com.pi4j:*"
+        update-types: ["version-update:semver-major"]
+      # own library, pinned to a specific snapshot build
+      - dependency-name: "net.alex9849.motorlib:*"
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "deps(frontend)"
+    groups:
+      frontend-minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /docs
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "deps(docs)"
+    groups:
+      docs-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # VitePress 1.x supports Vite up to 6 (vite is pinned via "overrides" in docs/package.json)
+      - dependency-name: "vite"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: npm
+    directory: /e2e
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "deps(e2e)"
+    groups:
+      e2e:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "deps(ci)"
+    groups:
+      github-actions:
+        patterns: ["*"]

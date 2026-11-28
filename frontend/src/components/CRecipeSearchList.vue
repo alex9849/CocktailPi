@@ -73,10 +73,10 @@
 </template>
 
 <script>
-import CRecipeSearchFilterCard from 'components/CRecipeSearchFilterCard'
-import CRecipeList from 'components/CRecipeList'
+import CRecipeSearchFilterCard from '@/components/CRecipeSearchFilterCard.vue'
+import CRecipeList from '@/components/CRecipeList.vue'
 import { mdiAlert } from '@mdi/js'
-import JsUtils from 'src/services/JsUtils'
+import JsUtils from '@/services/JsUtils.js'
 import { mapGetters, mapMutations, mapActions } from 'vuex'
 
 export default {

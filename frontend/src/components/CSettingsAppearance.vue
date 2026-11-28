@@ -256,10 +256,10 @@
 
 import useVuelidate from '@vuelidate/core'
 import { required, minValue } from '@vuelidate/validators'
-import SystemService from 'src/services/system.service'
+import SystemService from '@/services/system.service.js'
 import { mapGetters, mapMutations } from 'vuex'
-import CColorSelectorField from 'components/CColorSelectorField.vue'
-import { languageLayouts as keyboardLayouts } from 'src/services/keyboard/content/keyboard/keyboardScript'
+import CColorSelectorField from '@/components/CColorSelectorField.vue'
+import { languageLayouts as keyboardLayouts } from '@/services/keyboard/content/keyboard/keyboardScript.js'
 
 export default {
   name: 'CSettingsAppearance',

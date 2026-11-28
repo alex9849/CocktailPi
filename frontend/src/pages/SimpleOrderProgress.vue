@@ -61,8 +61,8 @@
 
 <script>
 import { mapGetters } from 'vuex'
-import CocktailService from 'src/services/cocktail.service'
-import CCocktailProductionManualStepCard from 'components/CCocktailProductionManualStepCard'
+import CocktailService from '@/services/cocktail.service.js'
+import CCocktailProductionManualStepCard from '@/components/CCocktailProductionManualStepCard.vue'
 
 export default {
   name: 'SimpleOrderProgress',

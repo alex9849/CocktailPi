@@ -62,16 +62,23 @@ jobs:
       with:
         name: Server
         path: backend/target/
-    - name: Archive application wait html
-      run: tar -C script/ -cf wait-for-app.tar wait-for-app-html
+    - name: Collect release assets
+      run: |
+        mkdir release-assets
+        cp backend/target/server.jar script/update/update_linux_delta.sh release-assets/
+        tar -C script/ -cf release-assets/wait-for-app.tar wait-for-app-html
+        # verified by the installer and the in-app updater
+        cd release-assets && sha256sum server.jar wait-for-app.tar update_linux_delta.sh > SHA256SUMS
+        cat SHA256SUMS
     - name: Github release
       uses: softprops/action-gh-release@v3
       with:
         fail_on_unmatched_files: true
         files: |
-          backend/target/server.jar
-          wait-for-app.tar
-          script/update/update_linux_delta.sh
+          release-assets/server.jar
+          release-assets/wait-for-app.tar
+          release-assets/update_linux_delta.sh
+          release-assets/SHA256SUMS
   deploy-docker:
     runs-on: ubuntu-latest
     needs: [build]

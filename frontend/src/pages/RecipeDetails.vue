@@ -47,11 +47,11 @@
             :src="$store.getters['auth/getFormattedServerAddress'] + '/api/recipe/' + recipe.id + '/image?timestamp=' + recipe.lastUpdate.getTime() + '&width=1500'"
             :ratio="16/9"
             class="rounded-borders"
-            placeholder-src="~assets/cocktail-solid.png"
+            placeholder-src="~@/assets/cocktail-solid.png"
           />
           <q-img
             v-else
-            src="~assets/cocktail-solid.png"
+            src="~@/assets/cocktail-solid.png"
             :ratio="16/9"
             class="rounded-borders"
           />
@@ -199,13 +199,13 @@
 </template>
 
 <script>
-import RecipeService from '../services/recipe.service'
-import IngredientList from '../components/IngredientList'
-import CQuestion from '../components/CQuestion'
+import RecipeService from '../services/recipe.service.js'
+import IngredientList from '../components/IngredientList.vue'
+import CQuestion from '../components/CQuestion.vue'
 import { mapGetters } from 'vuex'
-import CMakeCocktailDialog from '../components/CMakeCocktailDialog'
-import category from 'src/store/modules/category'
-import PropertyCard from 'components/PropertyCard.vue'
+import CMakeCocktailDialog from '../components/CMakeCocktailDialog.vue'
+import category from '@/store/modules/category/index.js'
+import PropertyCard from '@/components/PropertyCard.vue'
 
 export default {
   name: 'RecipeDetails',
@@ -222,11 +222,10 @@ export default {
       deleteDialog: false
     }
   },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     if ((from?.name === 'recipedetails' ||
         from?.name === 'recipeorder') && from?.params?.id === to?.params?.id) {
-      next()
-      return
+      return true
     }
 
     let recipe
@@ -234,27 +233,25 @@ export default {
       recipe = await RecipeService.getRecipe(to.params.id)
     } catch (e) {
       if (e.response.status === 404) {
-        next({ name: '404Page' })
-        return
+        return { name: '404Page' }
       }
     }
-    next(vm => {
+    return vm => {
       vm.recipe = recipe
       vm.loaded = true
-    })
+    }
   },
-  async beforeRouteUpdate (to, from, next) {
+  async beforeRouteUpdate (to, from) {
     if (this.recipe.id !== Number.parseInt(to.params.id)) {
       try {
         this.recipe = await RecipeService.getRecipe(to.params.id)
       } catch (e) {
         if (e.response.status === 404) {
-          next({ name: '404Page' })
-          return
+          return { name: '404Page' }
         }
       }
     }
-    next()
+    return true
   },
   created () {
     // this.recipe = this.$route.meta.recipe;

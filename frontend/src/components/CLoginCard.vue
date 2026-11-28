@@ -93,7 +93,7 @@
 </template>
 
 <script>
-import LoginRequest from '../models/LoginRequest'
+import LoginRequest from '../models/LoginRequest.js'
 import { mdiAlert, mdiEmail, mdiOnepassword, mdiServer } from '@mdi/js'
 import { helpers, required, requiredIf } from '@vuelidate/validators'
 import useVuelidate from '@vuelidate/core'

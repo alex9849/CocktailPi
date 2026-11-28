@@ -34,7 +34,7 @@ class WebsocketService {
       }
       store().commit('websocket/setConnected', true)
     }
-    if (!process.env.DEV) {
+    if (!import.meta.env.QUASAR_DEV) {
       this.stompClient.debug = function (str) {}
     }
     for (const id of this.reconnectTasks) {

@@ -79,7 +79,7 @@
 import useVuelidate from '@vuelidate/core'
 import { minValue, required, requiredIf } from '@vuelidate/validators'
 import { mapGetters } from 'vuex'
-import PumpSettingsService from 'src/services/pumpsettings.service'
+import PumpSettingsService from '@/services/pumpsettings.service.js'
 
 export default {
   name: 'PowerLimitSettings',

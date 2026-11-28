@@ -30,7 +30,7 @@
 </template>
 
 <script>
-import { calcTextColor } from 'src/mixins/utils'
+import { calcTextColor } from '@/mixins/utils.js'
 
 export default {
   name: 'CColorSelectorField',

@@ -93,9 +93,9 @@
 <script>
 import { mapActions, mapGetters, mapMutations } from 'vuex'
 import { mdiAccountBox, mdiReload, mdiAlert, mdiPower, mdiGlassCocktail, mdiAccountSwitchOutline } from '@mdi/js'
-import CircularCocktailProgress from './Circular-Cocktail-Progress'
-import CLoginCard from 'components/CLoginCard.vue'
-import { logback } from 'src/mixins/logback'
+import CircularCocktailProgress from './Circular-Cocktail-Progress.vue'
+import CLoginCard from '@/components/CLoginCard.vue'
+import { logback } from '@/mixins/logback.js'
 
 export default {
   name: 'AppHeader',

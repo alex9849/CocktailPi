@@ -152,22 +152,22 @@
 <script>
 
 import { mdiPower } from '@mdi/js'
-import CQuestion from 'components/CQuestion'
-import SystemService from 'src/services/system.service'
+import CQuestion from '@/components/CQuestion.vue'
+import SystemService from '@/services/system.service.js'
 import useVuelidate from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
-import CSettingsAppearance from 'components/CSettingsAppearance.vue'
+import CSettingsAppearance from '@/components/CSettingsAppearance.vue'
 import { mapGetters } from 'vuex'
-import CSettingsUpdater from 'components/CSettingsUpdater.vue'
+import CSettingsUpdater from '@/components/CSettingsUpdater.vue'
 
 export default {
   name: 'SystemManagement',
   components: { CSettingsUpdater, CSettingsAppearance, CQuestion },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     const defaultFilter = await SystemService.getDefaultFilter()
-    next(vm => {
+    return vm => {
       vm.defaultFilter.data = defaultFilter
-    })
+    }
   },
   data: () => {
     return {

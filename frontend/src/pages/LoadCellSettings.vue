@@ -280,10 +280,10 @@
 <script>
 import useVuelidate from '@vuelidate/core'
 import { required, requiredIf } from '@vuelidate/validators'
-import CGpioSelector from 'components/CGpioSelector.vue'
+import CGpioSelector from '@/components/CGpioSelector.vue'
 import { mapGetters } from 'vuex'
 import { mdiReload, mdiBullseyeArrow } from '@mdi/js'
-import PumpSettingsService from 'src/services/pumpsettings.service'
+import PumpSettingsService from '@/services/pumpsettings.service.js'
 
 export default {
   name: 'LoadCellSettings',

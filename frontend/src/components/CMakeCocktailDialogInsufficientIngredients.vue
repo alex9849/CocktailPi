@@ -49,7 +49,7 @@
 
 <script>
 import { mdiClose, mdiCheck, mdiAlertOutline } from '@mdi/js'
-import CQHeadlinedCard from 'components/CQHeadlinedCard'
+import CQHeadlinedCard from '@/components/CQHeadlinedCard.vue'
 
 export default {
   name: 'CMakeCocktailDialogInsufficientIngredients',

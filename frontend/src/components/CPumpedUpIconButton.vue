@@ -13,7 +13,7 @@
 <script>
 import { mapGetters } from 'vuex'
 import { mdiCheckCircleOutline, mdiCloseCircleOutline, mdiTimerSandEmpty } from '@mdi/js'
-import PumpService, { pumpDtoMapper } from 'src/services/pump.service'
+import PumpService, { pumpDtoMapper } from '@/services/pump.service.js'
 
 export default {
   name: 'CPumpedUpIconButton',

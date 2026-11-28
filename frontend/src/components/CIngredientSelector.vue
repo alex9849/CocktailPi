@@ -51,7 +51,7 @@
 </template>
 
 <script>
-import IngredientService from '../services/ingredient.service'
+import IngredientService from '../services/ingredient.service.js'
 
 export default {
   name: 'CIngredientSelector',

@@ -185,11 +185,11 @@
 
 <script>
 import { mdiCheckboxBlankCircleOutline, mdiCheckCircle, mdiDelete, mdiPencilOutline } from '@mdi/js'
-import IngredientService, { ingredientDtoMapper } from '../services/ingredient.service'
-import CEditDialog from 'components/CEditDialog'
-import TopButtonArranger from 'components/TopButtonArranger'
-import IngredientForm from 'components/IngredientForm'
-import CDeleteWarning from 'components/CDeleteWarning'
+import IngredientService, { ingredientDtoMapper } from '../services/ingredient.service.js'
+import CEditDialog from '@/components/CEditDialog.vue'
+import TopButtonArranger from '@/components/TopButtonArranger.vue'
+import IngredientForm from '@/components/IngredientForm.vue'
+import CDeleteWarning from '@/components/CDeleteWarning.vue'
 import { mapGetters } from 'vuex'
 
 export default {

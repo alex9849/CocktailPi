@@ -1,6 +1,6 @@
-import { defineBoot } from '#q-app/wrappers'
+import { defineBoot } from '#q-app'
 import axios from 'axios'
-import authHeader from 'src/services/auth-header.js'
+import authHeader from '@/services/auth-header.js'
 import store from '../store/index.js'
 
 export default defineBoot(({ app }) => {
