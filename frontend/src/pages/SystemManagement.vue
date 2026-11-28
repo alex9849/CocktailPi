@@ -163,11 +163,11 @@ import CSettingsUpdater from '@/components/CSettingsUpdater.vue'
 export default {
   name: 'SystemManagement',
   components: { CSettingsUpdater, CSettingsAppearance, CQuestion },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     const defaultFilter = await SystemService.getDefaultFilter()
-    next(vm => {
+    return vm => {
       vm.defaultFilter.data = defaultFilter
-    })
+    }
   },
   data: () => {
     return {

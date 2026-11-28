@@ -80,11 +80,11 @@ import useVuelidate from '@vuelidate/core'
 export default {
   name: 'Collections',
   components: { TopButtonArranger, CEditDialog, CCollectionCard },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     const collections = await CollectionService.getCollections()
-    next(vm => {
+    return vm => {
       vm.collections = collections
-    })
+    }
   },
   data () {
     return {

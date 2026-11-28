@@ -580,14 +580,13 @@ export default {
       }
     }
   },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     let pump
     try {
       pump = await PumpService.getPump(to.params.pumpId)
     } catch (e) {
       if (e.response.status === 404) {
-        next({ name: '404Page' })
-        return
+        return { name: '404Page' }
       }
     }
     let stepper = pump.setupStage
@@ -595,13 +594,13 @@ export default {
     if (stepperQuery) {
       stepper = Math.min(stepperQuery - 1, stepper)
     }
-    next(vm => {
+    return vm => {
       vm.pump = pump
       if (vm.getUser.adminLevel < 4 && stepper === 1) {
         stepper = 2
       }
       vm.stepper = stepper
-    })
+    }
   },
   created () {
     this.mdiPump = mdiPump

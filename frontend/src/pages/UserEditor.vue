@@ -143,10 +143,9 @@ export default {
       }
     }
   },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     if (to.name === 'usercreator') {
-      next()
-      return
+      return true
     }
     let user
     let disableForm = false
@@ -159,17 +158,16 @@ export default {
       }
     } catch (e) {
       if (e.response.status === 404) {
-        next({ name: '404Page' })
-        return
+        return { name: '404Page' }
       }
     }
-    next(vm => {
+    return vm => {
       vm.user = user
       vm.user.password = ''
       vm.editUser = user
       vm.editUser.password = ''
       vm.form.disable = disableForm
-    })
+    }
   },
   setup () {
     return {
