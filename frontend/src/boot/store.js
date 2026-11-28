@@ -1,6 +1,7 @@
-import { boot } from 'quasar/wrappers'
-import store from '../store'
+import { defineBoot } from '#q-app/wrappers'
+import { store } from '../store/index.js'
 
-export default boot(({ app }) => {
+// Quasar CLI (app-webpack v4) no longer integrates Vuex, so the store is installed manually
+export default defineBoot(({ app }) => {
   app.use(store)
 })

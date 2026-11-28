@@ -94,7 +94,7 @@
 
 <script>
 import { mapGetters } from 'vuex'
-import { mdiAlertOutline, mdiCheckBold, mdiMagnify, mdiStop, mdiTimerSandEmpty } from '@quasar/extras/mdi-v5'
+import { mdiAlertOutline, mdiCheckBold, mdiMagnify, mdiStop, mdiTimerSandEmpty } from '@mdi/js'
 import CocktailService from '../services/cocktail.service'
 import CRecipeCard from './CRecipeCard'
 import CCocktailProgressBar from 'components/CCocktailProgressBar'

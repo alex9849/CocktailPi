@@ -38,7 +38,7 @@
 
 import CSimpleRecipeList from 'components/CSimpleRecipeList.vue'
 import RecipeService from 'src/services/recipe.service'
-import { mdiAlert } from '@quasar/extras/mdi-v5'
+import { mdiAlert } from '@mdi/js'
 
 export default {
   name: 'SimpleIngredientRecipes',

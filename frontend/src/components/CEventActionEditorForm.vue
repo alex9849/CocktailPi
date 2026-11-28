@@ -341,7 +341,7 @@ import EventActionService from '../services/eventaction.service'
 import SystemService from '../services/system.service'
 import { maxLength, maxValue, minValue, required, url } from '@vuelidate/validators'
 import { eventActionTriggerDisplayNames } from '../mixins/constants'
-import { mdiInformation } from '@quasar/extras/mdi-v5'
+import { mdiInformation } from '@mdi/js'
 
 export default {
   name: 'CEventActionEditorForm',

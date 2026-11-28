@@ -104,7 +104,7 @@
 import CIngredientSelector from 'components/CIngredientSelector'
 import { required } from '@vuelidate/validators'
 import CEditDialog from 'components/CEditDialog'
-import { mdiDelete } from '@quasar/extras/mdi-v5'
+import { mdiDelete } from '@mdi/js'
 import TopButtonArranger from 'components/TopButtonArranger'
 import { mapGetters } from 'vuex'
 import useVuelidate from '@vuelidate/core'

@@ -1,7 +1,9 @@
 package net.alex9849.cocktailpi.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import lombok.SneakyThrows;
 import net.alex9849.cocktailpi.model.gpio.GpioBoard;
 import net.alex9849.cocktailpi.model.gpio.local.LocalHwPin;
@@ -459,20 +461,23 @@ public class SystemService {
     }
 
     public CheckUpdateResult checkUpdate() {
-        ObjectMapper mapper = new ObjectMapper();
+        ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
         CheckUpdateResult cuResult = new CheckUpdateResult();
         cuResult.setCurrentVersion(this.appVersion);
 
         try {
             URL releasesUrl = new URL("https://api.github.com/repos/alex9849/CocktailPi/releases");
-            Iterator<JsonNode> releases = mapper.readTree(releasesUrl).elements();
+            Iterator<JsonNode> releases;
+            try (InputStream releasesStream = releasesUrl.openStream()) {
+                releases = mapper.readTree(releasesStream).values().iterator();
+            }
 
             String newestCandidateTag = null;
             boolean ownTagFound = false;
             boolean updateAvailable = false;
             while (releases.hasNext()) {
                 JsonNode release = releases.next();
-                String tagText = release.get("tag_name").asText();
+                String tagText = release.get("tag_name").asString();
 
                 if(Objects.equals(tagText, appVersion)) {
                     ownTagFound = true;
@@ -497,7 +502,7 @@ public class SystemService {
             cuResult.setNewestVersion(newestCandidateTag);
         } catch (MalformedURLException e) {
             throw new RuntimeException(e);
-        } catch (IOException e) {
+        } catch (IOException | JacksonException e) {
             throw new RuntimeException("Couldn't contact update server! ", e);
         }
 

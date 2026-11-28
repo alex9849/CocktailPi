@@ -80,7 +80,7 @@
 import TopButtonArranger from 'components/TopButtonArranger.vue'
 import CPumpCard from 'components/CPumpCard.vue'
 import CPumpSetupTypeSelector from 'components/pumpsetup/CPumpSetupTypeSelector.vue'
-import { mdiChevronDoubleUp, mdiChevronDoubleDown, mdiAlert, mdiDelete, mdiPencilOutline, mdiPlay, mdiPlusCircleOutline, mdiStop } from '@quasar/extras/mdi-v5'
+import { mdiChevronDoubleUp, mdiChevronDoubleDown, mdiAlert, mdiDelete, mdiPencilOutline, mdiPlay, mdiPlusCircleOutline, mdiStop } from '@mdi/js'
 import PumpService from 'src/services/pump.service'
 import { mapGetters } from 'vuex'
 import CPumpStatus from 'components/CPumpStatus.vue'

@@ -106,7 +106,7 @@
 <script>
 import CocktailService from '../services/cocktail.service'
 import { mapGetters } from 'vuex'
-import { mdiAlertOutline, mdiPlay, mdiPlusThick, mdiPlus, mdiMinusThick, mdiMinus, mdiClose } from '@quasar/extras/mdi-v5'
+import { mdiAlertOutline, mdiPlay, mdiPlusThick, mdiPlus, mdiMinusThick, mdiMinus, mdiClose } from '@mdi/js'
 import { maxValue, minValue, required } from '@vuelidate/validators'
 import useVuelidate from '@vuelidate/core'
 import CMakeCocktailDialogInsufficientIngredients from 'components/CMakeCocktailDialogInsufficientIngredients'

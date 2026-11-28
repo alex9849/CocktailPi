@@ -193,7 +193,7 @@ import CPumpUpButton from 'components/CPumpUpButton'
 import CPumpTurnOnOffButton from 'components/CPumpTurnOnOffButton'
 import CPumpedUpIconButton from 'components/CPumpedUpIconButton'
 import WebsocketService from 'src/services/websocket.service'
-import { mdiProgressClock, mdiPump, mdiPipeValve } from '@quasar/extras/mdi-v6'
+import { mdiProgressClock, mdiPump, mdiPipeValve } from '@mdi/js'
 import { stepperMotor } from 'src/services/svg.service'
 
 export default {

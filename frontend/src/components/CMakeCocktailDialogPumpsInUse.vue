@@ -13,7 +13,7 @@
 
 <script>
 import CQHeadlinedCard from 'components/CQHeadlinedCard'
-import { mdiCheck, mdiClose } from '@quasar/extras/mdi-v5'
+import { mdiCheck, mdiClose } from '@mdi/js'
 import { mapGetters } from 'vuex'
 
 export default {

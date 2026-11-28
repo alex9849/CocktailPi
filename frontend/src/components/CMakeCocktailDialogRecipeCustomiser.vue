@@ -115,7 +115,7 @@
 
 <script>
 
-import { mdiPlusCircleOutline } from '@quasar/extras/mdi-v5'
+import { mdiPlusCircleOutline } from '@mdi/js'
 import CIngredientSelector from 'components/CIngredientSelector'
 import CIngredientAdditionalMlCard from 'components/CIngredientAdditionalMlCard'
 import { mapGetters } from 'vuex'

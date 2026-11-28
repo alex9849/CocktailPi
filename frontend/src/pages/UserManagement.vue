@@ -129,7 +129,7 @@
 </template>
 
 <script>
-import { mdiCheckboxBlankCircleOutline, mdiCheckCircle, mdiDelete, mdiPencilOutline } from '@quasar/extras/mdi-v5'
+import { mdiCheckboxBlankCircleOutline, mdiCheckCircle, mdiDelete, mdiPencilOutline } from '@mdi/js'
 import { mapActions, mapGetters } from 'vuex'
 import UserService from '../services/user.service'
 import TopButtonArranger from 'components/TopButtonArranger'

@@ -16,7 +16,7 @@
 </template>
 
 <script>
-import { mdiPlay, mdiStop } from '@quasar/extras/mdi-v5'
+import { mdiPlay, mdiStop } from '@mdi/js'
 import { mapGetters } from 'vuex'
 import PumpService from 'src/services/pump.service'
 

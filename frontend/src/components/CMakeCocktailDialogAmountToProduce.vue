@@ -161,7 +161,7 @@
 <script>
 
 import GlassService from 'src/services/glass.service'
-import { mdiMinus, mdiMinusThick, mdiPlus, mdiPlusThick, mdiSwapHorizontalBold } from '@quasar/extras/mdi-v5'
+import { mdiMinus, mdiMinusThick, mdiPlus, mdiPlusThick, mdiSwapHorizontalBold } from '@mdi/js'
 import { mapGetters } from 'vuex'
 import { calcTextColor, complementColor } from 'src/mixins/utils'
 import WebsocketService from 'src/services/websocket.service'

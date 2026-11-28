@@ -1,5 +1,5 @@
 import axios from 'axios'
-import JsUtils from 'src/services/JsUtils'
+import JsUtils from 'src/services/JsUtils.js'
 
 const API_PATH = 'api/cocktail/'
 

@@ -1,5 +1,5 @@
 import axios from 'axios'
-import RecipeService from './recipe.service'
+import RecipeService from './recipe.service.js'
 
 const API_PATH = 'api/collection/'
 

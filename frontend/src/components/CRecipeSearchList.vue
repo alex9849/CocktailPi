@@ -75,7 +75,7 @@
 <script>
 import CRecipeSearchFilterCard from 'components/CRecipeSearchFilterCard'
 import CRecipeList from 'components/CRecipeList'
-import { mdiAlert } from '@quasar/extras/mdi-v5'
+import { mdiAlert } from '@mdi/js'
 import JsUtils from 'src/services/JsUtils'
 import { mapGetters, mapMutations, mapActions } from 'vuex'
 

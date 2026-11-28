@@ -1,4 +1,4 @@
-import SystemService from 'src/services/system.service'
+import SystemService from 'src/services/system.service.js'
 
 export const fetchGlobalSettings = ({ commit }) => {
   return SystemService.getGlobalSettings().then(

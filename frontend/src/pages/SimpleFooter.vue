@@ -65,7 +65,7 @@
 </template>
 
 <script>
-import { mdiPiggyBank } from '@quasar/extras/mdi-v5'
+import { mdiPiggyBank } from '@mdi/js'
 import { mapGetters, mapMutations } from 'vuex'
 
 export default {

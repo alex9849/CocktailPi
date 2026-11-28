@@ -1,8 +1,9 @@
 package net.alex9849.cocktailpi.utils;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.type.CollectionType;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.type.CollectionType;
 import lombok.SneakyThrows;
 import net.alex9849.cocktailpi.config.seed.SeedDataInserter;
 import net.alex9849.cocktailpi.service.PowerLimitService;
@@ -95,8 +96,9 @@ public class SpringUtility implements ApplicationContextAware {
     }
 
     public static <T> List<T> loadFromStream(InputStream stream, Class<T> typeClass) throws IOException {
-        ObjectMapper mapper = new ObjectMapper()
-                .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults()
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .build();
         CollectionType collectionType = mapper.getTypeFactory().constructCollectionType(List.class, typeClass);
         return mapper.readValue(stream, collectionType);
     }
