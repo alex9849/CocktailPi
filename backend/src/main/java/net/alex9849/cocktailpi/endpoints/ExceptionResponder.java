@@ -3,6 +3,7 @@ package net.alex9849.cocktailpi.endpoints;
 import net.alex9849.motorlib.exception.HX711Exception;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -20,6 +21,12 @@ public class ExceptionResponder {
         ErrorDetails errorDetails = new ErrorDetails(new Date(), ex.getMessage(),
                 request.getDescription(false));
         return new ResponseEntity<>(errorDetails, HttpStatus.BAD_REQUEST);
+    }
+
+    // The client closed the connection while the response was written (e.g. navigated away while an image was still
+    // loading). Nothing can be answered anymore - and it's no error, so don't log a stack trace.
+    @ExceptionHandler(value = {AsyncRequestNotUsableException.class})
+    public void handleClientAbort() {
     }
 
     // Thrown by @PreAuthorize. Without this handler it would be answered by the generic handler with 500.
