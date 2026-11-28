@@ -2,7 +2,7 @@
   <q-page class="page-content" padding>
     <div class="row items-center q-mb-md">
       <div class="col-12 col-sm">
-        <dic class="text-h5">{{ recipe.name }}</dic>
+        <div class="text-h5">{{ recipe.name }}</div>
         <q-breadcrumbs separator="/" class="text-orange q-pb-md" active-color="secondary">
           <q-breadcrumbs-el label="Recipes" :to="lastRecipeListRoute" :disable="!lastRecipeListRoute"/>
           <q-breadcrumbs-el :label="recipe.name" />
@@ -106,7 +106,7 @@
               icon="wine_bar"
               :text-color="this.recipe.defaultGlass ? color.cardBodyText : 'grey-6'"
               :value="printGlass"
-              headline="Glas"
+              :headline="$t('page.recipe_details.glass_headline')"
             />
           </div>
           <div class="col-12 col-md-6">
@@ -115,7 +115,7 @@
               icon="local_bar"
               :text-color="this.recipe.minAlcoholContent ? color.cardBodyText : 'grey-6'"
               :value="printAlcoholContent"
-              headline="Alkoholgehalt"
+              :headline="$t('page.recipe_details.alcohol_headline')"
             />
           </div>
         </div>

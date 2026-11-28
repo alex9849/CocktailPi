@@ -478,6 +478,8 @@ export default {
       alc_label: '{val}% vol.',
       alc_label_range: '{min_val}-{max_val}% vol.',
       description_headline: 'Description',
+      glass_headline: 'Glass',
+      alcohol_headline: 'Alcohol content',
       ingredients_headline: 'Ingredients',
       category_headline: 'Categories',
       property_last_change: 'Last change:',

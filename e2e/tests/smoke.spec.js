@@ -2,15 +2,12 @@ import { test, expect, Api, uid } from './helpers.js'
 
 /**
  * Known, pre-existing noise that is not caused by the page under test:
- *  - GET /api/system/i2cprobe answers 400 ("I2C is disabled") without I2C hardware, and the "Add I2C GPIO Expander"
- *    page doesn't catch the rejected promise, so it also surfaces as an uncaught page error.
+ *  - GET /api/system/i2cprobe answers 400 ("I2C is disabled") without I2C hardware (the page handles it).
  * (Console noise like the stylesheet request to `/undefined` from the onscreen keyboard submodule and Chrome's
  * "Permissions policy violation: unload" is not checked at all, only uncaught errors and failed API calls are.)
  */
 const ALLOWED_API_FAILURES = [/\/api\/system\/i2cprobe$/]
-const ALLOWED_PAGE_ERRORS = {
-  '/admin/gpio/expander/new': [/Request failed with status code 400/]
-}
+const ALLOWED_PAGE_ERRORS = {}
 
 test('all main routes render without uncaught errors or failed API calls', async ({ page, api }) => {
   test.setTimeout(120_000)
