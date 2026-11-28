@@ -37,7 +37,7 @@
 <script>
 import CollectionService from 'src/services/collection.service'
 import { mapGetters } from 'vuex'
-import { mdiAlert } from '@quasar/extras/mdi-v5'
+import { mdiAlert } from '@mdi/js'
 import CSimpleCollectionCard from 'components/CSimpleCollectionCard.vue'
 
 export default {

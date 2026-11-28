@@ -52,7 +52,7 @@ public class IngredientEndpoint {
         if(!skipAutoMinAutocompleteCheck) {
             if(autocomplete == null){
                 if(!SecurityContextHolder.getContext().getAuthentication().getAuthorities().contains(ERole.ROLE_ADMIN)) {
-                    ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
                 }
             } else {
                 if(autocomplete.length() < 2) {

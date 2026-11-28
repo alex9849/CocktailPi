@@ -1,0 +1,224 @@
+package net.alex9849.cocktailpi.service.pumps.cocktailfactory;
+
+import net.alex9849.cocktailpi.model.cocktail.CocktailProgress;
+import net.alex9849.cocktailpi.model.pump.DcPump;
+import net.alex9849.cocktailpi.model.pump.Pump;
+import net.alex9849.cocktailpi.model.pump.StepperPump;
+import net.alex9849.cocktailpi.model.pump.Valve;
+import net.alex9849.cocktailpi.model.recipe.FeasibleRecipe;
+import net.alex9849.cocktailpi.model.recipe.Recipe;
+import net.alex9849.cocktailpi.model.recipe.ingredient.AutomatedIngredient;
+import net.alex9849.cocktailpi.model.recipe.ingredient.Ingredient;
+import net.alex9849.cocktailpi.model.recipe.productionstep.AddIngredientsProductionStep;
+import net.alex9849.cocktailpi.model.recipe.productionstep.ProductionStep;
+import net.alex9849.cocktailpi.model.recipe.productionstep.ProductionStepIngredient;
+import net.alex9849.cocktailpi.model.recipe.productionstep.WrittenInstructionProductionStep;
+import net.alex9849.cocktailpi.service.pumps.cocktailfactory.productionstepworker.*;
+import net.alex9849.cocktailpi.testsupport.SpringBeans;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.util.*;
+
+import static net.alex9849.cocktailpi.testsupport.TestData.*;
+import static org.assertj.core.api.Assertions.*;
+
+class CocktailFactoryTest {
+
+    @BeforeEach
+    void setUp() {
+        SpringBeans.install(); // LoadCellService mock -> no load cell
+    }
+
+    @AfterEach
+    void tearDown() {
+        SpringBeans.uninstall();
+    }
+
+    private static AddIngredientsProductionStep step(ProductionStepIngredient... ingredients) {
+        AddIngredientsProductionStep step = new AddIngredientsProductionStep();
+        step.setStepIngredients(new ArrayList<>(List.of(ingredients)));
+        return step;
+    }
+
+    private static WrittenInstructionProductionStep instruction(String message) {
+        WrittenInstructionProductionStep step = new WrittenInstructionProductionStep();
+        step.setMessage(message);
+        return step;
+    }
+
+    private static FeasibleRecipe feasible(ProductionStep... steps) {
+        Recipe recipe = new Recipe();
+        recipe.setId(nextId());
+        recipe.setName("Recipe");
+        FeasibleRecipe feasibleRecipe = new FeasibleRecipe();
+        feasibleRecipe.setRecipe(recipe);
+        feasibleRecipe.setFeasibleProductionSteps(new ArrayList<>(List.of(steps)));
+        return feasibleRecipe;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<AbstractProductionStepWorker> workers(CocktailFactory factory) {
+        return (List<AbstractProductionStepWorker>) ReflectionTestUtils.getField(factory, "productionStepWorkers");
+    }
+
+    private static List<Class<?>> workerTypes(CocktailFactory factory) {
+        return workers(factory).stream().<Class<?>>map(Object::getClass).toList();
+    }
+
+    @Test
+    void createsOneWorkerPerStepTypeWithPumpUpFirst() {
+        AutomatedIngredient vodka = automated("Vodka");
+        AutomatedIngredient notOnPump = automated("Grenadine");
+        DcPump pump = dcPump(vodka, 500, 1000);
+        pump.setPumpedUp(false);
+
+        CocktailFactory factory = new CocktailFactory(feasible(
+                step(stepIngredient(vodka, 40), stepIngredient(notOnPump, 10)),
+                instruction("Shake it"),
+                step(stepIngredient(manual("Lime", Ingredient.Unit.PIECE), 1))),
+                null, Set.of(pump), null);
+
+        assertThat(workerTypes(factory)).containsExactly(
+                PumpUpProductionStepWorker.class,
+                ManualProductionStepWorker.class,     // Grenadine has no pump -> added manually
+                AutomaticProductionStepWorker.class,
+                WrittenInstructionProductionStepWorker.class,
+                ManualProductionStepWorker.class);
+        assertThat(factory.getCocktailprogress().getState()).isEqualTo(CocktailProgress.State.READY_TO_START);
+        assertThat(factory.getCocktailprogress().getProgress()).isZero();
+    }
+
+    @Test
+    void ingredientsWithZeroAmountAreSkipped() {
+        AutomatedIngredient juice = automated("Juice");
+        DcPump pump = dcPump(juice, 500, 1000);
+
+        CocktailFactory factory = new CocktailFactory(feasible(
+                step(stepIngredient(juice, 0), stepIngredient(manual("Ice", Ingredient.Unit.PIECE), 0)),
+                instruction("Serve")), null, Set.of(pump), null);
+
+        assertThat(workerTypes(factory)).containsExactly(WrittenInstructionProductionStepWorker.class);
+    }
+
+    @Test
+    void emptyRecipeIsRejected() {
+        assertThatThrownBy(() -> new CocktailFactory(feasible(), null, Set.of(), null))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void fillingLevelsAreReservedOnCreationAndRestoredOnCancel() {
+        AutomatedIngredient vodka = automated("Vodka");
+        AutomatedIngredient lime = automated("Lime");
+        AutomatedIngredient soda = automated("Soda");
+        DcPump vodkaPump = dcPump(vodka, 500, 1075);        // odd timing -> ml <-> runtime rounding
+        StepperPump limePump = stepperPump(lime, 300, 2000, 4000, 8000);
+        Valve sodaValve = valve(soda, 1000);
+        List<Pump> pumps = List.of(vodkaPump, limePump, sodaValve);
+
+        CocktailFactory factory = new CocktailFactory(feasible(
+                step(stepIngredient(vodka, 33), stepIngredient(lime, 17), stepIngredient(soda, 120))),
+                null, new HashSet<>(pumps), null);
+
+        assertThat(vodkaPump.getFillingLevelInMl()).isEqualTo(467);
+        assertThat(limePump.getFillingLevelInMl()).isEqualTo(283);
+        assertThat(sodaValve.getFillingLevelInMl()).isEqualTo(880);
+
+        List<Set<Pump>> persisted = new ArrayList<>();
+        ReflectionTestUtils.setField(factory, "onRequestPumpPersist", (java.util.function.Consumer<Set<Pump>>) persisted::add);
+        factory.cancelCocktail(false);
+
+        assertThat(vodkaPump.getFillingLevelInMl()).isEqualTo(500);
+        assertThat(limePump.getFillingLevelInMl()).isEqualTo(300);
+        assertThat(sodaValve.getFillingLevelInMl()).isEqualTo(1000);
+        assertThat(persisted).singleElement().satisfies(p -> assertThat(p).containsAll(pumps));
+        assertThat(factory.getCocktailprogress().getState()).isEqualTo(CocktailProgress.State.CANCELLED);
+    }
+
+    @Test
+    void ingredientSpreadOverTwoPumpsUsesTheEmptierPumpFirst() {
+        AutomatedIngredient juice = automated("Juice");
+        DcPump almostEmpty = dcPump(juice, 50, 1000);
+        DcPump full = dcPump(juice, 700, 1000);
+
+        new CocktailFactory(feasible(step(stepIngredient(juice, 120))), null, Set.of(almostEmpty, full), null);
+
+        assertThat(almostEmpty.getFillingLevelInMl()).isZero();
+        assertThat(full.getFillingLevelInMl()).isEqualTo(630);
+    }
+
+    @Test
+    void cancellingTwiceIsRejected() {
+        CocktailFactory factory = new CocktailFactory(feasible(instruction("Shake")), null, Set.of(), null);
+        factory.cancelCocktail(true);
+
+        assertThat(factory.getCocktailprogress().getState()).isEqualTo(CocktailProgress.State.ERROR);
+        assertThatThrownBy(() -> factory.cancelCocktail(false)).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(factory::makeCocktail).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void manualStepsAreRunThroughUntilTheCocktailIsFinished() {
+        CocktailFactory factory = new CocktailFactory(feasible(instruction("Shake"), instruction("Serve")),
+                null, Set.of(), null);
+        List<CocktailProgress> progress = new ArrayList<>();
+        factory.subscribeProgress(progress::add);
+
+        factory.continueProduction(); // ignored before the cocktail has been started
+        assertThat(factory.getCocktailprogress().getState()).isEqualTo(CocktailProgress.State.READY_TO_START);
+        factory.makeCocktail();
+        CocktailProgress afterStart = factory.getCocktailprogress();
+        assertThat(afterStart.getState()).isEqualTo(CocktailProgress.State.MANUAL_ACTION_REQUIRED);
+        assertThat(afterStart.getWrittenInstruction()).isEqualTo("Shake");
+        assertThat(afterStart.getProgress()).isZero();
+
+        factory.continueProduction();
+        assertThat(factory.getCocktailprogress().getWrittenInstruction()).isEqualTo("Serve");
+        assertThat(factory.getCocktailprogress().getProgress()).isEqualTo(50);
+
+        factory.continueProduction();
+        assertThat(factory.isFinished()).isTrue();
+        assertThat(factory.getCocktailprogress().getProgress()).isEqualTo(100);
+        assertThat(progress).last().satisfies(p -> assertThat(p.getState()).isEqualTo(CocktailProgress.State.FINISHED));
+        assertThatThrownBy(() -> factory.cancelCocktail(false)).isInstanceOf(IllegalStateException.class);
+    }
+
+    /**
+     * Regression: between two steps the factory pauses for 300 ms. A cancellation during that pause made the
+     * factory start the next (already cancelled) worker, which threw an IllegalStateException.
+     */
+    @Test
+    void cancellingBetweenTwoStepsDoesNotStartTheNextStep() throws Exception {
+        CocktailFactory factory = new CocktailFactory(feasible(instruction("Shake"), instruction("Serve")),
+                null, Set.of(), null);
+        factory.makeCocktail();
+        List<Throwable> errors = Collections.synchronizedList(new ArrayList<>());
+        Thread finishingStep = new Thread(factory::continueProduction); // runs the 300 ms pause
+        finishingStep.setUncaughtExceptionHandler((t, e) -> errors.add(e));
+
+        finishingStep.start();
+        Thread.sleep(100);
+        factory.cancelCocktail(false);
+        finishingStep.join(2000);
+
+        assertThat(errors).isEmpty();
+        assertThat(factory.getCocktailprogress().getState()).isEqualTo(CocktailProgress.State.CANCELLED);
+        assertThat(workers(factory).get(1).isStarted()).isFalse();
+    }
+
+    @Test
+    void neededAmountIsSummedUpPerIngredientOverAllSteps() {
+        AutomatedIngredient juice = automated("Juice");
+        AutomatedIngredient vodka = automated("Vodka");
+
+        Map<Ingredient, Integer> needed = CocktailFactory.getNeededAmountNeededPerIngredient(feasible(
+                step(stepIngredient(juice, 100), stepIngredient(vodka, 40)),
+                instruction("Shake"),
+                step(stepIngredient(juice, 50))));
+
+        assertThat(needed).containsOnly(Map.entry(juice, 150), Map.entry(vodka, 40));
+    }
+}

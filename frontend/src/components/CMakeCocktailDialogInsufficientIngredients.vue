@@ -48,7 +48,7 @@
 </template>
 
 <script>
-import { mdiClose, mdiCheck, mdiAlertOutline } from '@quasar/extras/mdi-v5'
+import { mdiClose, mdiCheck, mdiAlertOutline } from '@mdi/js'
 import CQHeadlinedCard from 'components/CQHeadlinedCard'
 
 export default {

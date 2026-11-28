@@ -111,6 +111,10 @@ export default {
         ingredient_removed: 'Zutat erfolgreich entfernt'
       }
     },
+    403: {
+      go_home_btn_label: 'Zurück zur Startseite',
+      message: 'Du hast keine Berechtigung für diese Seite.'
+    },
     404: {
       go_home_btn_label: 'Zurück zur Startseite',
       message: 'Ups. Hier ist nichts...'
@@ -474,6 +478,8 @@ export default {
       alc_label: '{val}% vol.',
       alc_label_range: '{min_val}-{max_val}% vol.',
       description_headline: 'Beschreibung',
+      glass_headline: 'Glas',
+      alcohol_headline: 'Alkoholgehalt',
       ingredients_headline: 'Zutaten',
       category_headline: 'Kategorien',
       property_last_change: 'Letzte Änderung:',

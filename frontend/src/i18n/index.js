@@ -1,6 +1,6 @@
-import enUS from './en_US'
-import de from './de'
-import daDK from './da_DK'
+import enUS from './en_US/index.js'
+import de from './de/index.js'
+import daDK from './da_DK/index.js'
 
 export default {
   en_US: enUS,

@@ -4,6 +4,8 @@
     <title><%= productName %></title>
 
     <meta charset="utf-8">
+    <!-- app-webpack v3 injected this automatically in history mode; the app relies on it for relative URLs like "api/..." -->
+    <% if (!ctx.mode.cordova && !ctx.mode.capacitor) { %><base href="/"><% } %>
     <meta name="description" content="<%= productDescription %>">
     <meta name="format-detection" content="telephone=no">
     <meta name="msapplication-tap-highlight" content="no">
@@ -14,7 +16,6 @@
     <link rel="icon" type="image/png" sizes="16x16" href="logo/logo-16x16.png">
   </head>
   <body>
-    <!-- DO NOT touch the following DIV -->
-    <div id="q-app"></div>
+    <!-- quasar:entry-point -->
   </body>
 </html>

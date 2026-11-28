@@ -1,7 +1,7 @@
 import { Stomp } from '@stomp/stompjs'
 import SockJS from 'sockjs-client'
-import authHeader from './auth-header'
-import store from '../store'
+import authHeader from './auth-header.js'
+import store from '../store/index.js'
 
 class WebsocketService {
   subscriptions = new Map()

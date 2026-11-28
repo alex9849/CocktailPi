@@ -36,3 +36,6 @@ yarn-error.log*
 
 # local .env files
 .env.local*
+
+# Node/npm downloaded by frontend-maven-plugin
+/node/

@@ -1,4 +1,4 @@
-import CategoryService from 'src/services/category.service'
+import CategoryService from 'src/services/category.service.js'
 
 export const createCategory = ({ dispatch, commit }, categoryName) => {
   return CategoryService.createCategory(categoryName)

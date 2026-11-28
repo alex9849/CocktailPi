@@ -27,7 +27,7 @@
 
 <script>
 import CQHeadlinedCard from 'components/CQHeadlinedCard'
-import { mdiClose, mdiCheck } from '@quasar/extras/mdi-v5'
+import { mdiClose, mdiCheck } from '@mdi/js'
 import CMakeCocktailDialogIngredientGroupReplacementsCard
   from 'components/CMakeCocktailDialogIngredientGroupReplacementsCard'
 export default {

@@ -27,7 +27,7 @@
 <script>
 import CollectionService from 'src/services/collection.service'
 import SimpleRecipesSearchList from 'components/SimpleRecipesSearchList'
-import { mdiAlert } from '@quasar/extras/mdi-v5'
+import { mdiAlert } from '@mdi/js'
 import store from '../store'
 
 export default {

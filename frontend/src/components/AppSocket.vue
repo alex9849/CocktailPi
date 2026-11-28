@@ -23,7 +23,7 @@
 <script>
 import { mapGetters, mapMutations } from 'vuex'
 import WebsocketService from '../services/websocket.service'
-import { mdiAlert } from '@quasar/extras/mdi-v5'
+import { mdiAlert } from '@mdi/js'
 
 export default {
   name: 'AppSocket',

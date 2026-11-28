@@ -1,6 +1,5 @@
 import axios from 'axios'
-import JsUtils from './JsUtils'
-import Querystring from 'querystring'
+import JsUtils from './JsUtils.js'
 
 const API_PATH = 'api/recipe/'
 
@@ -38,7 +37,8 @@ class RecipeService {
     }
     const config = {
       params,
-      paramsSerializer: (params) => Querystring.stringify(params)
+      // repeat array params without brackets: ?a=1&a=2 (as Spring expects)
+      paramsSerializer: { indexes: null }
     }
     return axios.get(API_PATH, config)
       .then(response => {

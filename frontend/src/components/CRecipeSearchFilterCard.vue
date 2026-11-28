@@ -122,7 +122,7 @@
 </template>
 
 <script>
-import { mdiMagnify } from '@quasar/extras/mdi-v5'
+import { mdiMagnify } from '@mdi/js'
 import CIngredientSelector from 'components/CIngredientSelector'
 import { recipeOrderOptions } from '../mixins/constants'
 import { mapGetters } from 'vuex'

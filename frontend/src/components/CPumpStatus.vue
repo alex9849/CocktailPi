@@ -179,7 +179,7 @@
 </template>
 
 <script>
-import { mdiPencilOutline } from '@quasar/extras/mdi-v5'
+import { mdiPencilOutline } from '@mdi/js'
 import PumpSettingsService from 'src/services/pumpsettings.service'
 import { mapGetters } from 'vuex'
 import StatusCard from 'components/StatusCard.vue'

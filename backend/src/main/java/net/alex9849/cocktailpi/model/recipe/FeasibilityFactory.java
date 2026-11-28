@@ -212,7 +212,7 @@ public class FeasibilityFactory {
 
             Double bottlePrice = addableIngredient.getBottlePrice();
             Integer bottleSize = getBottleSize(addableIngredient);
-            if (bottlePrice == null || bottleSize == null) {
+            if (bottlePrice == null || bottleSize == null || bottleSize <= 0) {
                 missingPriceData = true;
                 continue;
             }

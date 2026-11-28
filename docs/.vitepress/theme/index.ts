@@ -4,14 +4,20 @@ import { useRoute, withBase } from 'vitepress'
 import { h, nextTick, onMounted, watch } from 'vue'
 import mediumZoom, { type Zoom } from 'medium-zoom'
 import Gallery from './Gallery.vue'
+import DemoDialog from './DemoDialog.vue'
 import LegalLinks from './LegalLinks.vue'
 import './custom.css'
 
 export default {
   extends: DefaultTheme,
 
-  // Imprint / privacy links below every doc page (the default footer is hidden on pages with a sidebar)
-  Layout: () => h(DefaultTheme.Layout, null, { 'doc-after': () => h(LegalLinks) }),
+  // Imprint / privacy links below every doc page (the default footer is hidden on pages with a sidebar).
+  // DemoDialog shows the demo credentials when any link to the online demo is clicked.
+  Layout: () =>
+    h(DefaultTheme.Layout, null, {
+      'doc-after': () => h(LegalLinks),
+      'layout-bottom': () => h(DemoDialog)
+    }),
 
   enhanceApp({ app }) {
     app.component('Gallery', Gallery)

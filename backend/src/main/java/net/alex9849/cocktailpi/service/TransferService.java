@@ -1,7 +1,9 @@
 package net.alex9849.cocktailpi.service;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import net.alex9849.cocktailpi.model.Category;
 import net.alex9849.cocktailpi.model.Glass;
 import net.alex9849.cocktailpi.model.recipe.Recipe;
@@ -125,7 +127,7 @@ public class TransferService {
             if (Files.exists(recipesFile)) {
                 try (InputStream is = Files.newInputStream(recipesFile)) {
                     recipes = SpringUtility.loadFromStream(is, RecipeDto.Response.Detailed.class);
-                } catch (IOException e) {
+                } catch (IOException | JacksonException e) {
                     throw new RuntimeException("Error reading recipes from import file.", e);
                 }
                 for (RecipeDto.Response.Detailed detailedDto : recipes) {
@@ -142,7 +144,7 @@ public class TransferService {
             if (Files.exists(ingredientsFile)) {
                 try (InputStream is = Files.newInputStream(ingredientsFile)) {
                     ingredients = SpringUtility.loadFromStream(is, IngredientDto.Response.Detailed.class);
-                } catch (IOException e) {
+                } catch (IOException | JacksonException e) {
                     throw new RuntimeException("Error reading ingredients from import file.", e);
                 }
             }
@@ -150,7 +152,7 @@ public class TransferService {
             if (Files.exists(collectionsFile)) {
                 try (InputStream is = Files.newInputStream(collectionsFile)) {
                     collections = SpringUtility.loadFromStream(is, CollectionDto.Response.Detailed.class);
-                } catch (IOException e) {
+                } catch (IOException | JacksonException e) {
                     throw new RuntimeException("Error reading collections from import file.", e);
                 }
             }
@@ -159,8 +161,8 @@ public class TransferService {
             Map<Long, List<Long>> collectionRecipes = new HashMap<>();
             if (Files.exists(collectionsRecipesFile)) {
                 try (InputStream is = Files.newInputStream(collectionsRecipesFile)) {
-                    collectionRecipes = new ObjectMapper().readValue(is, new TypeReference<>() {});
-                } catch (IOException e) {
+                    collectionRecipes = JsonMapper.builderWithJackson2Defaults().build().readValue(is, new TypeReference<>() {});
+                } catch (IOException | JacksonException e) {
                     throw new RuntimeException("Error reading collections from import file.", e);
                 }
             }
@@ -305,7 +307,7 @@ public class TransferService {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         try (ZipOutputStream zos = new ZipOutputStream(baos)) {
             zos.putNextEntry(new ZipEntry("recipes.json"));
-            ObjectMapper mapper = new ObjectMapper();
+            ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
             byte[] jsonBytes = mapper.writeValueAsBytes(recipeDtos);
             zos.write(jsonBytes);
             zos.closeEntry();
@@ -514,6 +516,11 @@ public class TransferService {
                 IngredientDto.Response.Detailed dto = ingredientsToImport.get(i);
                 byte[] image = readImageFromExport(importId, "ingredient_images", dto.getId());
                 IngredientDto.Request.Create dtoCreate = IngredientDto.Request.Create.fromDetailedDto(dto);
+                // The parent group id refers to the exporting database. Parents are imported before their
+                // children (see collectIngredientTree), so the new id is already known.
+                if (dtoCreate.getParentGroupId() != null) {
+                    dtoCreate.setParentGroupId(oldIngredientToNewIngredientIdMap.get(dtoCreate.getParentGroupId()));
+                }
                 Ingredient ingredient = ingredientService.fromDto(dtoCreate);
                 Ingredient existingIngredient = ingredientService.getByName(ingredient.getName());
                 if (existingIngredient != null) {

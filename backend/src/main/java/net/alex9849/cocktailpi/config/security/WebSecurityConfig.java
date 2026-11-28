@@ -55,7 +55,7 @@ public class WebSecurityConfig {
                                 .requestMatchers(HttpMethod.OPTIONS).permitAll()
                                 .requestMatchers("/websocket/**").permitAll()
                                 .requestMatchers("/api/auth/refreshToken").authenticated()
-                                .requestMatchers("/api/auth/**").permitAll()
+                                .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                                 .requestMatchers("/api/recipe/*/image").permitAll()
                                 .requestMatchers("/api/collection/*/image").permitAll()
                                 .requestMatchers("/api/ingredient/*/image").permitAll()

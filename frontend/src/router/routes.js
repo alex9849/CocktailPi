@@ -1,4 +1,4 @@
-import store from '../store'
+import store from '../store/index.js'
 
 function redirectIfNotAuthenticated (to, from, next) {
   if (!store().getters['auth/isLoggedIn']) {
@@ -29,6 +29,8 @@ function redirectIfAuthenticated (to, from, next) {
   next()
 }
 
+// meta.reqLevel: minimum admin level (0 user, 1 recipe creator, 2 pump ingredient editor, 3 admin, 4 super admin).
+// Keep in sync with the menu in layouts/FullLayout.vue. Checked in router/index.js.
 const routes = [
   {
     path: '/',
@@ -46,136 +48,157 @@ const routes = [
             redirect: { name: 'dashboard' }
           }, {
             path: 'dashboard',
-            component: () => import('pages/Dashboard'),
+            component: () => import('pages/Dashboard.vue'),
             name: 'dashboard'
           }, {
             path: 'bar',
-            component: () => import('pages/Bar'),
+            component: () => import('pages/Bar.vue'),
             name: 'bar'
           }, {
             path: 'collection/own',
-            component: () => import('pages/Collections'),
+            component: () => import('pages/Collections.vue'),
             name: 'collections'
           }, {
             path: 'collection/:id',
-            component: () => import('pages/Collection'),
+            component: () => import('pages/Collection.vue'),
             name: 'collection'
           }, {
             path: 'user/profile',
-            component: () => import('pages/UserEditor'),
+            component: () => import('pages/UserEditor.vue'),
             name: 'myprofile'
           }, {
             path: 'recipe/add',
-            component: () => import('pages/RecipeEdit'),
-            name: 'recipeadd'
+            component: () => import('pages/RecipeEdit.vue'),
+            name: 'recipeadd',
+            meta: { reqLevel: 1 }
           }, {
             path: 'recipe/own',
-            component: () => import('pages/RecipesOwn'),
-            name: 'myrecipes'
+            component: () => import('pages/RecipesOwn.vue'),
+            name: 'myrecipes',
+            meta: { reqLevel: 1 }
           }, {
             path: 'recipe/public',
-            component: () => import('pages/RecipesPublic'),
+            component: () => import('pages/RecipesPublic.vue'),
             name: 'publicrecipes'
           }, {
             path: 'recipe/ingredients',
-            component: () => import('pages/IngredientRecipes'),
+            component: () => import('pages/IngredientRecipes.vue'),
             name: 'ingredientrecipes'
           }, {
             path: 'recipe/public/category/:cid',
-            component: () => import('pages/RecipesPublic'),
+            component: () => import('pages/RecipesPublic.vue'),
             name: 'publiccategoryrecipes'
           }, {
             path: 'recipe/:id',
-            component: () => import('pages/RecipeDetails'),
+            component: () => import('pages/RecipeDetails.vue'),
             name: 'recipedetails'
           }, {
             path: 'recipe/:id/order',
-            component: () => import('pages/RecipeDetails'),
+            component: () => import('pages/RecipeDetails.vue'),
             name: 'recipeorder'
           }, {
             path: 'recipe/:id/edit',
-            component: () => import('pages/RecipeEdit'),
-            name: 'recipeedit'
+            component: () => import('pages/RecipeEdit.vue'),
+            name: 'recipeedit',
+            meta: { reqLevel: 1 }
           }, {
             path: 'admin/ingredient',
-            component: () => import('pages/IngredientManagement'),
-            name: 'ingredientmanagement'
+            component: () => import('pages/IngredientManagement.vue'),
+            name: 'ingredientmanagement',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/user',
-            component: () => import('pages/UserManagement'),
-            name: 'usermanagement'
+            component: () => import('pages/UserManagement.vue'),
+            name: 'usermanagement',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/user/create',
-            component: () => import('pages/UserEditor'),
-            name: 'usercreator'
+            component: () => import('pages/UserEditor.vue'),
+            name: 'usercreator',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/user/:userId/edit',
-            component: () => import('pages/UserEditor'),
-            name: 'usereditor'
+            component: () => import('pages/UserEditor.vue'),
+            name: 'usereditor',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/pump',
-            component: () => import('pages/PumpManagement'),
-            name: 'pumpmanagement'
+            component: () => import('pages/PumpManagement.vue'),
+            name: 'pumpmanagement',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/pump/settings/reversepumping',
             component: () => import('pages/ReversePumpSettings.vue'),
-            name: 'reversepumpsettings'
+            name: 'reversepumpsettings',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/pump/settings/loadcell',
             component: () => import('pages/LoadCellSettings.vue'),
-            name: 'loadcellsettings'
+            name: 'loadcellsettings',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/pump/settings/powerlimit',
             component: () => import('pages/PowerLimitSettings.vue'),
-            name: 'powerlimitsettings'
+            name: 'powerlimitsettings',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/pump/:pumpId/edit',
-            component: () => import('pages/SetupPump'),
-            name: 'editpump'
+            component: () => import('pages/SetupPump.vue'),
+            name: 'editpump',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/category',
-            component: () => import('pages/CategoryManagement'),
-            name: 'categorymanagement'
+            component: () => import('pages/CategoryManagement.vue'),
+            name: 'categorymanagement',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/event',
-            component: () => import('pages/EventManagement'),
-            name: 'eventmanagement'
+            component: () => import('pages/EventManagement.vue'),
+            name: 'eventmanagement',
+            meta: { reqLevel: 4 }
           }, {
             path: 'admin/gpio',
-            component: () => import('pages/GpioManagement'),
-            name: 'gpiomanagement'
+            component: () => import('pages/GpioManagement.vue'),
+            name: 'gpiomanagement',
+            meta: { reqLevel: 4 }
           }, {
             path: 'admin/gpio/i2c',
-            component: () => import('pages/I2CManagement'),
-            name: 'i2cmanagement'
+            component: () => import('pages/I2CManagement.vue'),
+            name: 'i2cmanagement',
+            meta: { reqLevel: 4 }
           }, {
             path: 'admin/gpio/expander/new',
-            component: () => import('pages/GpioExpanderEdit'),
-            name: 'gpioexpanderadd'
+            component: () => import('pages/GpioExpanderEdit.vue'),
+            name: 'gpioexpanderadd',
+            meta: { reqLevel: 4 }
           }, {
             path: 'admin/gpio/expander/:id/edit',
-            component: () => import('pages/GpioExpanderEdit'),
-            name: 'gpioexpandereditor'
+            component: () => import('pages/GpioExpanderEdit.vue'),
+            name: 'gpioexpandereditor',
+            meta: { reqLevel: 4 }
           }, {
             path: 'admin/system',
-            component: () => import('pages/SystemManagement'),
-            name: 'systemmanagement'
+            component: () => import('pages/SystemManagement.vue'),
+            name: 'systemmanagement',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/glass',
-            component: () => import('pages/GlassManagement'),
-            name: 'glassmanagement'
+            component: () => import('pages/GlassManagement.vue'),
+            name: 'glassmanagement',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/transfer',
-            component: () => import('pages/ImportExport'),
+            component: () => import('pages/ImportExport.vue'),
             name: 'importexport',
+            meta: { reqLevel: 3 },
             children: [
               {
                 path: 'import',
-                component: () => import('pages/transfer/Import'),
+                component: () => import('pages/transfer/Import.vue'),
                 name: 'import'
               }, {
                 path: 'export',
-                component: () => import('pages/transfer/Export'),
+                component: () => import('pages/transfer/Export.vue'),
                 name: 'export'
               }
             ]
@@ -208,15 +231,21 @@ const routes = [
         }]
       }, {
         path: '/login',
-        component: () => import('layouts/EmptyLayout'),
+        component: () => import('layouts/EmptyLayout.vue'),
         children: [
           {
             path: '',
             name: 'login',
-            component: () => import('pages/Login'),
+            component: () => import('pages/Login.vue'),
             beforeEnter: redirectIfAuthenticated
           }
         ]
+      },
+
+      {
+        path: '/access-denied',
+        name: 'accessdenied',
+        component: () => import('pages/Error403.vue')
       },
 
       // Always leave this as last one,
