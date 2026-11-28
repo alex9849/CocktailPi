@@ -1,0 +1,15 @@
+**/.git
+.github
+.idea
+.claude
+**/*.iml
+**/target
+**/node_modules
+frontend/node
+frontend/dist
+backend/src/main/resources/public
+backend/src/main/resources/updater
+docs
+cocktaildownloader
+*.db
+*.db-*
