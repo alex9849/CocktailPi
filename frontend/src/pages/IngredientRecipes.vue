@@ -85,11 +85,11 @@ import { complementColor } from '@/mixins/utils.js'
 export default {
   name: 'IngredientRecipes',
   components: { CMakeCocktailDialog },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     const ingredientRecipes = await RecipeService.getIngredientRecipes()
-    next(vm => {
+    return vm => {
       vm.ingredientRecipes = ingredientRecipes
-    })
+    }
   },
   data: () => {
     return {

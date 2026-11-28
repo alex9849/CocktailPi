@@ -202,11 +202,11 @@ import { mapGetters } from 'vuex'
 export default {
   name: 'GlassManagement',
   components: { CGlassForm, CEditDialog, CDeleteWarning, TopButtonArranger },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     const glasses = await GlassService.getAllGlasses()
-    next(vm => {
+    return vm => {
       vm.glasses = glasses
-    })
+    }
   },
   data () {
     return {

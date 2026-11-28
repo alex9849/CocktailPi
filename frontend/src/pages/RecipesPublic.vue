@@ -36,16 +36,16 @@ import TopButtonArranger from '@/components/TopButtonArranger.vue'
 export default {
   name: 'PublicRecipes',
   components: { TopButtonArranger, CRecipeSearchList },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     to.meta.category = store().getters['category/getCategories']
       .find(x => String(x.id) === String(to.params.cid))
     await store().dispatch('common/fetchDefaultFilter')
-    next()
+    return true
   },
-  beforeRouteUpdate (to, from, next) {
+  beforeRouteUpdate (to, from) {
     to.meta.category = store().getters['category/getCategories']
       .find(x => String(x.id) === String(to.params.cid))
-    next()
+    return true
   },
   methods: {
     onRefreshButton () {

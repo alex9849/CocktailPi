@@ -202,22 +202,21 @@ export default {
     this.mdiSync = mdiSync
     this.fetchI2cProbe()
   },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     if (to.name === 'gpioexpandereditor') {
       let board
       try {
         board = await GpioService.getBoard(to.params.id)
       } catch (e) {
         if (e.response.status === 404) {
-          next({ name: '404Page' })
-          return
+          return { name: '404Page' }
         }
       }
-      next(vm => {
+      return vm => {
         vm.expander = board
-      })
+      }
     }
-    next()
+    return true
   },
   components: { CAssistantContainer },
   mixins: [i2cExpanderBoardTypes],

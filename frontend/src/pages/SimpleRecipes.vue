@@ -30,9 +30,9 @@ import store from '../store/index.js'
 export default {
   name: 'SimpleRecipes',
   components: { SimpleRecipesSearchList },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     await store().dispatch('common/fetchDefaultFilter')
-    next()
+    return true
   },
   data () {
     return {

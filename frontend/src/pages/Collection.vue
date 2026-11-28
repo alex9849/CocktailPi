@@ -223,21 +223,20 @@ export default {
     CQuestion,
     TopButtonArranger
   },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     let collection
     try {
       collection = await CollectionService.getCollection(to.params.id)
     } catch (e) {
       if (e.response.status === 404) {
-        next({ name: '404Page' })
-        return
+        return { name: '404Page' }
       }
     }
-    next(vm => {
+    return vm => {
       vm.collection = collection
       vm.editData.collection = Object.assign({}, collection)
       vm.collectionLoaded = true
-    })
+    }
   },
   data () {
     return {

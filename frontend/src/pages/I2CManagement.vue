@@ -117,11 +117,11 @@ export default {
       submitting: false
     }
   },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     const cfg = await SystemService.getI2cSettings()
-    next(vm => {
+    return vm => {
       vm.config = cfg
-    })
+    }
   },
   setup () {
     return {

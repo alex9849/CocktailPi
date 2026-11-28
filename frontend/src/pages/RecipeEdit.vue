@@ -184,7 +184,7 @@ export default {
       glasses: []
     }
   },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     const isNew = to.name === 'recipeadd'
     let recipe
     if (isNew) {
@@ -193,12 +193,12 @@ export default {
       recipe = await RecipeService.getRecipe(to.params.id)
     }
     const glasses = await GlassService.getAllGlasses()
-    next(vm => {
+    return vm => {
       vm.editRecipe.recipe = recipe
       vm.isNew = isNew
       glasses.sort((a, b) => a.size - b.size)
       vm.glasses = glasses
-    })
+    }
   },
   setup () {
     return { v: useVuelidate() }

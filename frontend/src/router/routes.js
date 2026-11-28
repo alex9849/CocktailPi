@@ -1,6 +1,6 @@
 import store from '../store/index.js'
 
-function redirectIfNotAuthenticated (to, from, next) {
+function redirectIfNotAuthenticated (to) {
   if (!store().getters['auth/isLoggedIn']) {
     const query = {
       redirectTo: to.fullPath
@@ -8,25 +8,22 @@ function redirectIfNotAuthenticated (to, from, next) {
     if (!query.redirectTo || query.redirectTo === '/') {
       delete query.redirectTo
     }
-    next({
+    return {
       name: 'login',
       query
-    })
-    return
+    }
   }
-  next()
+  return true
 }
 
-function redirectIfAuthenticated (to, from, next) {
+function redirectIfAuthenticated (to) {
   if (to.query.logout === 'true') {
-    next()
-    return
+    return true
   }
   if (store().getters['auth/isLoggedIn']) {
-    next({ name: 'dashboard' })
-    return
+    return { name: 'dashboard' }
   }
-  next()
+  return true
 }
 
 // meta.reqLevel: minimum admin level (0 user, 1 recipe creator, 2 pump ingredient editor, 3 admin, 4 super admin).

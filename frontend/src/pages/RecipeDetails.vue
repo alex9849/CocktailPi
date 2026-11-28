@@ -222,11 +222,10 @@ export default {
       deleteDialog: false
     }
   },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     if ((from?.name === 'recipedetails' ||
         from?.name === 'recipeorder') && from?.params?.id === to?.params?.id) {
-      next()
-      return
+      return true
     }
 
     let recipe
@@ -234,27 +233,25 @@ export default {
       recipe = await RecipeService.getRecipe(to.params.id)
     } catch (e) {
       if (e.response.status === 404) {
-        next({ name: '404Page' })
-        return
+        return { name: '404Page' }
       }
     }
-    next(vm => {
+    return vm => {
       vm.recipe = recipe
       vm.loaded = true
-    })
+    }
   },
-  async beforeRouteUpdate (to, from, next) {
+  async beforeRouteUpdate (to, from) {
     if (this.recipe.id !== Number.parseInt(to.params.id)) {
       try {
         this.recipe = await RecipeService.getRecipe(to.params.id)
       } catch (e) {
         if (e.response.status === 404) {
-          next({ name: '404Page' })
-          return
+          return { name: '404Page' }
         }
       }
     }
-    next()
+    return true
   },
   created () {
     // this.recipe = this.$route.meta.recipe;
