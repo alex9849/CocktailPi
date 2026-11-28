@@ -4,6 +4,7 @@
   "description": "A RaspberryPi based cocktail machine",
   "productName": "CocktailPi",
   "author": "alex9849 <alexander@liggesmeyer.de>",
+  "license": "Apache-2.0",
   "private": true,
   "scripts": {
     "lint": "eslint -c ./eslint.config.js \"./src*/**/*.{js,cjs,mjs,vue}\"",

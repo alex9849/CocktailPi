@@ -68,7 +68,8 @@ export default defineConfig({
 
     footer: {
       message:
-        'Open source on <a href="https://github.com/alex9849/CocktailPi">GitHub</a> · ' +
+        'Open source on <a href="https://github.com/alex9849/CocktailPi">GitHub</a> under the ' +
+        '<a href="https://github.com/alex9849/CocktailPi/blob/master/LICENSE">Apache License 2.0</a> · ' +
         `<a href="${base}imprint">Impressum / Imprint</a> · <a href="${base}privacy">Datenschutz / Privacy</a>`,
       copyright: '© Alexander Liggesmeyer'
     }
