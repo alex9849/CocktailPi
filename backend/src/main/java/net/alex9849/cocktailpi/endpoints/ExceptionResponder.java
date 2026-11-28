@@ -2,6 +2,7 @@ package net.alex9849.cocktailpi.endpoints;
 
 import net.alex9849.motorlib.exception.HX711Exception;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -19,6 +20,14 @@ public class ExceptionResponder {
         ErrorDetails errorDetails = new ErrorDetails(new Date(), ex.getMessage(),
                 request.getDescription(false));
         return new ResponseEntity<>(errorDetails, HttpStatus.BAD_REQUEST);
+    }
+
+    // Thrown by @PreAuthorize. Without this handler it would be answered by the generic handler with 500.
+    @ExceptionHandler(value = {AccessDeniedException.class})
+    public ResponseEntity<ErrorDetails> handleAccessDeniedException(Exception ex, WebRequest request) {
+        ErrorDetails errorDetails = new ErrorDetails(new Date(), ex.getMessage(),
+                request.getDescription(false));
+        return new ResponseEntity<>(errorDetails, HttpStatus.FORBIDDEN);
     }
 
     @ExceptionHandler(value = {Exception.class})
