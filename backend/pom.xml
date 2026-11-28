@@ -304,6 +304,21 @@
                 <artifactId>maven-antrun-plugin</artifactId>
                 <executions>
                     <execution>
+                        <!-- The frontend and the updater are copied into src/main/resources (see maven-resources-plugin).
+                             Remove the previous copy first, otherwise files of older frontend builds end up in the jar. -->
+                        <id>clean-copied-resources</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <delete dir="${project.basedir}/src/main/resources/public"/>
+                                <delete dir="${project.basedir}/src/main/resources/updater"/>
+                            </target>
+                        </configuration>
+                    </execution>
+                    <execution>
                         <id>make-jar-executable</id>
                         <phase>package</phase>
                         <goals>
