@@ -1,78 +1,148 @@
-# CocktailPi
+<p align="center">
+  <img src="./docs/public/logo.png" alt="CocktailPi logo" width="96">
+</p>
 
-**Main Project Website:** [Click me](https://cocktailpi.org/)  
-**Parts list for reproduction:** [Click me](https://cocktailpi.org/building-instructions/)  
-**Software setup Instructions:** [Click me](https://cocktailpi.org/install/)  
-**Community & Support:** [Discord - Click me](https://discord.gg/kGy7Up4b6S)  
+<h1 align="center">CocktailPi</h1>
 
-CocktailPi is not only a piece of software. 
-It’s a cocktail-mixing-machine, that works with a Raspberry-Pi, 
-that controls multiple pumps, which have different ingredients assigned. 
-CocktailPi provides a UI, that can be accessed via web browser. 
-Admins can create other users and assign them to multiple roles with 
-different permissions. Users can create own cocktails and if CocktailPi has all the needed ingredients, they can order them. 
-Cocktails can be categorized and shared with other users.
+<p align="center">
+  <b>Open source software for your Raspberry Pi cocktail machine.</b><br>
+  Manage recipes, control your pumps and mix drinks from a touchscreen, a browser or your phone.
+</p>
 
-New recipes can be created in the UI. The user can add ingredients to 
-different production steps. Ingredients that are in the same 
-production step get bottled at the same time. 
-The order in which ingredients get bottled can be changed via drag & 
-drop.
+<p align="center">
+  <a href="https://github.com/alex9849/CocktailPi/releases/latest"><img src="https://img.shields.io/github/v/release/alex9849/CocktailPi" alt="Latest release"></a>
+  <a href="https://github.com/alex9849/CocktailPi/stargazers"><img src="https://img.shields.io/github/stars/alex9849/CocktailPi?style=flat" alt="GitHub stars"></a>
+  <a href="https://discord.gg/kGy7Up4b6S"><img src="https://img.shields.io/badge/chat-Discord-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
+</p>
 
-# Main Features:
+<p align="center">
+  <a href="https://alex9849.github.io/CocktailPi/"><b>📖 Documentation</b></a> ·
+  <a href="https://demo.cocktailpi.org/"><b>🍹 Live demo</b></a> ·
+  <a href="https://cocktailpi.org/"><b>🌐 Website</b></a> ·
+  <a href="https://discord.gg/kGy7Up4b6S"><b>💬 Discord</b></a>
+</p>
 
-The controlling software is designed to enhance your cocktail-making experience like never before. With its advanced features, you can easily create and customize your favorite cocktails with just a few clicks.
-- Add and edit recipes within the user interface.
-- Extra user interface for enhanced local touchscreen usage.
-- Virtual stirring functionality.
-- Switch between user interface languages.
-- Support for up to 153 dc pumps using GPIO expanders.(No software limit)
-- Add written production steps to recipes
-- Prompt user to hand add ingredients, that are owned, but no connected to a pump
-- Manual activation of pumps (as a cleaning program)
-- Ingredient substitution for greater flexibility.
-- Put recipes into collections and categories
-- Adjustable default filter
-- Custom recipe adjustments can be made while ordering.
-- Create recipe collections for easy organization.
-- Multiple users with different roles can be added for greater security.
-- Event system allows for triggering custom actions at specific events.
-- Manual production steps can be added and prompted during production for greater precision.
-- Automatically detect which recipes can be ordered and which cannot, for smoother operation.
-- _And much more …._
+<p align="center">
+  <img src="./docs/public/img/screenshots/sv_recipes.png" alt="CocktailPi touchscreen UI" width="800">
+</p>
 
-# Demo
-A demo can be found here: https://demo.cocktailpi.org/
-User: Admin  
-Password: 123456
+---
 
-# Installation
-An installation tutorial can be found here: https://cocktailpi.org/install/
+CocktailPi is not only a piece of software – it's a cocktail mixing machine controlled by a Raspberry Pi.
+The Pi drives multiple pumps, each with an ingredient assigned. Users pick a recipe in the web UI,
+and if all ingredients are available, CocktailPi mixes it.
 
-# Call to action
-Developing the software for this cocktail machine took a lot of time, and I still have features in mind that I want to implement. The cocktail maker software doesn’t send any data to me or other third parties, so I don’t get any feedback when someone is using the software. If you like the project, please consider giving it a „star“ on GitHub so that I can see that people are using it.
+Admins can create users with different roles and permissions. Users can create their own recipes,
+organise them into categories and collections and share them with others. Recipes consist of
+production steps – ingredients in the same step are dispensed at the same time, and steps can be
+reordered via drag & drop.
 
-# Build the hardware
-You can find a more detailed instruction with an example list of building parts on the project website: https://cocktailpi.org/building-instructions/
+## ✨ Features
 
-In order to use this machine in a useful way, you need to build your own hardware.
-CocktailPi produces recipes by controlling a relay board, that opens or closes the electronic circuit 
-for multiple pumps, which pump the different liquids into the glass. It is also possible to use stepper motors instead or dc motors.
-The user can add new pumps in the webinterface, where he has to specify a GPIO-Pin
-for every pump and how long that pumps needs to pump exactly one centiliter in 
-milliseconds. You can build your machine as you like. The only important thing
-is that you need to be able to apply that concept to your setup.
-### This is an example setup:
-![Blueprint](./documentation/img/blueprint.png "Blueprint")
-### ...or with voltage director relays, that allow reverse pumping:
-![Blueprint with voltage direcor](./documentation/img/blueprint-vd.png "Blueprint with voltage direcor")
-### ...or with GPIO expander, voltage director, stepper and dc pumps:
-![Blueprint with stepper and dc motors](./documentation/img/blueprint-max.jpg "Blueprint with GPIO expander, voltage director, stepper and dc pumps")
+- Add and edit recipes, categories and collections directly in the UI
+- Dedicated **touchscreen UI** for the machine, plus a full admin UI for desktop and mobile
+- **Virtual stirring** for evenly mixed drinks
+- **DC pumps, stepper pumps and load-cell controlled valves** – mixable in one machine
+- Up to **153 pumps** using I²C GPIO expanders (no software limit)
+- Automatically detects which recipes can be made with the current ingredients
+- Prompts to add ingredients by hand that you own but that aren't connected to a pump
+- Written production steps, ingredient substitution and per-order adjustments
+- Manual pump control (e.g. for cleaning)
+- Multiple users and roles
+- **Event system** – run Python scripts or play sounds on events
+- Multiple UI languages (German, English, Danish)
+- _…and much more_
 
+## 📸 Impressions
 
+### Touchscreen UI
 
-### This is the hardware that I've used for my machine:
-You can find the list and an installation tutorial on my website: https://cocktailpi.org/building-instructions/
+| Ordering | Customising an order |
+|:---:|:---:|
+| <img src="./docs/public/img/screenshots/order_dialog.png" width="400"> | <img src="./docs/public/img/screenshots/order_customizer.png" width="400"> |
+| **Production in progress** | **Collections** |
+| <img src="./docs/public/img/screenshots/order_production.png" width="400"> | <img src="./docs/public/img/screenshots/sv_collections.png" width="400"> |
 
-# Community & Support
-If you have questions, want to share your setup or just want to talk about cocktail machines, feel free to join our discord server: [Click me](https://discord.gg/kGy7Up4b6S)
+### Administration UI
+
+| Recipes | Recipe details |
+|:---:|:---:|
+| <img src="./docs/public/img/screenshots/recipes_desktop.png" width="400"> | <img src="./docs/public/img/screenshots/recipe_details.png" width="400"> |
+| **Pump management** | **Ingredients** |
+| <img src="./docs/public/img/screenshots/management_pump.png" width="400"> | <img src="./docs/public/img/screenshots/management_ingredients.png" width="400"> |
+
+<details>
+<summary><b>More screenshots</b></summary>
+<br>
+
+| | |
+|:---:|:---:|
+| <img src="./docs/public/img/screenshots/order_production_manual_interaction.png" width="400"><br>Prompt to add an ingredient by hand | <img src="./docs/public/img/screenshots/sv_pumpable_ingredients.png" width="400"><br>Ingredients (touchscreen) |
+| <img src="./docs/public/img/screenshots/management_pump_setup.png" width="400"><br>Pump setup | <img src="./docs/public/img/screenshots/management_gpio.png" width="400"><br>GPIO / expanders |
+| <img src="./docs/public/img/screenshots/management_glass.png" width="400"><br>Glasses | <img src="./docs/public/img/screenshots/management_system.png" width="400"><br>System settings |
+| <img src="./docs/public/img/screenshots/management_user.png" width="400"><br>User management | <img src="./docs/public/img/screenshots/desktop_login.png" width="400"><br>Login |
+
+</details>
+
+**Try it yourself:** [demo.cocktailpi.org](https://demo.cocktailpi.org/) – user `Admin`, password `123456`
+
+## 🚀 Installation
+
+**Requirements:** Raspberry Pi 3, 4 or 5 with **Raspberry Pi OS Lite (64-bit)** and a user named **`pi`**
+(set it in the [Raspberry Pi Imager](https://www.raspberrypi.com/software/) settings together with SSH).
+
+SSH into your Pi and run:
+
+```bash
+sudo -i
+```
+
+```bash
+wget https://raw.githubusercontent.com/alex9849/CocktailPi/refs/heads/master/script/installer/installer.sh -O cocktailpi-installer.sh && chmod +x cocktailpi-installer.sh && ./cocktailpi-installer.sh
+```
+
+The installer asks for your language and whether to also set up the **touchscreen UI**. It installs all
+dependencies and the [latest release](https://github.com/alex9849/CocktailPi/releases/latest), and starts
+CocktailPi as a service.
+
+Afterwards open `http://<your-pi>/` and log in with **`admin`** / **`123456`**.
+
+To **update**, simply run the installer again.
+
+➡️ Step-by-step guide, touchscreen resizing and pump setup: **[Installation docs](https://alex9849.github.io/CocktailPi/guide/installation)**
+
+<details>
+<summary><b>Just want to play around? Run the demo with Docker</b></summary>
+<br>
+
+```bash
+docker run -p 8080:8080 alex9849/cocktailpi
+```
+
+Open [http://localhost:8080](http://localhost:8080). The Docker image runs in demo mode without GPIO access.
+
+</details>
+
+## 🔧 Build the hardware
+
+CocktailPi switches pumps via a relay board (or stepper drivers / valves) connected to the Raspberry Pi's
+GPIOs. You can build your machine however you like.
+
+| Basic setup | With reverse pumping | Complex setup |
+|:---:|:---:|:---:|
+| <img src="./docs/public/img/blueprint.png" width="260"> | <img src="./docs/public/img/blueprint-vd.png" width="260"> | <img src="./docs/public/img/blueprint-max.jpg" width="260"> |
+
+Blueprints, parts list and a comparison of pump types: **[Hardware docs](https://alex9849.github.io/CocktailPi/guide/hardware)**
+
+## ⭐ Support the project
+
+Developing CocktailPi took a lot of time, and there are still many features I want to build.
+The software doesn't send any data to me or third parties, so I don't get any feedback about who is
+using it. **If you like the project, please give it a star on GitHub** – that's how I know people use it.
+
+You can also support the development via [PayPal](https://www.paypal.com/donate/?hosted_button_id=FQUPSE8DCXFMC).
+
+## 💬 Community & support
+
+Questions, want to share your setup or just talk about cocktail machines?
+Join the **[Discord server](https://discord.gg/kGy7Up4b6S)** or open an [issue](https://github.com/alex9849/CocktailPi/issues).

@@ -45,3 +45,8 @@ local.properties
 dependency-reduced-pom.xml
 desktop.ini
 cocktailpi-data.db*
+
+# Documentation
+docs/node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
