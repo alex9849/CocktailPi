@@ -111,6 +111,10 @@ export default {
         ingredient_removed: 'Ingrediens fjernet succesfuldt'
       }
     },
+    403: {
+      go_home_btn_label: 'Gå hjem',
+      message: 'Du har ikke adgang til denne side.'
+    },
     404: {
       go_home_btn_label: 'Gå hjem',
       message: 'Ups. Intet her...'

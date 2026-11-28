@@ -111,6 +111,10 @@ export default {
         ingredient_removed: 'Zutat erfolgreich entfernt'
       }
     },
+    403: {
+      go_home_btn_label: 'Zurück zur Startseite',
+      message: 'Du hast keine Berechtigung für diese Seite.'
+    },
     404: {
       go_home_btn_label: 'Zurück zur Startseite',
       message: 'Ups. Hier ist nichts...'
