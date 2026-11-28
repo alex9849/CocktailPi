@@ -1,6 +1,6 @@
 package net.alex9849.cocktailpi.endpoints;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 import jakarta.validation.Valid;
 import net.alex9849.cocktailpi.config.JwtUtils;
 import net.alex9849.cocktailpi.model.user.User;

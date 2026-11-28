@@ -1,9 +1,9 @@
-import { boot } from 'quasar/wrappers'
+import { defineBoot } from '#q-app/wrappers'
 import axios from 'axios'
-import authHeader from 'src/services/auth-header'
-import store from '../store'
+import authHeader from 'src/services/auth-header.js'
+import store from '../store/index.js'
 
-export default boot(({ app }) => {
+export default defineBoot(({ app }) => {
   axios.defaults.baseURL = window.location.origin
   axios.defaults.onErrorNotify = true
   axios.interceptors.request.use(cfg => {

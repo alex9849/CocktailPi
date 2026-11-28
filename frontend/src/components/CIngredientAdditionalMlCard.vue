@@ -41,7 +41,7 @@
 
 <script>
 
-import { mdiPlus, mdiMinus } from '@quasar/extras/mdi-v5'
+import { mdiPlus, mdiMinus } from '@mdi/js'
 import { isNumber } from 'lodash'
 import { mapGetters } from 'vuex'
 import { calcTextColor, complementColor } from 'src/mixins/utils'

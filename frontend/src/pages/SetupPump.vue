@@ -443,7 +443,7 @@ import {
   mdiPump,
   mdiStop,
   mdiCheckCircle
-} from '@quasar/extras/mdi-v5'
+} from '@mdi/js'
 import CAssistantContainer from 'components/CAssistantContainer'
 import CPumpTester from 'components/CPumpTester'
 import CIngredientSelector from 'components/CIngredientSelector'
@@ -645,7 +645,6 @@ export default {
           })
           this.$router.push({ name: 'pumpmanagement' })
         })
-        // eslint-disable-next-line no-return-assign
         .finally(() => {
           this.deleteDialog.loading = false
           this.deleteDialog.show = false

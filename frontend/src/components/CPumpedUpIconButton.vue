@@ -12,7 +12,7 @@
 
 <script>
 import { mapGetters } from 'vuex'
-import { mdiCheckCircleOutline, mdiCloseCircleOutline, mdiTimerSandEmpty } from '@quasar/extras/mdi-v5'
+import { mdiCheckCircleOutline, mdiCloseCircleOutline, mdiTimerSandEmpty } from '@mdi/js'
 import PumpService, { pumpDtoMapper } from 'src/services/pump.service'
 
 export default {

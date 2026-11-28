@@ -11,7 +11,7 @@
 <script>
 import { defineComponent } from 'vue'
 import CQHeadlinedCard from 'components/CQHeadlinedCard.vue'
-import { mdiClose } from '@quasar/extras/mdi-v5'
+import { mdiClose } from '@mdi/js'
 
 export default defineComponent({
   name: 'CMakeCocktailDialogNoGlassError',

@@ -154,7 +154,7 @@
 </template>
 
 <script>
-import { mdiDelete, mdiPencilOutline } from '@quasar/extras/mdi-v5'
+import { mdiDelete, mdiPencilOutline } from '@mdi/js'
 import CQuestion from '../components/CQuestion'
 import { maxLength, required } from '@vuelidate/validators'
 import CEditDialog from 'components/CEditDialog'

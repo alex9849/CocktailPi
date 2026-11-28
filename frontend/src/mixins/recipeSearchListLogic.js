@@ -1,7 +1,7 @@
-import RecipeService from '../services/recipe.service'
+import RecipeService from '../services/recipe.service.js'
 import { mapGetters } from 'vuex'
-import { mdiAlert } from '@quasar/extras/mdi-v5'
-import JsUtils from 'src/services/JsUtils'
+import { mdiAlert } from '@mdi/js'
+import JsUtils from 'src/services/JsUtils.js'
 
 export const recipeSearchListLogic = {
   props: {

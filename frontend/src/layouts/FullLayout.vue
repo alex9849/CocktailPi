@@ -120,7 +120,7 @@ import {
   mdiPiggyBank,
   mdiWeb,
   mdiGlassCocktail
-} from '@quasar/extras/mdi-v5'
+} from '@mdi/js'
 import { mapGetters, mapMutations } from 'vuex'
 
 export default {

@@ -1,8 +1,9 @@
 package net.alex9849.cocktailpi.config.seed;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.type.CollectionType;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.type.CollectionType;
 import net.alex9849.cocktailpi.model.Category;
 import net.alex9849.cocktailpi.model.Glass;
 import net.alex9849.cocktailpi.model.gpio.GpioBoard;
@@ -234,8 +235,9 @@ public class SeedDataInserter {
 
     private <T> List<T> loadFromFile(String path, Class<T> typeClass) throws IOException {
         InputStream recipeStream = this.getClass().getResourceAsStream(path);
-        ObjectMapper mapper = new ObjectMapper()
-                .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+        ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults()
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .build();
         CollectionType collectionType = mapper.getTypeFactory().constructCollectionType(List.class, typeClass);
         return mapper.readValue(recipeStream, collectionType);
     }

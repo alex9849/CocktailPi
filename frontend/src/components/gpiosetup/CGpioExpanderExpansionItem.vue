@@ -106,7 +106,7 @@
 </template>
 
 <script>
-import { mdiDelete, mdiRestart, mdiPencilOutline } from '@quasar/extras/mdi-v5'
+import { mdiDelete, mdiRestart, mdiPencilOutline } from '@mdi/js'
 import GpioService from 'src/services/gpio.service'
 import { mapGetters } from 'vuex'
 import { complementColor } from 'src/mixins/utils'

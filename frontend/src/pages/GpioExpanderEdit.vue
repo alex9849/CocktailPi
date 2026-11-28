@@ -187,7 +187,7 @@
 <script>
 
 import CAssistantContainer from 'components/CAssistantContainer.vue'
-import { mdiAlert, mdiSync } from '@quasar/extras/mdi-v5'
+import { mdiAlert, mdiSync } from '@mdi/js'
 import SystemService from 'src/services/system.service'
 import { i2cExpanderBoardTypes } from 'src/mixins/constants'
 import GpioService, { gpioBoardDtoMapper } from 'src/services/gpio.service'

@@ -122,7 +122,7 @@
 </template>
 
 <script>
-import { mdiDelete, mdiPencilOutline } from '@quasar/extras/mdi-v5'
+import { mdiDelete, mdiPencilOutline } from '@mdi/js'
 import TopButtonArranger from 'components/TopButtonArranger'
 import IngredientService, { ingredientDtoMapper } from 'src/services/ingredient.service'
 import CDeleteWarning from 'components/CDeleteWarning'

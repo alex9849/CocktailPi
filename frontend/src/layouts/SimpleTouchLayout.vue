@@ -137,7 +137,7 @@ import { mapGetters } from 'vuex'
 import CCocktailProgressBar from 'components/CCocktailProgressBar'
 import CQuestion from 'components/CQuestion'
 import { colors } from 'quasar'
-import { mdiGlassCocktail, mdiAccountSwitchOutline, mdiPower, mdiExitToApp } from '@quasar/extras/mdi-v5'
+import { mdiGlassCocktail, mdiAccountSwitchOutline, mdiPower, mdiExitToApp } from '@mdi/js'
 import CLoginCard from 'components/CLoginCard.vue'
 import { logback } from 'src/mixins/logback'
 

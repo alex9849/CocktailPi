@@ -1,7 +1,7 @@
-import { i18n } from 'boot/i18n'
-import { calcTextColor, isDark, complementColor } from 'src/mixins/utils'
+import { i18n } from 'boot/i18n.js'
+import { calcTextColor, isDark, complementColor } from 'src/mixins/utils.js'
 import { colors } from 'quasar'
-import { setEnableKeyboard, setLanguageLayout } from 'src/services/keyboard/content/keyboard/keyboardScript'
+import { setEnableKeyboard, setLanguageLayout } from 'src/services/keyboard/content/keyboard/keyboardScript.js'
 
 export const setAppearanceSettings = (state, payload) => {
   i18n.global.locale.value = payload.language.name

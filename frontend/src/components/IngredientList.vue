@@ -233,7 +233,7 @@
 </template>
 
 <script>
-import { mdiCallSplit, mdiDelete, mdiPencilOutline, mdiPlusCircleOutline, mdiDrag } from '@quasar/extras/mdi-v5'
+import { mdiCallSplit, mdiDelete, mdiPencilOutline, mdiPlusCircleOutline, mdiDrag } from '@mdi/js'
 import draggable from 'vuedraggable'
 import cloneDeep from 'lodash/cloneDeep'
 import CEditDialog from 'components/CEditDialog'

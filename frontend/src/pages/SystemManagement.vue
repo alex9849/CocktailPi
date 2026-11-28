@@ -151,7 +151,7 @@
 
 <script>
 
-import { mdiPower } from '@quasar/extras/mdi-v5'
+import { mdiPower } from '@mdi/js'
 import CQuestion from 'components/CQuestion'
 import SystemService from 'src/services/system.service'
 import useVuelidate from '@vuelidate/core'

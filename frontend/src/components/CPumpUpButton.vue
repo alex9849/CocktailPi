@@ -15,7 +15,7 @@
 </template>
 
 <script>
-import { mdiReply, mdiShare } from '@quasar/extras/mdi-v5'
+import { mdiReply, mdiShare } from '@mdi/js'
 import PumpService from 'src/services/pump.service'
 import { mapGetters } from 'vuex'
 

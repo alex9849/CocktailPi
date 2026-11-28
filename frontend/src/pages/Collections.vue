@@ -70,7 +70,7 @@
 <script>
 import CCollectionCard from 'components/CCollectionCard'
 import CollectionService from '../services/collection.service'
-import { mdiAlert, mdiPlusCircleOutline } from '@quasar/extras/mdi-v5'
+import { mdiAlert, mdiPlusCircleOutline } from '@mdi/js'
 import CEditDialog from 'components/CEditDialog'
 import { mapGetters } from 'vuex'
 import { maxLength, minLength, required } from '@vuelidate/validators'

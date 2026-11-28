@@ -259,7 +259,7 @@
 </template>
 
 <script>
-import { mdiAlert, mdiDelete, mdiPencilOutline, mdiPlusCircleOutline } from '@quasar/extras/mdi-v5'
+import { mdiAlert, mdiDelete, mdiPencilOutline, mdiPlusCircleOutline } from '@mdi/js'
 import CGpioExpanderExpansionItem from 'components/gpiosetup/CGpioExpanderExpansionItem.vue'
 import GpioService from 'src/services/gpio.service'
 import SystemService from 'src/services/system.service'

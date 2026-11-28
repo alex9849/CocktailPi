@@ -195,7 +195,7 @@
 </template>
 
 <script>
-import { mdiCheck, mdiEqual, mdiPlay, mdiStop, mdiSync } from '@quasar/extras/mdi-v5'
+import { mdiCheck, mdiEqual, mdiPlay, mdiStop, mdiSync } from '@mdi/js'
 import WebSocketService from 'src/services/websocket.service'
 import PumpService from 'src/services/pump.service'
 import { mapGetters } from 'vuex'

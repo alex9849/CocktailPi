@@ -205,7 +205,7 @@
 <script>
 import { maxLength, minLength, required } from '@vuelidate/validators'
 import CollectionService, { collectionDtoMapper } from 'src/services/collection.service'
-import { mdiDelete, mdiPlusCircleOutline } from '@quasar/extras/mdi-v5'
+import { mdiDelete, mdiPlusCircleOutline } from '@mdi/js'
 import TopButtonArranger from 'components/TopButtonArranger'
 import CQuestion from 'components/CQuestion'
 import CEditDialog from 'components/CEditDialog'
