@@ -377,14 +377,13 @@ sleep 2
 apt-get update && sudo apt-get -y upgrade
 
 clear
-serviceRunning=$(systemctl is-active cocktailpi)
-if [ "$serviceRunning" != "inactive" ]; then
+if systemctl is-active --quiet cocktailpi; then
     if [ "$langsel" = "1" ]; then
         echo "Stoppe laufende CocktailPi Instanz..."
     else
         echo "Stopping running CocktailPi instance..."
     fi
-    service cocktailpi stop
+    systemctl stop cocktailpi
 fi
 
 clear
@@ -405,11 +404,14 @@ fi
 
 mkdir -p /root/cocktailpi
 wget -q --show-progress https://github.com/alex9849/CocktailPi/releases/latest/download/server.jar -O /root/cocktailpi/cocktailpi.jar
-if [ -f /etc/init.d/cocktailpi ]; then
-    unlink /etc/init.d/cocktailpi
+chmod +x /root/cocktailpi/cocktailpi.jar
+
+# Older versions were started via a SysV init script (/etc/init.d/cocktailpi -> jar).
+# systemd's SysV compatibility is deprecated, so remove it in favour of a native systemd unit.
+if [ -e /etc/init.d/cocktailpi ] || [ -L /etc/init.d/cocktailpi ]; then
+    command -v update-rc.d > /dev/null && update-rc.d -f cocktailpi remove > /dev/null 2>&1
+    rm -f /etc/init.d/cocktailpi
 fi
-ln -s /root/cocktailpi/cocktailpi.jar /etc/init.d/cocktailpi
-chmod +x /etc/init.d/cocktailpi
 
 clear
 if [ "$langsel" = "1" ]; then
@@ -417,15 +419,38 @@ if [ "$langsel" = "1" ]; then
 else
     echo "Adding CocktailPi to the autostart..."
 fi
+# KillMode=process: the in-app updater is a child process of CocktailPi and stops this service
+# itself. Only the Java process must be stopped, otherwise the updater would get killed as well.
+cat > /etc/systemd/system/cocktailpi.service << 'EOF'
+[Unit]
+Description=CocktailPi
+Wants=network-online.target
+After=network-online.target remote-fs.target sound.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/cocktailpi
+ExecStart=/usr/bin/java -jar /root/cocktailpi/cocktailpi.jar
+SuccessExitStatus=143
+KillMode=process
+Restart=on-failure
+RestartSec=10
+StandardOutput=append:/var/log/cocktailpi.log
+StandardError=inherit
+
+[Install]
+WantedBy=multi-user.target
+EOF
 systemctl daemon-reload
-update-rc.d cocktailpi defaults
+systemctl enable cocktailpi > /dev/null 2>&1
 
 if [ "$langsel" = "1" ]; then
     echo "Starte CocktailPi Service..."
 else
     echo "Starting CocktailPi service..."
 fi
-service cocktailpi start
+systemctl start cocktailpi
 
 
 if [ "$modsel" = "1" ]; then
@@ -466,8 +491,6 @@ raspi-config nonint do_boot_behaviour B2
 apt install --no-install-recommends -y chromium rpi-chromium-mods
 apt install --no-install-recommends -y wayfire seatd xdg-user-dirs jq
 
-raspi-config nonint do_wayland W2
-
 if ! cat /home/pi/.bashrc | grep -q "wayfire -c ~/.config/wayfire.ini"; then
     echo "if [ \"\$(tty)\" = \"/dev/tty1\" ]; then" >> /home/pi/.bashrc
     echo "    wayfire -c ~/.config/wayfire.ini" >> /home/pi/.bashrc
@@ -492,7 +515,7 @@ echo "dpms = false" >> /home/pi/.config/wayfire.ini
 
 
 clear
-service cocktailpi start
+systemctl start cocktailpi
 if [ "$modsel" = "2" ]; then
   PI_ID=$(id -u pi)
   sudo -u pi XDG_RUNTIME_DIR=/run/user/$PI_ID \
