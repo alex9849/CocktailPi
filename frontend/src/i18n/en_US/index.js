@@ -112,6 +112,10 @@ export default {
         ingredient_removed: 'Ingredient removed successfully'
       }
     },
+    403: {
+      go_home_btn_label: 'Go Home',
+      message: "You don't have permission to see this page."
+    },
     404: {
       go_home_btn_label: 'Go Home',
       message: 'Oops. Nothing here...'

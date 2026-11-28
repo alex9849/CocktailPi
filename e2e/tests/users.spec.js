@@ -38,14 +38,23 @@ test('admin creates a low privileged user who cannot see or use the administrati
     await expect(page.getByRole('heading', { name: 'Public recipes' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Create recipe' })).toHaveCount(0)
 
-    // Admin pages: the frontend has no role based route guard, but the backend refuses the data (403),
-    // the user gets an "Access Denied" message and no admin data is shown.
-    const usersResponse = page.waitForResponse(r => new URL(r.url()).pathname === '/api/user/')
-    await page.goto('/admin/user')
-    expect((await usersResponse).status()).toBe(403)
-    await expect(notification(page, 'Access Denied')).toBeVisible()
-    await expect(page.getByRole('main').getByRole('cell', { name: 'Admin', exact: true })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Create user' })).toBeDisabled()
+    // Admin pages can't be opened by URL either: the router redirects to the "access denied" page
+    // without loading the page (and without calling the admin API).
+    const adminApiCalls = []
+    page.on('request', r => {
+      if (/^\/api\/(user\/$|pump\/settings|gpio|eventaction)/.test(new URL(r.url()).pathname) &&
+        r.method() === 'GET') {
+        adminApiCalls.push(r.url())
+      }
+    })
+    for (const path of ['/admin/user', '/admin/system', '/admin/pump', '/admin/gpio', '/admin/event', '/recipe/add']) {
+      await page.goto(path)
+      await expect(page).toHaveURL(/\/access-denied$/)
+      await expect(page.getByText("You don't have permission to see this page.")).toBeVisible()
+    }
+    expect(adminApiCalls).toEqual([])
+    await page.getByRole('link', { name: 'Go Home' }).click()
+    await expect(page).toHaveURL(/\/dashboard$/)
   } finally {
     const users = (await api.get('/api/user/')).body
     for (const user of users.filter(u => u.username.toLowerCase() === username.toLowerCase())) {

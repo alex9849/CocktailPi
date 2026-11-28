@@ -29,6 +29,8 @@ function redirectIfAuthenticated (to, from, next) {
   next()
 }
 
+// meta.reqLevel: minimum admin level (0 user, 1 recipe creator, 2 pump ingredient editor, 3 admin, 4 super admin).
+// Keep in sync with the menu in layouts/FullLayout.vue. Checked in router/index.js.
 const routes = [
   {
     path: '/',
@@ -67,11 +69,13 @@ const routes = [
           }, {
             path: 'recipe/add',
             component: () => import('pages/RecipeEdit.vue'),
-            name: 'recipeadd'
+            name: 'recipeadd',
+            meta: { reqLevel: 1 }
           }, {
             path: 'recipe/own',
             component: () => import('pages/RecipesOwn.vue'),
-            name: 'myrecipes'
+            name: 'myrecipes',
+            meta: { reqLevel: 1 }
           }, {
             path: 'recipe/public',
             component: () => import('pages/RecipesPublic.vue'),
@@ -95,79 +99,98 @@ const routes = [
           }, {
             path: 'recipe/:id/edit',
             component: () => import('pages/RecipeEdit.vue'),
-            name: 'recipeedit'
+            name: 'recipeedit',
+            meta: { reqLevel: 1 }
           }, {
             path: 'admin/ingredient',
             component: () => import('pages/IngredientManagement.vue'),
-            name: 'ingredientmanagement'
+            name: 'ingredientmanagement',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/user',
             component: () => import('pages/UserManagement.vue'),
-            name: 'usermanagement'
+            name: 'usermanagement',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/user/create',
             component: () => import('pages/UserEditor.vue'),
-            name: 'usercreator'
+            name: 'usercreator',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/user/:userId/edit',
             component: () => import('pages/UserEditor.vue'),
-            name: 'usereditor'
+            name: 'usereditor',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/pump',
             component: () => import('pages/PumpManagement.vue'),
-            name: 'pumpmanagement'
+            name: 'pumpmanagement',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/pump/settings/reversepumping',
             component: () => import('pages/ReversePumpSettings.vue'),
-            name: 'reversepumpsettings'
+            name: 'reversepumpsettings',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/pump/settings/loadcell',
             component: () => import('pages/LoadCellSettings.vue'),
-            name: 'loadcellsettings'
+            name: 'loadcellsettings',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/pump/settings/powerlimit',
             component: () => import('pages/PowerLimitSettings.vue'),
-            name: 'powerlimitsettings'
+            name: 'powerlimitsettings',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/pump/:pumpId/edit',
             component: () => import('pages/SetupPump.vue'),
-            name: 'editpump'
+            name: 'editpump',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/category',
             component: () => import('pages/CategoryManagement.vue'),
-            name: 'categorymanagement'
+            name: 'categorymanagement',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/event',
             component: () => import('pages/EventManagement.vue'),
-            name: 'eventmanagement'
+            name: 'eventmanagement',
+            meta: { reqLevel: 4 }
           }, {
             path: 'admin/gpio',
             component: () => import('pages/GpioManagement.vue'),
-            name: 'gpiomanagement'
+            name: 'gpiomanagement',
+            meta: { reqLevel: 4 }
           }, {
             path: 'admin/gpio/i2c',
             component: () => import('pages/I2CManagement.vue'),
-            name: 'i2cmanagement'
+            name: 'i2cmanagement',
+            meta: { reqLevel: 4 }
           }, {
             path: 'admin/gpio/expander/new',
             component: () => import('pages/GpioExpanderEdit.vue'),
-            name: 'gpioexpanderadd'
+            name: 'gpioexpanderadd',
+            meta: { reqLevel: 4 }
           }, {
             path: 'admin/gpio/expander/:id/edit',
             component: () => import('pages/GpioExpanderEdit.vue'),
-            name: 'gpioexpandereditor'
+            name: 'gpioexpandereditor',
+            meta: { reqLevel: 4 }
           }, {
             path: 'admin/system',
             component: () => import('pages/SystemManagement.vue'),
-            name: 'systemmanagement'
+            name: 'systemmanagement',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/glass',
             component: () => import('pages/GlassManagement.vue'),
-            name: 'glassmanagement'
+            name: 'glassmanagement',
+            meta: { reqLevel: 3 }
           }, {
             path: 'admin/transfer',
             component: () => import('pages/ImportExport.vue'),
             name: 'importexport',
+            meta: { reqLevel: 3 },
             children: [
               {
                 path: 'import',
@@ -217,6 +240,12 @@ const routes = [
             beforeEnter: redirectIfAuthenticated
           }
         ]
+      },
+
+      {
+        path: '/access-denied',
+        name: 'accessdenied',
+        component: () => import('pages/Error403.vue')
       },
 
       // Always leave this as last one,

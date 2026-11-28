@@ -27,6 +27,16 @@ export default defineRouter(function (/* { ssrContext } */) {
     history: createHistory(process.env.MODE === 'ssr' ? void 0 : process.env.VUE_ROUTER_BASE)
   })
 
+  // Role-based access: routes declare the required admin level in meta.reqLevel (see routes.js).
+  // Not logged in users are redirected to the login by the beforeEnter guard of the logged-in layout.
+  Router.beforeEach((to) => {
+    const reqLevel = Math.max(0, ...to.matched.map(record => record.meta?.reqLevel ?? 0))
+    if (reqLevel > 0 && store.getters['auth/isLoggedIn'] && store.getters['auth/getAdminLevel'] < reqLevel) {
+      return { name: 'accessdenied' }
+    }
+    return true
+  })
+
   Router.afterEach((to) => {
     store.commit('auth/setLastRoute', to)
   })

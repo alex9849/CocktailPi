@@ -14,7 +14,7 @@ import java.lang.annotation.Target;
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-        "spring.datasource.url=jdbc:sqlite:target/integration-test-${random.uuid}.db?foreign_keys=on&busy_timeout=10000&journal_mode=wal",
+        "spring.datasource.url=jdbc:sqlite:target/integration-test-${random.uuid}.db",
         "alex9849.app.isRaspberryPi=false",
         "alex9849.app.demoMode=false",
         "alex9849.app.disableUpdater=true",
