@@ -32,9 +32,15 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: docs/package-lock.json
-      - uses: actions/configure-pages@v5
+      - id: pages
+        uses: actions/configure-pages@v5
       - run: npm ci
       - run: npm run build
+        env:
+          # base path and URL of the configured Pages domain, e.g. "" / "https://cocktailpi.org"
+          # or "/CocktailPi" / "https://alex9849.github.io/CocktailPi"
+          DOCS_BASE: ${{ steps.pages.outputs.base_path }}/
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs/.vitepress/dist

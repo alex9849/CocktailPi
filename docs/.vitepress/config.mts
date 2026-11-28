@@ -1,27 +1,38 @@
 import { defineConfig } from 'vitepress'
 
-// The site is served from https://alex9849.github.io/CocktailPi/
-// If you configure a custom domain (e.g. docs.cocktailpi.org), set DOCS_BASE=/ in the workflow.
-const base = process.env.DOCS_BASE ?? '/CocktailPi/'
+// The site works on any domain: in CI, DOCS_BASE and SITE_URL are taken from the
+// GitHub Pages settings (custom domain → "/", github.io → "/CocktailPi/").
+// All internal links are written as "/path" and VitePress prefixes them with `base`.
+const base = process.env.DOCS_BASE ?? '/'
+const siteUrl = process.env.SITE_URL?.replace(/\/$/, '')
 
 export default defineConfig({
   base,
   lang: 'en-US',
   title: 'CocktailPi',
-  description: 'Documentation for CocktailPi – the open source cocktail machine software for the Raspberry Pi.',
+  description: 'CocktailPi – the open source cocktail machine software for the Raspberry Pi.',
   cleanUrls: true,
   lastUpdated: true,
-  head: [['link', { rel: 'icon', href: `${base}favicon.ico` }]],
+  ignoreDeadLinks: [/\.fzz$/],
+  sitemap: siteUrl ? { hostname: `${siteUrl}/` } : undefined,
+  head: [
+    ['link', { rel: 'icon', href: `${base}favicon.ico` }],
+    ['meta', { property: 'og:title', content: 'CocktailPi' }],
+    ['meta', { property: 'og:description', content: 'Open source software for your Raspberry Pi cocktail machine.' }],
+    // og:image must be an absolute URL, so it is only added when the site URL is known
+    ...(siteUrl ? [['meta', { property: 'og:image', content: `${siteUrl}/img/screenshots/full/sv_recipes.png` }] as const] : [])
+  ],
 
   themeConfig: {
-    logo: '/logo.png',
+    logo: { light: '/logo-light.svg', dark: '/logo-dark.svg' },
 
     nav: [
-      { text: 'Guide', link: '/guide/introduction' },
+      { text: 'Guide', link: '/guide/introduction', activeMatch: '/guide/(introduction|first-steps)' },
       { text: 'Installation', link: '/guide/installation' },
-      { text: 'Hardware', link: '/guide/hardware' },
+      { text: 'Hardware', link: '/guide/hardware', activeMatch: '/guide/(hardware|pumps)' },
+      { text: 'Screenshots', link: '/guide/screenshots' },
       { text: 'Demo', link: 'https://demo.cocktailpi.org/' },
-      { text: 'Website', link: 'https://cocktailpi.org/' }
+      { text: '♥ Donate', link: 'https://www.paypal.com/donate/?hosted_button_id=FQUPSE8DCXFMC' }
     ],
 
     sidebar: [
@@ -56,7 +67,9 @@ export default defineConfig({
     search: { provider: 'local' },
 
     footer: {
-      message: 'Released as open source on GitHub.',
+      message:
+        'Open source on <a href="https://github.com/alex9849/CocktailPi">GitHub</a> · ' +
+        `<a href="${base}imprint">Impressum / Imprint</a> · <a href="${base}privacy">Datenschutz / Privacy</a>`,
       copyright: '© Alexander Liggesmeyer'
     }
   }

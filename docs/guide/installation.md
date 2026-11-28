@@ -1,6 +1,7 @@
 # Installation
 
-CocktailPi is tested on the Raspberry Pi 3, 4 and 5 with **Raspberry Pi OS Lite (64-bit)**.
+CocktailPi is tested on the Raspberry Pi [3](https://amzn.to/3PAkPlz), [4](https://amzn.to/465fkko)
+and [5](https://amzn.to/42u11VM) with **Raspberry Pi OS Lite (64-bit)**.
 If you want to use a local touchscreen, a Raspberry Pi 4 or 5 is recommended for performance.
 
 ::: warning

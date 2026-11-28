@@ -6,8 +6,8 @@ hero:
   text: Your Raspberry Pi cocktail machine
   tagline: Open source software that controls your pumps, manages your recipes and mixes your drinks – from a touchscreen, a browser or your phone.
   image:
-    src: /img/screenshots/sv_recipes.png
-    alt: CocktailPi touchscreen UI
+    src: /img/machine.png
+    alt: A CocktailPi machine with touchscreen and pumps
   actions:
     - theme: brand
       text: Install now
@@ -23,12 +23,15 @@ features:
   - icon: 🍹
     title: Recipes & collections
     details: Create and edit recipes in the UI, organise them into categories and collections and see at a glance which drinks can be made right now.
+    link: /guide/introduction
   - icon: 📱
     title: Made for every screen
     details: A dedicated touchscreen "simple view" for the machine itself, plus a full admin UI for desktop and mobile.
+    link: /guide/screenshots
   - icon: ⚙️
     title: DC pumps, steppers & valves
     details: Mix time-controlled DC pumps, precise stepper pumps and load-cell controlled valves – up to 153 pumps via I²C GPIO expanders.
+    link: /guide/pumps
   - icon: 🌀
     title: Virtual stirring
     details: Pump timings are coordinated so that ingredients get mixed evenly while they are dispensed.
@@ -39,3 +42,28 @@ features:
     title: Event system
     details: Trigger Python scripts or play sounds when something happens, e.g. when a cocktail is finished.
 ---
+
+## Impressions
+
+Click on a picture to see it in full size. More on the [screenshots page](/guide/screenshots).
+
+<Gallery group="highlights" />
+
+## Install in one command
+
+Flash **Raspberry Pi OS Lite (64-bit)** with a user named `pi`, connect via SSH and run:
+
+```bash
+sudo -i
+wget https://raw.githubusercontent.com/alex9849/CocktailPi/refs/heads/master/script/installer/installer.sh -O cocktailpi-installer.sh && chmod +x cocktailpi-installer.sh && ./cocktailpi-installer.sh
+```
+
+Then open `http://<your-pi>/` and log in with `admin` / `123456`.
+See the [installation guide](/guide/installation) for all details.
+
+## Join the community
+
+Questions, want to share your setup or just talk about cocktail machines?
+Join the [Discord server](https://discord.gg/kGy7Up4b6S). If you like the project, please give it a
+⭐ on [GitHub](https://github.com/alex9849/CocktailPi) – CocktailPi doesn't send any data anywhere,
+so stars are the only way to see that people use it.

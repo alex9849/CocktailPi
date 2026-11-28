@@ -16,14 +16,13 @@
 </p>
 
 <p align="center">
-  <a href="https://alex9849.github.io/CocktailPi/"><b>📖 Documentation</b></a> ·
+  <a href="https://cocktailpi.org/"><b>📖 Documentation</b></a> ·
   <a href="https://demo.cocktailpi.org/"><b>🍹 Live demo</b></a> ·
-  <a href="https://cocktailpi.org/"><b>🌐 Website</b></a> ·
   <a href="https://discord.gg/kGy7Up4b6S"><b>💬 Discord</b></a>
 </p>
 
 <p align="center">
-  <img src="./docs/public/img/screenshots/sv_recipes.png" alt="CocktailPi touchscreen UI" width="800">
+  <a href="./docs/public/img/screenshots/full/sv_recipes.png"><img src="./docs/public/img/screenshots/sv_recipes.png" alt="CocktailPi touchscreen UI" width="800"></a>
 </p>
 
 ---
@@ -55,21 +54,23 @@ reordered via drag & drop.
 
 ## 📸 Impressions
 
+_Click on a screenshot to open it in full resolution._
+
 ### Touchscreen UI
 
 | Ordering | Customising an order |
 |:---:|:---:|
-| <img src="./docs/public/img/screenshots/order_dialog.png" width="400"> | <img src="./docs/public/img/screenshots/order_customizer.png" width="400"> |
+| <a href="./docs/public/img/screenshots/full/order_dialog.png"><img src="./docs/public/img/screenshots/order_dialog.png" width="400"></a> | <a href="./docs/public/img/screenshots/full/order_customizer.png"><img src="./docs/public/img/screenshots/order_customizer.png" width="400"></a> |
 | **Production in progress** | **Collections** |
-| <img src="./docs/public/img/screenshots/order_production.png" width="400"> | <img src="./docs/public/img/screenshots/sv_collections.png" width="400"> |
+| <a href="./docs/public/img/screenshots/full/order_production.png"><img src="./docs/public/img/screenshots/order_production.png" width="400"></a> | <a href="./docs/public/img/screenshots/full/sv_collections.png"><img src="./docs/public/img/screenshots/sv_collections.png" width="400"></a> |
 
 ### Administration UI
 
 | Recipes | Recipe details |
 |:---:|:---:|
-| <img src="./docs/public/img/screenshots/recipes_desktop.png" width="400"> | <img src="./docs/public/img/screenshots/recipe_details.png" width="400"> |
+| <a href="./docs/public/img/screenshots/full/recipes_desktop.png"><img src="./docs/public/img/screenshots/recipes_desktop.png" width="400"></a> | <a href="./docs/public/img/screenshots/full/recipe_details.png"><img src="./docs/public/img/screenshots/recipe_details.png" width="400"></a> |
 | **Pump management** | **Ingredients** |
-| <img src="./docs/public/img/screenshots/management_pump.png" width="400"> | <img src="./docs/public/img/screenshots/management_ingredients.png" width="400"> |
+| <a href="./docs/public/img/screenshots/full/management_pump.png"><img src="./docs/public/img/screenshots/management_pump.png" width="400"></a> | <a href="./docs/public/img/screenshots/full/management_ingredients.png"><img src="./docs/public/img/screenshots/management_ingredients.png" width="400"></a> |
 
 <details>
 <summary><b>More screenshots</b></summary>
@@ -77,10 +78,10 @@ reordered via drag & drop.
 
 | | |
 |:---:|:---:|
-| <img src="./docs/public/img/screenshots/order_production_manual_interaction.png" width="400"><br>Prompt to add an ingredient by hand | <img src="./docs/public/img/screenshots/sv_pumpable_ingredients.png" width="400"><br>Ingredients (touchscreen) |
-| <img src="./docs/public/img/screenshots/management_pump_setup.png" width="400"><br>Pump setup | <img src="./docs/public/img/screenshots/management_gpio.png" width="400"><br>GPIO / expanders |
-| <img src="./docs/public/img/screenshots/management_glass.png" width="400"><br>Glasses | <img src="./docs/public/img/screenshots/management_system.png" width="400"><br>System settings |
-| <img src="./docs/public/img/screenshots/management_user.png" width="400"><br>User management | <img src="./docs/public/img/screenshots/desktop_login.png" width="400"><br>Login |
+| <a href="./docs/public/img/screenshots/full/order_production_manual_interaction.png"><img src="./docs/public/img/screenshots/order_production_manual_interaction.png" width="400"></a><br>Prompt to add an ingredient by hand | <a href="./docs/public/img/screenshots/full/sv_pumpable_ingredients.png"><img src="./docs/public/img/screenshots/sv_pumpable_ingredients.png" width="400"></a><br>Ingredients (touchscreen) |
+| <a href="./docs/public/img/screenshots/full/management_pump_setup.png"><img src="./docs/public/img/screenshots/management_pump_setup.png" width="400"></a><br>Pump setup | <a href="./docs/public/img/screenshots/full/management_gpio.png"><img src="./docs/public/img/screenshots/management_gpio.png" width="400"></a><br>GPIO / expanders |
+| <a href="./docs/public/img/screenshots/full/management_glass.png"><img src="./docs/public/img/screenshots/management_glass.png" width="400"></a><br>Glasses | <a href="./docs/public/img/screenshots/full/management_system.png"><img src="./docs/public/img/screenshots/management_system.png" width="400"></a><br>System settings |
+| <a href="./docs/public/img/screenshots/full/management_user.png"><img src="./docs/public/img/screenshots/management_user.png" width="400"></a><br>User management | <a href="./docs/public/img/screenshots/full/desktop_login.jpg"><img src="./docs/public/img/screenshots/desktop_login.png" width="400"></a><br>Login |
 
 </details>
 
@@ -109,7 +110,7 @@ Afterwards open `http://<your-pi>/` and log in with **`admin`** / **`123456`**.
 
 To **update**, simply run the installer again.
 
-➡️ Step-by-step guide, touchscreen resizing and pump setup: **[Installation docs](https://alex9849.github.io/CocktailPi/guide/installation)**
+➡️ Step-by-step guide, touchscreen resizing and pump setup: **[Installation docs](https://cocktailpi.org/guide/installation)**
 
 <details>
 <summary><b>Just want to play around? Run the demo with Docker</b></summary>
@@ -125,14 +126,18 @@ Open [http://localhost:8080](http://localhost:8080). The Docker image runs in de
 
 ## 🔧 Build the hardware
 
+<img src="./docs/public/img/machine.png" alt="A CocktailPi machine" width="260" align="right">
+
 CocktailPi switches pumps via a relay board (or stepper drivers / valves) connected to the Raspberry Pi's
-GPIOs. You can build your machine however you like.
+GPIOs. You can build your machine however you like – the only requirement is a Raspberry Pi.
+
+<br clear="right">
 
 | Basic setup | With reverse pumping | Complex setup |
 |:---:|:---:|:---:|
-| <img src="./docs/public/img/blueprint.png" width="260"> | <img src="./docs/public/img/blueprint-vd.png" width="260"> | <img src="./docs/public/img/blueprint-max.jpg" width="260"> |
+| <a href="./docs/public/img/blueprint.png"><img src="./docs/public/img/blueprint.png" width="260"></a> | <a href="./docs/public/img/blueprint-vd.png"><img src="./docs/public/img/blueprint-vd.png" width="260"></a> | <a href="./docs/public/img/blueprint-max.jpg"><img src="./docs/public/img/blueprint-max-preview.jpg" width="260"></a> |
 
-Blueprints, parts list and a comparison of pump types: **[Hardware docs](https://alex9849.github.io/CocktailPi/guide/hardware)**
+Blueprints, parts list and a comparison of pump types: **[Hardware docs](https://cocktailpi.org/guide/hardware)**
 
 ## ⭐ Support the project
 

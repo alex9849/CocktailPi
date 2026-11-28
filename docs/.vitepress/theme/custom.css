@@ -1,0 +1,106 @@
+/* ---------- Zoom ---------- */
+.medium-zoom-overlay,
+.medium-zoom-image--opened {
+  z-index: 100;
+}
+
+.vp-doc img:not(.no-zoom) {
+  cursor: zoom-in;
+}
+
+/* ---------- Gallery ---------- */
+.cp-gallery {
+  display: grid;
+  grid-template-columns: repeat(var(--cp-cols, 2), minmax(0, 1fr));
+  gap: 24px;
+  margin: 24px 0;
+}
+
+@media (max-width: 640px) {
+  .cp-gallery {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cp-gallery figure {
+  margin: 0;
+}
+
+.cp-gallery img {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--vp-c-divider);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cp-gallery img:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--vp-shadow-3);
+}
+
+.cp-gallery figcaption {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--vp-c-text-2);
+  text-align: center;
+}
+
+/* Content images (blueprints etc.) */
+.vp-doc p > img {
+  border-radius: 8px;
+}
+
+/* ---------- Wide pages (frontmatter: pageClass: wide) ---------- */
+@media (min-width: 960px) {
+  .wide .VPDoc .container,
+  .wide .VPDoc .content,
+  .wide .VPDoc .content-container {
+    max-width: 1200px !important;
+  }
+}
+
+/* ---------- Home ---------- */
+@media (min-width: 960px) {
+  .VPHero .image-container {
+    width: 420px !important;
+    height: 420px !important;
+  }
+  .VPHero .image-src {
+    max-width: 380px !important;
+    max-height: 420px !important;
+  }
+}
+
+.VPHero .image-bg {
+  background-image: linear-gradient(-45deg, #e8577e 30%, #ffb84d 70%);
+  filter: blur(72px);
+  opacity: 0.35;
+}
+
+.VPHome .vp-doc {
+  max-width: 1152px;
+  margin: 0 auto;
+}
+
+/* ---------- Legal links ---------- */
+.cp-legal {
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 1px solid var(--vp-c-divider);
+  font-size: 13px;
+  color: var(--vp-c-text-3);
+  display: flex;
+  gap: 8px;
+}
+
+.cp-legal a {
+  color: var(--vp-c-text-2);
+}
+
+.cp-legal a:hover {
+  color: var(--vp-c-brand-1);
+}
+
+.cp-gallery img {
+  height: auto;
+}
