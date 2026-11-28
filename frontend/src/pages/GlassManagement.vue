@@ -191,22 +191,22 @@
 
 <script>
 
-import TopButtonArranger from 'components/TopButtonArranger.vue'
+import TopButtonArranger from '@/components/TopButtonArranger.vue'
 import { mdiCheckboxBlankCircleOutline, mdiCheckCircle, mdiDelete, mdiPencilOutline, mdiInformation } from '@mdi/js'
-import CDeleteWarning from 'components/CDeleteWarning.vue'
-import GlassService from 'src/services/glass.service'
-import CEditDialog from 'components/CEditDialog.vue'
-import CGlassForm from 'components/CGlassForm.vue'
+import CDeleteWarning from '@/components/CDeleteWarning.vue'
+import GlassService from '@/services/glass.service.js'
+import CEditDialog from '@/components/CEditDialog.vue'
+import CGlassForm from '@/components/CGlassForm.vue'
 import { mapGetters } from 'vuex'
 
 export default {
   name: 'GlassManagement',
   components: { CGlassForm, CEditDialog, CDeleteWarning, TopButtonArranger },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     const glasses = await GlassService.getAllGlasses()
-    next(vm => {
+    return vm => {
       vm.glasses = glasses
-    })
+    }
   },
   data () {
     return {

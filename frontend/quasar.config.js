@@ -1,23 +1,55 @@
 // Configuration for your app
-// https://v2.quasar.dev/quasar-cli-webpack/quasar-config-file
+// https://v2.quasar.dev/quasar-cli-vite/quasar-config-file
 
-import { defineConfig } from '#q-app/wrappers'
+import { fileURLToPath } from 'node:url'
+import { defineConfig } from '#q-app'
+
+// The keyboard submodule does `import cssURL from './contentScript.css'` and only
+// injects a <link> if the default export is truthy (webpack resolved it to undefined
+// and bundled the CSS globally). Vite has no default export for plain CSS imports,
+// so this plugin keeps the CSS as a regular (bundled) side-effect import and adds
+// an `undefined` default export.
+const keyboardCssFile = fileURLToPath(new URL('./src/services/keyboard/content/keyboard/contentScript.css', import.meta.url))
+const keyboardCssProxyId = '\0keyboard-content-script-css'
+
+function keyboardCssDefaultExport () {
+  return {
+    name: 'cocktailpi:keyboard-css-default-export',
+    enforce: 'pre',
+    async resolveId (source, importer, options) {
+      if (source !== './contentScript.css' || !importer) {
+        return null
+      }
+      const resolved = await this.resolve(source, importer, { ...options, skipSelf: true })
+      if (resolved?.id === keyboardCssFile) {
+        return keyboardCssProxyId
+      }
+      return null
+    },
+    load (id) {
+      if (id === keyboardCssProxyId) {
+        return `import ${JSON.stringify(keyboardCssFile)}\nexport default undefined\n`
+      }
+      return null
+    }
+  }
+}
 
 export default defineConfig((/* ctx */) => {
   return {
-    // https://v2.quasar.dev/quasar-cli-webpack/prefetch-feature
+    // https://v2.quasar.dev/quasar-cli-vite/prefetch-feature
     // preFetch: true,
 
     // app boot file (/src/boot)
     // --> boot files are part of "main.js"
-    // https://v2.quasar.dev/quasar-cli-webpack/boot-files
+    // https://v2.quasar.dev/quasar-cli-vite/boot-files
     boot: [
       'axios',
       'store',
       'i18n'
     ],
 
-    // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-file#css
+    // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#css
     css: [
       'app.sass'
     ],
@@ -28,54 +60,55 @@ export default defineConfig((/* ctx */) => {
       'material-icons' // optional, you are not bound to it
     ],
 
-    // Full list of options: https://v2.quasar.dev/quasar-cli-webpack/quasar-config-file#build
+    // Full list of options: https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#build
     build: {
-      vueRouterMode: 'history' // available values: 'hash', 'history'
+      // browser: 'baseline-widely-available' (default)
+      // target: { browser: [] },
 
-      // webpackTranspile: false,
-      // publicPath: '/',
-      // webpackTranspileDependencies: [],
-      // rtl: true,
-      // preloadChunks: true,
-      // webpackShowProgress: false,
-      // gzip: true,
-      // analyze: true,
-      // extractCSS: false,
+      vueRouterMode: 'history', // available values: 'hash', 'history'
 
-      // https://v2.quasar.dev/quasar-cli-webpack/handling-webpack
-      // "chain" is a webpack-chain object https://github.com/sorrycc/webpack-chain
-      // chainWebpack (/* chain */) {}
-    },
+      // the app is written with the Options API (app-vite v3 disables it by default)
+      vueOptionsAPI: true,
 
-    // https://v2.quasar.dev/quasar-cli-webpack/linter
-    eslint: {
-      warnings: true,
-      errors: true
-    },
+      // dist/spa is copied into the backend jar (see backend/pom.xml)
+      // distDir: 'dist/spa',
 
-    // Full list of options: https://v2.quasar.dev/quasar-cli-webpack/quasar-config-file#devserver
-    devServer: {
-      server: {
-        type: 'http'
+      define: {
+        // sockjs-client references the Node.js "global" object
+        global: 'globalThis'
       },
-      port: 8081,
-      open: true, // opens browser window automatically
-      // proxy all webpack dev-server requests starting with /api and /websocket to the Spring Boot backend
-      proxy: [
-        {
-          context: ['/api'],
-          target: 'http://localhost:8080',
-          changeOrigin: true
-        },
-        {
-          context: ['/websocket'],
-          target: 'http://localhost:8080',
-          ws: true
-        }
+
+      vitePlugins: [
+        keyboardCssDefaultExport(),
+
+        // lint during dev (browser overlay + terminal) and fail the build on lint errors
+        ['vite-plugin-checker', {
+          eslint: {
+            lintCommand: 'eslint -c ./eslint.config.js "./src*/**/*.{js,mjs,cjs,vue}"',
+            useFlatConfig: true
+          }
+        }, { server: false }]
       ]
     },
 
-    // https://v2.quasar.dev/quasar-cli-webpack/quasar-config-file#framework
+    // Full list of options: https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#devserver
+    devServer: {
+      port: 8081,
+      open: true, // opens browser window automatically
+      // proxy all dev-server requests starting with /api and /websocket to the Spring Boot backend
+      proxy: {
+        '/api': {
+          target: 'http://localhost:8080',
+          changeOrigin: true
+        },
+        '/websocket': {
+          target: 'http://localhost:8080',
+          ws: true
+        }
+      }
+    },
+
+    // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#framework
     framework: {
       // iconSet: 'material-icons', // Quasar icon set
       // lang: 'en-US', // Quasar language pack
@@ -93,12 +126,10 @@ export default defineConfig((/* ctx */) => {
       plugins: ['Notify']
     },
 
-    // https://quasar.dev/options/animations
+    // https://v2.quasar.dev/options/animations
     animations: 'all',
 
-    // Full list of options: https://v2.quasar.dev/quasar-cli-webpack/developing-cordova-apps/configuring-cordova
-    cordova: {
-      // noIosLegacyBuildFlag: true, // uncomment only if you know what you are doing
-    }
+    // Full list of options: https://v2.quasar.dev/quasar-cli-vite/developing-cordova-apps/configuring-cordova
+    cordova: {}
   }
 })

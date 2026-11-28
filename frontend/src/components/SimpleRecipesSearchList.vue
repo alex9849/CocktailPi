@@ -51,9 +51,9 @@
 </template>
 
 <script>
-import CSimpleRecipeList from 'components/CSimpleRecipeList'
-import CSimpleRecipesFilterDrawer from 'components/CSimpleRecipesFilterDrawer'
-import { recipeSearchListLogic } from 'src/mixins/recipeSearchListLogic'
+import CSimpleRecipeList from '@/components/CSimpleRecipeList.vue'
+import CSimpleRecipesFilterDrawer from '@/components/CSimpleRecipesFilterDrawer.vue'
+import { recipeSearchListLogic } from '@/mixins/recipeSearchListLogic.js'
 import { mapGetters } from 'vuex'
 
 export default {

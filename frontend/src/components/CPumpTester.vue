@@ -196,8 +196,8 @@
 
 <script>
 import { mdiCheck, mdiEqual, mdiPlay, mdiStop, mdiSync } from '@mdi/js'
-import WebSocketService from 'src/services/websocket.service'
-import PumpService from 'src/services/pump.service'
+import WebSocketService from '@/services/websocket.service.js'
+import PumpService from '@/services/pump.service.js'
 import { mapGetters } from 'vuex'
 
 export default {
@@ -336,9 +336,8 @@ export default {
     },
     calcedPerClMetricValue () {
       let metricVal
-      let unit
       const ret = {
-        unit,
+        unit: undefined,
         val: ''
       }
       switch (this.pump.type) {

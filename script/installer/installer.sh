@@ -8,6 +8,28 @@ langsel=$1
 # 3 = CocktailPi + Touchscreen + Keyboard
 modsel=$2
 
+# Release assets of the latest release. Can be overridden (used by the installer tests in CI).
+DOWNLOAD_URL="${COCKTAILPI_DOWNLOAD_URL:-https://github.com/alex9849/CocktailPi/releases/latest/download}"
+
+
+# Verifies a downloaded release asset ($1 = asset name, $2 = file) against the release's SHA256SUMS.
+# Releases before the checksums were introduced have no SHA256SUMS - then the check is skipped.
+function verify_download {
+    if [ ! -s /tmp/cocktailpi-SHA256SUMS ]; then
+        wget -q "$DOWNLOAD_URL/SHA256SUMS" -O /tmp/cocktailpi-SHA256SUMS || rm -f /tmp/cocktailpi-SHA256SUMS
+    fi
+    if [ ! -s /tmp/cocktailpi-SHA256SUMS ]; then
+        echo "No checksums available for this release, skipping verification of $1"
+        return 0
+    fi
+    expected=$(awk -v name="$1" '$2 == name || $2 == "*" name {print $1}' /tmp/cocktailpi-SHA256SUMS)
+    actual=$(sha256sum "$2" | awk '{print $1}')
+    if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
+        color r x "Checksum verification of $1 failed! Please try again."
+        rm -f "$2"
+        exit 1
+    fi
+}
 
 function color {
     if [ "$1" = "c" ]; then
@@ -403,7 +425,13 @@ else
 fi
 
 mkdir -p /root/cocktailpi
-wget -q --show-progress https://github.com/alex9849/CocktailPi/releases/latest/download/server.jar -O /root/cocktailpi/cocktailpi.jar
+rm -f /tmp/cocktailpi-SHA256SUMS
+if ! wget -q --show-progress "$DOWNLOAD_URL/server.jar" -O /root/cocktailpi/cocktailpi.jar.download; then
+    color r x "Download of CocktailPi failed! Please check your internet connection and try again."
+    exit 1
+fi
+verify_download server.jar /root/cocktailpi/cocktailpi.jar.download
+mv /root/cocktailpi/cocktailpi.jar.download /root/cocktailpi/cocktailpi.jar
 chmod +x /root/cocktailpi/cocktailpi.jar
 
 # Older versions were started via a SysV init script (/etc/init.d/cocktailpi -> jar).
@@ -476,7 +504,8 @@ if [ -d /home/pi/wait-for-app-html ]; then
     rm -r /home/pi/wait-for-app-html
 fi
 
-sudo -u pi wget -q --show-progress https://github.com/alex9849/CocktailPi/releases/latest/download/wait-for-app.tar -O /home/pi/wait-for-app.tar
+sudo -u pi wget -q --show-progress "$DOWNLOAD_URL/wait-for-app.tar" -O /home/pi/wait-for-app.tar
+verify_download wait-for-app.tar /home/pi/wait-for-app.tar
 
 sudo -u pi tar -xf /home/pi/wait-for-app.tar -C /home/pi/
 sudo -u pi rm /home/pi/wait-for-app.tar

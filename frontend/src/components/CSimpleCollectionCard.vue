@@ -9,15 +9,15 @@
                :src="this.$store.getters['auth/getFormattedServerAddress']
                   + '/api/collection/' + this.modelValue.id + '/image?timestamp='
                   + this.modelValue.lastUpdate.getTime()"
-               placeholder-src="~assets/cocktail-solid.png"
+               placeholder-src="~@/assets/cocktail-solid.png"
                :ratio="1"
                class="rounded-borders"
         />
         <q-img v-else
                :ratio="1"
                class="rounded-borders"
-               placeholder-src="~assets/cocktail-solid.png"
-               src="~assets/cocktail-solid.png"
+               placeholder-src="~@/assets/cocktail-solid.png"
+               src="~@/assets/cocktail-solid.png"
         />
       </q-card-section>
       <q-card-section class="col-8 q-pa-sm flex column" :style="{color: captionColor}">

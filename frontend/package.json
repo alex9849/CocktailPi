@@ -4,6 +4,7 @@
   "description": "A RaspberryPi based cocktail machine",
   "productName": "CocktailPi",
   "author": "alex9849 <alexander@liggesmeyer.de>",
+  "license": "Apache-2.0",
   "private": true,
   "scripts": {
     "lint": "eslint -c ./eslint.config.js \"./src*/**/*.{js,cjs,mjs,vue}\"",
@@ -11,17 +12,16 @@
     "test": "echo \"No test specified\" && exit 0",
     "dev": "quasar dev",
     "build": "quasar build",
-    "buildAndroid": "quasar build -m cordova -T android -t mat",
-    "postinstall": "quasar prepare"
+    "buildAndroid": "quasar build -m cordova -T android",
+    "postinstall": "quasar prepare --silent"
   },
   "dependencies": {
     "@mdi/js": "^7.4.47",
-    "@quasar/extras": "^1.18.0",
+    "@quasar/extras": "^2.1.0",
     "@stomp/stompjs": "^7.5.0",
     "@vuelidate/core": "^2.0.3",
     "@vuelidate/validators": "^2.0.4",
     "axios": "^1.21.1",
-    "core-js": "^3.51.0",
     "lodash": "^4.18.1",
     "qrcode": "^1.5.4",
     "quasar": "^2.36.0",
@@ -35,31 +35,27 @@
     "vuex": "^4.1.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
-    "@quasar/app-webpack": "^4.4.5",
-    "autoprefixer": "^10.4.21",
-    "eslint": "^9.39.5",
+    "@eslint/js": "^10.0.1",
+    "@quasar/app-vite": "^3.10.4",
+    "autoprefixer": "^10.7.1",
+    "eslint": "^10.16.0",
     "eslint-plugin-vue": "^10.12.1",
-    "eslint-webpack-plugin": "^6.0.0",
     "globals": "^17.14.0",
     "neostandard": "^0.14.1",
+    "postcss": "^8.5.34",
+    "sass": "^1.108.2",
+    "vite-plugin-checker": "^0.14.5",
     "vue-eslint-parser": "^10.4.2"
   },
-  "browserslist": [
-    "last 10 Chrome versions",
-    "last 10 Firefox versions",
-    "last 4 Edge versions",
-    "last 7 Safari versions",
-    "last 8 Android versions",
-    "last 8 ChromeAndroid versions",
-    "last 8 FirefoxAndroid versions",
-    "last 10 iOS versions",
-    "last 5 Opera versions"
-  ],
   "engines": {
-    "node": "^24 || ^22",
+    "node": "^24 || ^22.22.0",
     "npm": ">= 6.13.4",
     "yarn": ">= 1.21.1"
   },
-  "type": "module"
+  "type": "module",
+  "allowScripts": {
+    "@parcel/watcher": false,
+    "vue-demi": false,
+    "fsevents": false
+  }
 }

@@ -186,11 +186,11 @@
 
 <script>
 
-import CAssistantContainer from 'components/CAssistantContainer.vue'
+import CAssistantContainer from '@/components/CAssistantContainer.vue'
 import { mdiAlert, mdiSync } from '@mdi/js'
-import SystemService from 'src/services/system.service'
-import { i2cExpanderBoardTypes } from 'src/mixins/constants'
-import GpioService, { gpioBoardDtoMapper } from 'src/services/gpio.service'
+import SystemService from '@/services/system.service.js'
+import { i2cExpanderBoardTypes } from '@/mixins/constants.js'
+import GpioService, { gpioBoardDtoMapper } from '@/services/gpio.service.js'
 import { required } from '@vuelidate/validators'
 import useVuelidate from '@vuelidate/core'
 import { mapGetters } from 'vuex'
@@ -202,22 +202,21 @@ export default {
     this.mdiSync = mdiSync
     this.fetchI2cProbe()
   },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     if (to.name === 'gpioexpandereditor') {
       let board
       try {
         board = await GpioService.getBoard(to.params.id)
       } catch (e) {
         if (e.response.status === 404) {
-          next({ name: '404Page' })
-          return
+          return { name: '404Page' }
         }
       }
-      next(vm => {
+      return vm => {
         vm.expander = board
-      })
+      }
     }
-    next()
+    return true
   },
   components: { CAssistantContainer },
   mixins: [i2cExpanderBoardTypes],

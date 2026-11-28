@@ -18,7 +18,7 @@
 <script>
 import { mdiPlay, mdiStop } from '@mdi/js'
 import { mapGetters } from 'vuex'
-import PumpService from 'src/services/pump.service'
+import PumpService from '@/services/pump.service.js'
 
 export default {
   name: 'CPumpTurnOnOffButton',

@@ -180,9 +180,9 @@
 
 <script>
 import { mdiPencilOutline } from '@mdi/js'
-import PumpSettingsService from 'src/services/pumpsettings.service'
+import PumpSettingsService from '@/services/pumpsettings.service.js'
 import { mapGetters } from 'vuex'
-import StatusCard from 'components/StatusCard.vue'
+import StatusCard from '@/components/StatusCard.vue'
 
 export default {
   name: 'CPumpStatus',

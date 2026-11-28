@@ -41,10 +41,10 @@ Links umgehend entfernen.
 
 ## Urheberrecht
 
-Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen
-Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der
-Grenzen des Urheberrechtes bedürfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers.
-Downloads und Kopien dieser Seite sind nur für den privaten, nicht kommerziellen Gebrauch gestattet.
+Der Quellcode von CocktailPi und die Inhalte dieser Dokumentation stehen, soweit nicht anders angegeben,
+unter der [Apache License 2.0](https://github.com/alex9849/CocktailPi/blob/master/LICENSE). Sie dürfen im
+Rahmen dieser Lizenz genutzt, verändert und weitergegeben werden. Die Lizenz umfasst keine Rechte am Namen
+„CocktailPi“ und am Logo.
 
 Soweit die Inhalte auf dieser Seite nicht vom Betreiber erstellt wurden, werden die Urheberrechte
 Dritter beachtet. Insbesondere werden Inhalte Dritter als solche gekennzeichnet. Sollten Sie trotzdem

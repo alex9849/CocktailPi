@@ -444,19 +444,19 @@ import {
   mdiStop,
   mdiCheckCircle
 } from '@mdi/js'
-import CAssistantContainer from 'components/CAssistantContainer'
-import CPumpTester from 'components/CPumpTester'
-import CIngredientSelector from 'components/CIngredientSelector'
-import PumpService, { pumpDtoMapper } from 'src/services/pump.service'
-import CPumpSetupStepperHardwarePins from 'components/pumpsetup/CPumpSetupStepperHardwarePins.vue'
-import CSetupStep from 'components/pumpsetup/CSetupStep.vue'
-import CPumpSetupStepperCalibration from 'components/pumpsetup/CPumpSetupStepperCalibration.vue'
-import CPumpSetupDcHardwarePins from 'components/pumpsetup/CPumpSetupDcHardwarePins.vue'
-import CPumpSetupDcCalibration from 'components/pumpsetup/CPumpSetupDcCalibration.vue'
-import CQuestion from 'components/CQuestion.vue'
+import CAssistantContainer from '@/components/CAssistantContainer.vue'
+import CPumpTester from '@/components/CPumpTester.vue'
+import CIngredientSelector from '@/components/CIngredientSelector.vue'
+import PumpService, { pumpDtoMapper } from '@/services/pump.service.js'
+import CPumpSetupStepperHardwarePins from '@/components/pumpsetup/CPumpSetupStepperHardwarePins.vue'
+import CSetupStep from '@/components/pumpsetup/CSetupStep.vue'
+import CPumpSetupStepperCalibration from '@/components/pumpsetup/CPumpSetupStepperCalibration.vue'
+import CPumpSetupDcHardwarePins from '@/components/pumpsetup/CPumpSetupDcHardwarePins.vue'
+import CPumpSetupDcCalibration from '@/components/pumpsetup/CPumpSetupDcCalibration.vue'
+import CQuestion from '@/components/CQuestion.vue'
 import { mapGetters } from 'vuex'
-import CPumpSetupValveHardwarePins from 'components/pumpsetup/CPumpSetupValveHardwarePins.vue'
-import CPumpSetupValveCalibration from 'components/pumpsetup/CPumpSetupValveCalibration.vue'
+import CPumpSetupValveHardwarePins from '@/components/pumpsetup/CPumpSetupValveHardwarePins.vue'
+import CPumpSetupValveCalibration from '@/components/pumpsetup/CPumpSetupValveCalibration.vue'
 
 export default {
   name: 'SetupPump',
@@ -580,14 +580,13 @@ export default {
       }
     }
   },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     let pump
     try {
       pump = await PumpService.getPump(to.params.pumpId)
     } catch (e) {
       if (e.response.status === 404) {
-        next({ name: '404Page' })
-        return
+        return { name: '404Page' }
       }
     }
     let stepper = pump.setupStage
@@ -595,13 +594,13 @@ export default {
     if (stepperQuery) {
       stepper = Math.min(stepperQuery - 1, stepper)
     }
-    next(vm => {
+    return vm => {
       vm.pump = pump
       if (vm.getUser.adminLevel < 4 && stepper === 1) {
         stepper = 2
       }
       vm.stepper = stepper
-    })
+    }
   },
   created () {
     this.mdiPump = mdiPump

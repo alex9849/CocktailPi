@@ -4,7 +4,7 @@
     <title><%= productName %></title>
 
     <meta charset="utf-8">
-    <!-- app-webpack v3 injected this automatically in history mode; the app relies on it for relative URLs like "api/..." -->
+    <!-- history router mode: the app relies on this for relative URLs like "api/..." and "logo/..." on deep links -->
     <% if (!ctx.mode.cordova && !ctx.mode.capacitor) { %><base href="/"><% } %>
     <meta name="description" content="<%= productDescription %>">
     <meta name="format-detection" content="telephone=no">

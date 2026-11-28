@@ -44,7 +44,7 @@
 import { mdiPlus, mdiMinus } from '@mdi/js'
 import { isNumber } from 'lodash'
 import { mapGetters } from 'vuex'
-import { calcTextColor, complementColor } from 'src/mixins/utils'
+import { calcTextColor, complementColor } from '@/mixins/utils.js'
 
 export default {
   name: 'CIngredientAdditionalMlCard',

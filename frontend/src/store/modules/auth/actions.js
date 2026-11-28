@@ -1,5 +1,5 @@
-import AuthService from 'src/services/auth.service.js'
-import UserService from 'src/services/user.service.js'
+import AuthService from '@/services/auth.service.js'
+import UserService from '@/services/user.service.js'
 
 export const login = ({ commit, getters }, loginRequest) => {
   return AuthService.login(loginRequest).then(

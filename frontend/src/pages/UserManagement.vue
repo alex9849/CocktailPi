@@ -131,10 +131,10 @@
 <script>
 import { mdiCheckboxBlankCircleOutline, mdiCheckCircle, mdiDelete, mdiPencilOutline } from '@mdi/js'
 import { mapActions, mapGetters } from 'vuex'
-import UserService from '../services/user.service'
-import TopButtonArranger from 'components/TopButtonArranger'
-import CDeleteWarning from 'components/CDeleteWarning'
-import AuthService from 'src/services/auth.service'
+import UserService from '../services/user.service.js'
+import TopButtonArranger from '@/components/TopButtonArranger.vue'
+import CDeleteWarning from '@/components/CDeleteWarning.vue'
+import AuthService from '@/services/auth.service.js'
 
 export default {
   name: 'UserManagement',

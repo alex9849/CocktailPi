@@ -109,7 +109,7 @@
 </template>
 
 <script>
-import AppHeader from '../components/AppHeader'
+import AppHeader from '../components/AppHeader.vue'
 import {
   mdiAccount,
   mdiChevronRight,

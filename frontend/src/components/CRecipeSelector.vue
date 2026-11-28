@@ -29,7 +29,7 @@
 </template>
 
 <script>
-import RecipeService from '../services/recipe.service'
+import RecipeService from '../services/recipe.service.js'
 import { mapGetters } from 'vuex'
 
 export default {

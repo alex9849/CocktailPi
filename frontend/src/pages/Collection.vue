@@ -204,13 +204,13 @@
 
 <script>
 import { maxLength, minLength, required } from '@vuelidate/validators'
-import CollectionService, { collectionDtoMapper } from 'src/services/collection.service'
+import CollectionService, { collectionDtoMapper } from '@/services/collection.service.js'
 import { mdiDelete, mdiPlusCircleOutline } from '@mdi/js'
-import TopButtonArranger from 'components/TopButtonArranger'
-import CQuestion from 'components/CQuestion'
-import CEditDialog from 'components/CEditDialog'
-import CRecipeSelector from 'components/CRecipeSelector'
-import CRecipeSearchList from 'components/CRecipeSearchList'
+import TopButtonArranger from '@/components/TopButtonArranger.vue'
+import CQuestion from '@/components/CQuestion.vue'
+import CEditDialog from '@/components/CEditDialog.vue'
+import CRecipeSelector from '@/components/CRecipeSelector.vue'
+import CRecipeSearchList from '@/components/CRecipeSearchList.vue'
 import useVuelidate from '@vuelidate/core'
 import { mapGetters } from 'vuex'
 
@@ -223,21 +223,20 @@ export default {
     CQuestion,
     TopButtonArranger
   },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     let collection
     try {
       collection = await CollectionService.getCollection(to.params.id)
     } catch (e) {
       if (e.response.status === 404) {
-        next({ name: '404Page' })
-        return
+        return { name: '404Page' }
       }
     }
-    next(vm => {
+    return vm => {
       vm.collection = collection
       vm.editData.collection = Object.assign({}, collection)
       vm.collectionLoaded = true
-    })
+    }
   },
   data () {
     return {

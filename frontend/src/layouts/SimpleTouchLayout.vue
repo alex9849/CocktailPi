@@ -132,14 +132,14 @@
 
 <script>
 
-import SimpleFooter from 'pages/SimpleFooter'
+import SimpleFooter from '@/pages/SimpleFooter.vue'
 import { mapGetters } from 'vuex'
-import CCocktailProgressBar from 'components/CCocktailProgressBar'
-import CQuestion from 'components/CQuestion'
+import CCocktailProgressBar from '@/components/CCocktailProgressBar.vue'
+import CQuestion from '@/components/CQuestion.vue'
 import { colors } from 'quasar'
 import { mdiGlassCocktail, mdiAccountSwitchOutline, mdiPower, mdiExitToApp } from '@mdi/js'
-import CLoginCard from 'components/CLoginCard.vue'
-import { logback } from 'src/mixins/logback'
+import CLoginCard from '@/components/CLoginCard.vue'
+import { logback } from '@/mixins/logback.js'
 
 export default {
   name: 'SimpleTouchLayout',

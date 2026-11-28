@@ -58,7 +58,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { useStore } from 'vuex'
 import { useRoute } from 'vue-router'
-import CRecipeCard from 'components/CRecipeCard'
+import CRecipeCard from '@/components/CRecipeCard.vue'
 
 // Props
 const props = defineProps({

@@ -36,8 +36,8 @@
 
 <script>
 
-import CSimpleRecipeList from 'components/CSimpleRecipeList.vue'
-import RecipeService from 'src/services/recipe.service'
+import CSimpleRecipeList from '@/components/CSimpleRecipeList.vue'
+import RecipeService from '@/services/recipe.service.js'
 import { mdiAlert } from '@mdi/js'
 
 export default {

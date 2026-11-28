@@ -30,13 +30,14 @@
             </configuration>
           </execution>
           <execution>
-            <id>npm install webApp</id>
+            <id>npm ci webApp</id>
             <phase>compile</phase>
             <goals>
               <goal>npm</goal>
             </goals>
             <configuration>
-              <arguments>install</arguments>
+              <!-- installs exactly what package-lock.json pins (reproducible builds) -->
+              <arguments>ci</arguments>
             </configuration>
           </execution>
           <execution>

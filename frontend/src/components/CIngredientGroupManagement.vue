@@ -123,11 +123,11 @@
 
 <script>
 import { mdiDelete, mdiPencilOutline } from '@mdi/js'
-import TopButtonArranger from 'components/TopButtonArranger'
-import IngredientService, { ingredientDtoMapper } from 'src/services/ingredient.service'
-import CDeleteWarning from 'components/CDeleteWarning'
-import CEditDialog from 'components/CEditDialog'
-import CIngredientGroupForm from 'components/CIngredientGroupForm'
+import TopButtonArranger from '@/components/TopButtonArranger.vue'
+import IngredientService, { ingredientDtoMapper } from '@/services/ingredient.service.js'
+import CDeleteWarning from '@/components/CDeleteWarning.vue'
+import CEditDialog from '@/components/CEditDialog.vue'
+import CIngredientGroupForm from '@/components/CIngredientGroupForm.vue'
 import { mapGetters } from 'vuex'
 
 export default {

@@ -25,10 +25,10 @@
 </template>
 
 <script>
-import CollectionService from 'src/services/collection.service'
-import SimpleRecipesSearchList from 'components/SimpleRecipesSearchList'
+import CollectionService from '@/services/collection.service.js'
+import SimpleRecipesSearchList from '@/components/SimpleRecipesSearchList.vue'
 import { mdiAlert } from '@mdi/js'
-import store from '../store'
+import store from '../store/index.js'
 
 export default {
   name: 'SimpleCollection',
@@ -36,21 +36,20 @@ export default {
     this.mdiAlert = mdiAlert
   },
   components: { SimpleRecipesSearchList },
-  async beforeRouteEnter (to, from, next) {
+  async beforeRouteEnter (to, from) {
     await store().dispatch('common/fetchDefaultFilter')
     let collection
     try {
       collection = await CollectionService.getCollection(to.params.collectionId)
     } catch (e) {
       if (e.response.status === 404) {
-        next({ name: '404Page' })
-        return
+        return { name: '404Page' }
       }
     }
-    next(vm => {
+    return vm => {
       vm.collection = collection
       vm.collectionLoaded = true
-    })
+    }
   },
   data () {
     return {

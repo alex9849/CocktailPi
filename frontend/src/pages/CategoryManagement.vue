@@ -155,10 +155,10 @@
 
 <script>
 import { mdiDelete, mdiPencilOutline } from '@mdi/js'
-import CQuestion from '../components/CQuestion'
+import CQuestion from '../components/CQuestion.vue'
 import { maxLength, required } from '@vuelidate/validators'
-import CEditDialog from 'components/CEditDialog'
-import TopButtonArranger from 'components/TopButtonArranger'
+import CEditDialog from '@/components/CEditDialog.vue'
+import TopButtonArranger from '@/components/TopButtonArranger.vue'
 import { mapActions, mapGetters } from 'vuex'
 import useVuelidate from '@vuelidate/core'
 

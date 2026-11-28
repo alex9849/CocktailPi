@@ -45,7 +45,7 @@
 
 <script>
 
-import CQuestion from 'components/CQuestion'
+import CQuestion from '@/components/CQuestion.vue'
 
 export default {
   name: 'CDeleteWarning',
