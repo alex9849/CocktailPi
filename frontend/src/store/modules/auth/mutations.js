@@ -1,4 +1,4 @@
-import { getAuthToken, getUser, isLoggedIn } from 'src/store/modules/auth/getters'
+import { getAuthToken, getUser, isLoggedIn } from 'src/store/modules/auth/getters.js'
 
 export const loginSuccess = (state, jwtResponse) => {
   const onlyToken = Object.assign({}, jwtResponse)

@@ -169,8 +169,8 @@
             v-if="pump.type === 'dc'"
             :time-per-cl-in-ms="pump.timePerClInMs"
             @update:time-per-cl-in-ms="setPumpAttr('timePerClInMs', pump.timePerClInMs, $event, $event === '')"
-            :time-per-cl-in-ms-error-msg-error-msg="attrState.timePerClInMs.errorMsg"
-            :time-per-cl-in-ms-loading-loading="attrState.timePerClInMs.loading"
+            :time-per-cl-in-ms-error-msg="attrState.timePerClInMs.errorMsg"
+            :time-per-cl-in-ms-loading="attrState.timePerClInMs.loading"
           />
           <c-pump-setup-valve-calibration
             v-if="pump.type === 'valve'"
@@ -443,7 +443,7 @@ import {
   mdiPump,
   mdiStop,
   mdiCheckCircle
-} from '@quasar/extras/mdi-v5'
+} from '@mdi/js'
 import CAssistantContainer from 'components/CAssistantContainer'
 import CPumpTester from 'components/CPumpTester'
 import CIngredientSelector from 'components/CIngredientSelector'
@@ -645,7 +645,6 @@ export default {
           })
           this.$router.push({ name: 'pumpmanagement' })
         })
-        // eslint-disable-next-line no-return-assign
         .finally(() => {
           this.deleteDialog.loading = false
           this.deleteDialog.show = false

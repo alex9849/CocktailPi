@@ -65,7 +65,7 @@
 
 <script>
 import { defineComponent } from 'vue'
-import { mdiProgressClock, mdiPump, mdiPipeValve } from '@quasar/extras/mdi-v6'
+import { mdiProgressClock, mdiPump, mdiPipeValve } from '@mdi/js'
 import { stepperMotor } from 'src/services/svg.service'
 import PumpService from 'src/services/pump.service'
 

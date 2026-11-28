@@ -131,22 +131,25 @@ public class PumpTimingStepCalculator {
                 pumpStarts = 1;
             }
             int pumpIntervalOperatingTime = fullPumpOperatingTime / pumpStarts;
+            // The integer division above loses up to (pumpStarts - 1) ms. The last interval gets the remainder.
+            int lastIntervalExtraTime = fullPumpOperatingTime - pumpIntervalOperatingTime * pumpStarts;
             int breakTime = (this.longestPumpRunTime - fullPumpOperatingTime) / (pumpStarts + 1);
             int nextPumpStart = breakTime;
             int lastPumpStop = 0;
             PumpPhase lastPumpPhase = null;
             for(int i = 1; i <= pumpStarts; i++) {
+                int intervalTime = pumpIntervalOperatingTime + (i == pumpStarts ? lastIntervalExtraTime : 0);
                 if(nextPumpStart - lastPumpStop >= this.minimalBreakTime || lastPumpPhase == null) {
                     int currentPumpStart = nextPumpStart;
-                    int currentPumpStop = currentPumpStart + pumpIntervalOperatingTime;
+                    int currentPumpStop = currentPumpStart + intervalTime;
                     lastPumpPhase = new PumpPhase(currentPumpStart, currentPumpStop, currentPump);
                     pumpPhases.add(lastPumpPhase);
                     nextPumpStart = currentPumpStop + breakTime;
                     lastPumpStop = currentPumpStop;
                 } else {
-                    lastPumpPhase.addTime(pumpIntervalOperatingTime);
-                    lastPumpStop += pumpIntervalOperatingTime;
-                    nextPumpStart += pumpIntervalOperatingTime + breakTime;
+                    lastPumpPhase.addTime(intervalTime);
+                    lastPumpStop += intervalTime;
+                    nextPumpStart += intervalTime + breakTime;
                 }
             }
         }

@@ -116,14 +116,9 @@ public class EventService {
         synchronized (runningActionsByRunId) {
             RunningAction runningAction = runningActionsByRunId.remove(runId);
             if(runningAction != null) {
+                // Don't wait for other running actions here: we hold the lock, and every action calls this method
+                // when it ends. Waiting for them blocked the caller and could deadlock the event system.
                 runningAction.getFuture().cancel(true);
-                runningActionsByRunId.values().forEach(x -> {
-                    try {
-                        x.getFuture().get();
-                    } catch (Exception e) {
-                        // Ignore exception during cancellation
-                    }
-                });
                 webSocketService.broadcastRunningEventActionsStatus(getRunningActionsInformation());
                 return true;
             }

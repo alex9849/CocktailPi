@@ -1,4 +1,4 @@
-import JsUtils from 'src/services/JsUtils'
+import JsUtils from 'src/services/JsUtils.js'
 
 export const cachedRecipes = state => state.cachedRecipes
 export const scrollPosition = state => state.scrollPosition

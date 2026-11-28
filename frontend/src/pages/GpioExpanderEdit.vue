@@ -127,7 +127,7 @@
                           (In use)
                         </q-item-section>
                         <q-item-section
-                          v-if="i2cDevice.isUse"
+                          v-if="i2cDevice.inUse"
                         >
                           <q-item-label caption>
                             In use by {{ i2cDevice.resource.name }}
@@ -187,7 +187,7 @@
 <script>
 
 import CAssistantContainer from 'components/CAssistantContainer.vue'
-import { mdiAlert, mdiSync } from '@quasar/extras/mdi-v5'
+import { mdiAlert, mdiSync } from '@mdi/js'
 import SystemService from 'src/services/system.service'
 import { i2cExpanderBoardTypes } from 'src/mixins/constants'
 import GpioService, { gpioBoardDtoMapper } from 'src/services/gpio.service'
@@ -267,6 +267,10 @@ export default {
       return SystemService.getI2CProbe()
         .then(x => {
           this.i2cProber.probe = x
+        })
+        .catch(() => {
+          // e.g. I2C disabled: the error message is already shown by the axios interceptor
+          this.i2cProber.probe = []
         })
         .finally(() => {
           this.i2cProber.loading = false

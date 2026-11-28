@@ -114,7 +114,7 @@
 import UserService from '../services/user.service'
 import { mapActions, mapGetters } from 'vuex'
 import useVuelidate from '@vuelidate/core'
-import { mdiEye, mdiEyeOff } from '@quasar/extras/mdi-v5'
+import { mdiEye, mdiEyeOff } from '@mdi/js'
 import { maxLength, minLength, required } from '@vuelidate/validators'
 
 export default {

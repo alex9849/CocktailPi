@@ -212,7 +212,7 @@
 
 <script>
 
-import { mdiPlay, mdiDelete, mdiPencilOutline, mdiSkullCrossbones, mdiConsole } from '@quasar/extras/mdi-v5'
+import { mdiPlay, mdiDelete, mdiPencilOutline, mdiSkullCrossbones, mdiConsole } from '@mdi/js'
 import WebSocketService from '../services/websocket.service'
 import TopButtonArranger from 'components/TopButtonArranger'
 import CEditDialog from 'components/CEditDialog'

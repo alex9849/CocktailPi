@@ -415,7 +415,7 @@ import {
   mdiClockOutline,
   mdiAlert,
   mdiPipeValve
-} from '@quasar/extras/mdi-v6'
+} from '@mdi/js'
 import { stepperMotor } from 'src/services/svg.service'
 import WebSocketService from '../services/websocket.service'
 import PumpService from 'src/services/pump.service'

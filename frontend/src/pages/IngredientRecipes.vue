@@ -77,7 +77,7 @@
 <script>
 
 import RecipeService from 'src/services/recipe.service'
-import { mdiAlert } from '@quasar/extras/mdi-v5'
+import { mdiAlert } from '@mdi/js'
 import CMakeCocktailDialog from 'components/CMakeCocktailDialog.vue'
 import { mapGetters } from 'vuex'
 import { complementColor } from 'src/mixins/utils'

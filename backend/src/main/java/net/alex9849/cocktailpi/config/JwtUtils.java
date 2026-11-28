@@ -13,6 +13,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.UUID;
 
@@ -52,29 +54,39 @@ public class JwtUtils {
         }
 
         return Jwts.builder()
-                .setSubject(String.valueOf(principal.getId()))
-                .setIssuedAt(new Date())
-                .setExpiration(expirationDate)
+                .subject(String.valueOf(principal.getId()))
+                .issuedAt(new Date())
+                .expiration(expirationDate)
                 .claim("remember", remember)
-                .signWith(Keys.hmacShaKeyFor(getSecretKey().toString().getBytes()), SignatureAlgorithm.HS512)
+                .signWith(getSigningKey(), Jwts.SIG.HS512)
                 .compact();
     }
 
+    private SecretKey getSigningKey() {
+        // The key is stored as UUID string; its raw bytes are used as HMAC key (unchanged since jjwt 0.11,
+        // so tokens issued by older versions stay valid).
+        return Keys.hmacShaKeyFor(getSecretKey().getBytes(StandardCharsets.UTF_8));
+    }
+
+    private Claims parseClaims(String token) {
+        return Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token).getPayload();
+    }
+
     public long getUserIdFromJwtToken(String token) {
-        return Long.parseLong(Jwts.parserBuilder().setSigningKey(getSecretKey().toString().getBytes()).build().parseClaimsJws(token).getBody().getSubject());
+        return Long.parseLong(parseClaims(token).getSubject());
     }
 
     public Date getExpirationDateFromJwtToken(String token) {
-        return Jwts.parserBuilder().setSigningKey(getSecretKey().toString().getBytes()).build().parseClaimsJws(token).getBody().getExpiration();
+        return parseClaims(token).getExpiration();
     }
 
     public boolean isRemember(String token) {
-        return (boolean) Jwts.parserBuilder().setSigningKey(getSecretKey().toString().getBytes()).build().parseClaimsJws(token).getBody().get("remember");
+        return parseClaims(token).get("remember", Boolean.class);
     }
 
     public boolean validateJwtToken(String authToken) {
         try {
-            Jwts.parserBuilder().setSigningKey(getSecretKey().toString().getBytes()).build().parseClaimsJws(authToken);
+            parseClaims(authToken);
             return true;
         } catch (MalformedJwtException e) {
             logger.error("Invalid JWT token: {}", e.getMessage());

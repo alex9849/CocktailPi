@@ -1,13 +1,13 @@
 import { createStore } from 'vuex'
-import auth from './modules/auth/index'
-import cocktailProgress from './modules/cocktailprogress/index'
-import pumpLayout from './modules/pumplayout/index'
-import category from './modules/category/index'
-import websocket from './modules/websocket/index'
-import common from './modules/common/index'
-import appearance from 'src/store/modules/appearance'
-import updater from 'src/store/modules/updater'
-import recipes from 'src/store/modules/recipes'
+import auth from './modules/auth/index.js'
+import cocktailProgress from './modules/cocktailprogress/index.js'
+import pumpLayout from './modules/pumplayout/index.js'
+import category from './modules/category/index.js'
+import websocket from './modules/websocket/index.js'
+import common from './modules/common/index.js'
+import appearance from 'src/store/modules/appearance/index.js'
+import updater from 'src/store/modules/updater/index.js'
+import recipes from 'src/store/modules/recipes/index.js'
 
 const store = createStore({
   modules: {

@@ -192,7 +192,7 @@
 <script>
 
 import TopButtonArranger from 'components/TopButtonArranger.vue'
-import { mdiCheckboxBlankCircleOutline, mdiCheckCircle, mdiDelete, mdiPencilOutline, mdiInformation } from '@quasar/extras/mdi-v5'
+import { mdiCheckboxBlankCircleOutline, mdiCheckCircle, mdiDelete, mdiPencilOutline, mdiInformation } from '@mdi/js'
 import CDeleteWarning from 'components/CDeleteWarning.vue'
 import GlassService from 'src/services/glass.service'
 import CEditDialog from 'components/CEditDialog.vue'

@@ -74,7 +74,7 @@
         :label="$t('component.ingredient_form.tab_automated')"
       />
       <q-tab
-        :icon="mdiHandRight"
+        :icon="mdiHandPointingRight"
         name="manual"
         :label="$t('component.ingredient_form.tab_manual')"
       />
@@ -198,7 +198,7 @@
 </template>
 
 <script>
-import { mdiCogs, mdiHandRight, mdiInformation } from '@quasar/extras/mdi-v5'
+import { mdiCogs, mdiHandPointingRight, mdiInformation } from '@mdi/js'
 import { maxLength, maxValue, minValue, required, requiredIf } from '@vuelidate/validators'
 import useVuelidate from '@vuelidate/core'
 import CIngredientSelector from 'components/CIngredientSelector'
@@ -264,7 +264,7 @@ export default {
       v: useVuelidate(),
       mdiInformation,
       mdiCogs,
-      mdiHandRight
+      mdiHandPointingRight
     }
   },
   validations () {

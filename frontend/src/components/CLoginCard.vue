@@ -94,7 +94,7 @@
 
 <script>
 import LoginRequest from '../models/LoginRequest'
-import { mdiAlert, mdiEmail, mdiOnepassword, mdiServer } from '@quasar/extras/mdi-v5'
+import { mdiAlert, mdiEmail, mdiOnepassword, mdiServer } from '@mdi/js'
 import { helpers, required, requiredIf } from '@vuelidate/validators'
 import useVuelidate from '@vuelidate/core'
 import { mapGetters } from 'vuex'

@@ -101,41 +101,40 @@
               key="fillingLevelInMl"
               :props="props"
             >
-              <q-input
-                style="min-width: 200px"
-                :dark="color.cardBodyDark"
-                :model-value="props.row.fillingLevelInMl"
-                @update:model-value="setPumpAttr('fillingLevelInMl', props.row.id, props.row.type, $event === '' ? 0 : Number($event), attrState.fillingLevelInMl)"
-                debounce="500"
-                :loading="attrState.fillingLevelInMl.has(props.row.id)"
-                :disable="getPumpState(props.row.id).occupied || attrState.fillingLevelInMlRefill.has(props.row.id)"
-                type="number"
-                dense
-                outlined
-              >
-                <template v-slot:append>
-                  <p>ml</p>
-                </template>
-                <template v-slot:after>
-                  <q-btn
-                    @click="setPumpAttr('fillingLevelInMl', props.row.id, props.row.type, Number(props.row.currentIngredient.bottleSize), attrState.fillingLevelInMlRefill)"
-                    :loading="attrState.fillingLevelInMlRefill.has(props.row.id)"
-                    :disable="getPumpState(props.row.id).occupied || !props.row.currentIngredient || attrState.fillingLevelInMl.has(props.row.id)"
-                    dense
-                    class="q-ml-xs"
-                    color="green"
-                  >
-                    <div class="q-gutter-xs row">
-                      <q-icon class="text-white">
-                        <img style="filter: brightness(0) invert(1);" src="~assets/icons/refill-bottle.svg"/>
-                      </q-icon>
-                      <p>
-                        {{ $t('component.make_cocktail_pump_editor.pump_table.refill_btn_label') }}
-                      </p>
-                    </div>
-                  </q-btn>
-                </template>
-              </q-input>
+              <!-- Fixed input width: on small screens (7" touchscreen) the refill button must not squeeze the
+                   value (https://github.com/alex9849/CocktailPi/issues/70) -->
+              <div class="row no-wrap items-center justify-center">
+                <q-input
+                  class="filling-level-input"
+                  :dark="color.cardBodyDark"
+                  :model-value="props.row.fillingLevelInMl"
+                  @update:model-value="setPumpAttr('fillingLevelInMl', props.row.id, props.row.type, $event === '' ? 0 : Number($event), attrState.fillingLevelInMl)"
+                  debounce="500"
+                  :loading="attrState.fillingLevelInMl.has(props.row.id)"
+                  :disable="getPumpState(props.row.id).occupied || attrState.fillingLevelInMlRefill.has(props.row.id)"
+                  type="number"
+                  suffix="ml"
+                  dense
+                  outlined
+                />
+                <q-btn
+                  @click="setPumpAttr('fillingLevelInMl', props.row.id, props.row.type, Number(props.row.currentIngredient.bottleSize), attrState.fillingLevelInMlRefill)"
+                  :loading="attrState.fillingLevelInMlRefill.has(props.row.id)"
+                  :disable="getPumpState(props.row.id).occupied || !props.row.currentIngredient || attrState.fillingLevelInMl.has(props.row.id)"
+                  dense
+                  class="q-ml-xs"
+                  color="green"
+                >
+                  <div class="q-gutter-xs row">
+                    <q-icon class="text-white">
+                      <img style="filter: brightness(0) invert(1);" src="~assets/icons/refill-bottle.svg"/>
+                    </q-icon>
+                    <p>
+                      {{ $t('component.make_cocktail_pump_editor.pump_table.refill_btn_label') }}
+                    </p>
+                  </div>
+                </q-btn>
+              </div>
             </q-td>
           </template>
           <template v-slot:body-cell-pumpedUp="props">
@@ -193,7 +192,7 @@ import CPumpUpButton from 'components/CPumpUpButton'
 import CPumpTurnOnOffButton from 'components/CPumpTurnOnOffButton'
 import CPumpedUpIconButton from 'components/CPumpedUpIconButton'
 import WebsocketService from 'src/services/websocket.service'
-import { mdiProgressClock, mdiPump, mdiPipeValve } from '@quasar/extras/mdi-v6'
+import { mdiProgressClock, mdiPump, mdiPipeValve } from '@mdi/js'
 import { stepperMotor } from 'src/services/svg.service'
 
 export default {
@@ -363,5 +362,8 @@ export default {
 </script>
 
 <style scoped>
-
+.filling-level-input {
+  flex: 0 0 auto;
+  width: 125px;
+}
 </style>

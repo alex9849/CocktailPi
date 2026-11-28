@@ -52,8 +52,10 @@ public class AutomaticProductionStepWorker extends AbstractPumpingProductionStep
         Set<PumpStepIngredient> currentPumpStepIngredients = new HashSet<>();
 
         for (PumpStepIngredient stepIngredient : pumpStepIngredients) {
-            Set<Pump> stepPumps = calculator.getUsedPumps();
+            List<Pump> stepPumps = new ArrayList<>(calculator.getUsedPumps());
             stepPumps.retainAll(stepIngredient.getApplicablePumps());
+            // Same order as the calculator uses: pumps with a low filling level first
+            stepPumps.sort(Comparator.comparingInt(Pump::getFillingLevelInMl));
 
             List<Pump> stepIngredientPumps = new ArrayList<>();
             int remainingAmount = stepIngredient.getAmount();
@@ -66,6 +68,7 @@ public class AutomaticProductionStepWorker extends AbstractPumpingProductionStep
                     pumpAmount = Math.min(pumpAmount, remainingAmount);
                     if (pumpAmount > 0) {
                         currentPumpStepIngredients.add(new PumpStepIngredient(stepIngredient.getIngredient(), pumpAmount, stepIngredientPumps));
+                        remainingAmount -= pumpAmount;
                     }
                     if(!currentPumpStepIngredients.isEmpty()) {
                         newProductionSteps.add(currentPumpStepIngredients);
@@ -78,7 +81,9 @@ public class AutomaticProductionStepWorker extends AbstractPumpingProductionStep
                 remainingPowerLimit -= pump.getPowerConsumption();
                 stepIngredientPumps.add(pump);
             }
-            currentPumpStepIngredients.add(new PumpStepIngredient(stepIngredient.getIngredient(), remainingAmount, stepIngredientPumps));
+            if (remainingAmount > 0) {
+                currentPumpStepIngredients.add(new PumpStepIngredient(stepIngredient.getIngredient(), remainingAmount, stepIngredientPumps));
+            }
         }
         if(!currentPumpStepIngredients.isEmpty()) {
             newProductionSteps.add(currentPumpStepIngredients);
