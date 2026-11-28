@@ -1,0 +1,329 @@
+package net.alex9849.cocktailpi.endpoints;
+
+import net.alex9849.cocktailpi.testsupport.ApiClient;
+import net.alex9849.cocktailpi.testsupport.ApiClient.Response;
+import net.alex9849.cocktailpi.testsupport.IntegrationTest;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import tools.jackson.databind.JsonNode;
+
+import java.util.*;
+import java.util.concurrent.TimeUnit;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
+
+/**
+ * Create / read / update / delete for every resource through the real REST API, including the ownership checks
+ * that are implemented inside the endpoints.
+ */
+@IntegrationTest
+class EndpointCrudTest {
+    private static final String PASSWORD = "secret123";
+
+    @LocalServerPort
+    private int port;
+
+    private ApiClient superAdmin;   // seeded "admin" user
+    private ApiClient admin;
+    private ApiClient editor;       // PUMP_INGREDIENT_EDITOR
+    private ApiClient creator;      // RECIPE_CREATOR
+    private ApiClient otherCreator;
+    private ApiClient user;
+    private String suffix;
+
+    @BeforeEach
+    void setUp() {
+        suffix = UUID.randomUUID().toString().substring(0, 6);
+        superAdmin = ApiClient.login(port, "admin", "123456");
+        admin = createUser("adm", 3);
+        editor = createUser("edi", 2);
+        creator = createUser("cre", 1);
+        otherCreator = createUser("oth", 1);
+        user = createUser("usr", 0);
+    }
+
+    private ApiClient createUser(String prefix, int adminLevel) {
+        String username = prefix + suffix;
+        Response response = superAdmin.post("/api/user/", Map.of("username", username, "password", PASSWORD,
+                "adminLevel", adminLevel, "accountNonLocked", true));
+        assertThat(response.status()).as("create user " + username).isEqualTo(201);
+        return ApiClient.login(port, username, PASSWORD);
+    }
+
+    private String name(String base) {
+        return base + " " + suffix;
+    }
+
+    private static Map<String, Object> map(Object... keyValues) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        for (int i = 0; i < keyValues.length; i += 2) {
+            map.put((String) keyValues[i], keyValues[i + 1]);
+        }
+        return map;
+    }
+
+    private long createIngredient(String name) {
+        Response response = admin.multipart("POST", "/api/ingredient/", "ingredient", map(
+                "type", "automated", "name", name, "alcoholContent", 40, "bottleSize", 700,
+                "pumpTimeMultiplier", 1, "unit", "ml"));
+        assertThat(response.status()).isEqualTo(201);
+        return response.id();
+    }
+
+    /** The owner is always set to the requesting user by the backend, but the DTO needs an existing user id. */
+    private Map<String, Object> recipeJson(String name, long ingredientId, int amount) {
+        long anyUserId = superAdmin.get("/api/user/current").id();
+        return map("name", name, "ownerId", anyUserId, "description", "test", "categoryIds", List.of(),
+                "productionSteps", List.of(map("type", "addIngredients",
+                        "stepIngredients", List.of(map("ingredientId", ingredientId, "amount", amount, "scale", true)))));
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+
+    @Test
+    void glassCrud() {
+        Response created = admin.post("/api/glass/", map("name", name("Glass"), "size", 250, "default", false,
+                "useForSingleIngredients", false));
+        assertThat(created.status()).isEqualTo(201);
+        long id = created.id();
+
+        assertThat(user.get("/api/glass/" + id).body().get("size").asInt()).isEqualTo(250);
+        assertThat(user.get("/api/glass/").body().valueStream().map(g -> g.get("id").asLong())).contains(id);
+
+        assertThat(admin.put("/api/glass/" + id, map("name", name("Glass"), "size", 300, "default", false,
+                "useForSingleIngredients", false)).status()).isEqualTo(200);
+        assertThat(user.get("/api/glass/" + id).body().get("size").asInt()).isEqualTo(300);
+
+        assertThat(user.delete("/api/glass/" + id).status()).isEqualTo(403);
+        assertThat(admin.delete("/api/glass/" + id).status()).isEqualTo(200);
+        assertThat(user.get("/api/glass/" + id).status()).isEqualTo(404);
+    }
+
+    @Test
+    void categoryCrud() {
+        assertThat(user.post("/api/category/", map("name", name("Cat"))).status()).isEqualTo(403);
+        long id = admin.post("/api/category/", map("name", name("Cat"))).id();
+
+        assertThat(user.get("/api/category/" + id).body().get("name").asString()).isEqualTo(name("Cat"));
+        assertThat(admin.put("/api/category/" + id, map("name", name("Cat2"))).status()).isEqualTo(200);
+        assertThat(user.get("/api/category/").body().valueStream().map(c -> c.get("name").asString()))
+                .contains(name("Cat2"));
+
+        assertThat(admin.delete("/api/category/" + id).status()).isEqualTo(200);
+        assertThat(user.get("/api/category/" + id).status()).isEqualTo(404);
+    }
+
+    @Test
+    void ingredientCrudAndBar() {
+        long id = createIngredient(name("Vodka"));
+
+        Response found = user.get("/api/ingredient/?autocomplete=" + suffix);
+        assertThat(found.status()).isEqualTo(200);
+        assertThat(found.body().valueStream().map(i -> i.get("id").asLong())).containsExactly(id);
+        // the unfiltered list of all ingredients is reserved for admins
+        assertThat(user.get("/api/ingredient/").status()).isEqualTo(403);
+        assertThat(admin.get("/api/ingredient/").status()).isEqualTo(200);
+
+        Response updated = admin.multipart("PUT", "/api/ingredient/" + id, "ingredient", map(
+                "type", "automated", "name", name("Vodka"), "alcoholContent", 38, "bottleSize", 1000,
+                "pumpTimeMultiplier", 1, "unit", "ml"));
+        assertThat(updated.status()).isEqualTo(200);
+
+        assertThat(user.put("/api/ingredient/" + id + "/bar", null).status()).isEqualTo(403);
+        assertThat(editor.put("/api/ingredient/" + id + "/bar", null).status()).isEqualTo(200);
+        JsonNode inBar = user.get("/api/ingredient/?inBar=true").body();
+        assertThat(inBar.valueStream().filter(i -> i.get("id").asLong() == id).findFirst().orElseThrow()
+                .get("alcoholContent").asInt()).isEqualTo(38);
+        assertThat(editor.delete("/api/ingredient/" + id + "/bar").status()).isEqualTo(200);
+        assertThat(user.get("/api/ingredient/?inBar=true").body().valueStream().map(i -> i.get("id").asLong()))
+                .doesNotContain(id);
+
+        assertThat(admin.delete("/api/ingredient/" + id).status()).isEqualTo(200);
+        assertThat(user.get("/api/ingredient/?autocomplete=" + suffix).body()).isEmpty();
+    }
+
+    @Test
+    void recipeCrudWithOwnership() {
+        long ingredientId = createIngredient(name("Juice"));
+
+        assertThat(user.multipart("POST", "/api/recipe/", "recipe", recipeJson(name("R"), ingredientId, 100)).status())
+                .isEqualTo(403);
+        Response created = creator.multipart("POST", "/api/recipe/", "recipe", recipeJson(name("R"), ingredientId, 100));
+        assertThat(created.status()).isEqualTo(201);
+        long id = created.id();
+
+        JsonNode recipe = user.get("/api/recipe/" + id).body();
+        assertThat(recipe.get("name").asString()).isEqualTo(name("R"));
+        assertThat(user.get("/api/recipe/?searchName=" + suffix).body().get("content")
+                .valueStream().map(r -> r.get("id").asLong())).contains(id);
+
+        // only the owner (or an admin) may change or delete a recipe
+        assertThat(otherCreator.multipart("PUT", "/api/recipe/" + id, "recipe", recipeJson(name("R2"), ingredientId, 100))
+                .status()).isEqualTo(403);
+        assertThat(otherCreator.delete("/api/recipe/" + id).status()).isEqualTo(403);
+        assertThat(creator.multipart("PUT", "/api/recipe/" + id, "recipe", recipeJson(name("R2"), ingredientId, 120))
+                .status()).isEqualTo(200);
+        assertThat(admin.multipart("PUT", "/api/recipe/" + id, "recipe", recipeJson(name("R3"), ingredientId, 120))
+                .status()).isEqualTo(200);
+        assertThat(user.get("/api/recipe/" + id).body().get("name").asString()).isEqualTo(name("R3"));
+
+        assertThat(creator.delete("/api/recipe/" + id).status()).isEqualTo(200);
+        assertThat(user.get("/api/recipe/" + id).status()).isEqualTo(404);
+    }
+
+    @Test
+    void collectionCrudWithOwnership() {
+        long ingredientId = createIngredient(name("Rum"));
+        long recipeId = creator.multipart("POST", "/api/recipe/", "recipe", recipeJson(name("CR"), ingredientId, 50)).id();
+
+        long id = user.post("/api/collection/", map("name", "C" + suffix, "description", "mine")).id();
+        assertThat(user.post("/api/collection/" + id + "/add", recipeId).status()).isEqualTo(200);
+        assertThat(user.get("/api/collection/" + id).body().get("size").asInt()).isEqualTo(1);
+        assertThat(user.get("/api/recipe/?inCollection=" + id).body().get("content")
+                .valueStream().map(r -> r.get("id").asLong())).containsExactly(recipeId);
+
+        // other users must not change it
+        assertThat(otherCreator.multipart("PUT", "/api/collection/" + id, "collection",
+                map("name", "X" + suffix, "description", "")).status()).isEqualTo(403);
+        assertThat(otherCreator.delete("/api/collection/" + id + "/" + recipeId).status()).isEqualTo(403);
+        assertThat(otherCreator.delete("/api/collection/" + id).status()).isEqualTo(403);
+
+        assertThat(user.multipart("PUT", "/api/collection/" + id, "collection",
+                map("name", "C2" + suffix, "description", "changed")).status()).isEqualTo(200);
+        assertThat(user.get("/api/collection/" + id).body().get("name").asString()).isEqualTo("C2" + suffix);
+        assertThat(user.delete("/api/collection/" + id + "/" + recipeId).status()).isEqualTo(200);
+        assertThat(user.get("/api/collection/" + id).body().get("size").asInt()).isZero();
+        assertThat(user.delete("/api/collection/" + id).status()).isEqualTo(200);
+        assertThat(user.get("/api/collection/" + id).status()).isEqualTo(404);
+    }
+
+    @Test
+    void pumpCrudWithRoleDependentFields() {
+        long ingredientId = createIngredient(name("Gin"));
+        assertThat(admin.post("/api/pump/", map("type", "dc")).status()).isEqualTo(403);
+        long id = superAdmin.post("/api/pump/", map("type", "dc")).id();
+
+        Response configured = superAdmin.patch("/api/pump/" + id, map("type", "dc", "name", name("P"),
+                "timePerClInMs", 1000, "tubeCapacityInMl", 5, "isPowerStateHigh", true,
+                "pin", map("boardId", 1, "nr", 17)));
+        assertThat(configured.status()).isEqualTo(200);
+
+        // a pump-ingredient-editor may only change filling level, ingredient and pumped-up state
+        Response patched = editor.patch("/api/pump/" + id, map("type", "dc", "name", "renamed",
+                "currentIngredientId", ingredientId, "fillingLevelInMl", 400, "timePerClInMs", 1));
+        assertThat(patched.status()).isEqualTo(200);
+        JsonNode pump = user.get("/api/pump/" + id).body();
+        assertThat(pump.get("fillingLevelInMl").asInt()).isEqualTo(400);
+        assertThat(pump.get("currentIngredient").get("id").asLong()).isEqualTo(ingredientId);
+        assertThat(pump.get("name").asString()).isEqualTo(name("P"));
+        assertThat(pump.get("timePerClInMs").asInt()).isEqualTo(1000);
+
+        assertThat(editor.delete("/api/pump/" + id).status()).isEqualTo(403);
+        assertThat(superAdmin.delete("/api/pump/" + id).status()).isEqualTo(200);
+        assertThat(user.get("/api/pump/" + id).status()).isEqualTo(404);
+    }
+
+    @Test
+    void userCrudWithRoleChecks() {
+        long id = admin.post("/api/user/", map("username", "new" + suffix, "password", PASSWORD,
+                "adminLevel", 0, "accountNonLocked", true)).id();
+        ApiClient newUser = ApiClient.login(port, "new" + suffix, PASSWORD);
+
+        assertThat(newUser.get("/api/user/current").body().get("username").asString()).isEqualTo("new" + suffix);
+        assertThat(newUser.get("/api/user/" + id).status()).isEqualTo(403);          // only admins use ids
+        assertThat(newUser.get("/api/user/").status()).isEqualTo(403);
+        // nobody can create users with a higher role than his own
+        assertThat(admin.post("/api/user/", map("username", "sup" + suffix, "password", PASSWORD,
+                "adminLevel", 4, "accountNonLocked", true)).status()).isEqualTo(400);
+
+        // users can't raise their own role
+        Response selfUpdate = newUser.put("/api/user/current", map("updatePassword", false, "userDto",
+                map("username", "new" + suffix, "password", "ignored", "adminLevel", 4, "accountNonLocked", true)));
+        assertThat(selfUpdate.status()).isEqualTo(200);
+        assertThat(admin.get("/api/user/" + id).body().get("adminLevel").asInt()).isZero();
+
+        assertThat(admin.put("/api/user/" + id, map("updatePassword", false, "userDto",
+                map("username", "ren" + suffix, "password", "ignored", "adminLevel", 1, "accountNonLocked", true)))
+                .status()).isEqualTo(200);
+        assertThat(admin.get("/api/user/" + id).body().get("adminLevel").asInt()).isEqualTo(1);
+
+        assertThat(admin.delete("/api/user/" + id).status()).isEqualTo(204);
+        assertThat(admin.get("/api/user/" + id).status()).isEqualTo(404);
+    }
+
+    @Test
+    void eventActionCrud() {
+        Map<String, Object> action = map("type", "doNothing", "trigger", "COCKTAIL_PRODUCTION_FINISHED",
+                "executionGroups", List.of(), "comment", name("Action"));
+        assertThat(admin.multipart("POST", "/api/eventaction/", "eventAction", action).status()).isEqualTo(403);
+        Response created = superAdmin.multipart("POST", "/api/eventaction/", "eventAction", action);
+        assertThat(created.status()).isEqualTo(201);
+        long id = created.id();
+
+        action.put("comment", name("Changed"));
+        assertThat(superAdmin.multipart("PUT", "/api/eventaction/" + id, "eventAction", action).status()).isEqualTo(200);
+        assertThat(superAdmin.get("/api/eventaction/" + id).body().get("comment").asString()).isEqualTo(name("Changed"));
+        assertThat(superAdmin.post("/api/eventaction/" + id + "/start", null).status()).isEqualTo(200);
+
+        assertThat(superAdmin.delete("/api/eventaction/" + id).status()).isEqualTo(200);
+        assertThat(superAdmin.get("/api/eventaction/" + id).status()).isEqualTo(404);
+    }
+
+    /** Reading a setting and writing it back unchanged must work. */
+    @Test
+    void settingsCanBeReadAndWritten() {
+        for (String path : List.of("/api/system/settings/appearance", "/api/system/settings/defaultfilter",
+                "/api/pump/settings/reversepumping", "/api/pump/settings/loadcell")) {
+            Response current = superAdmin.get(path);
+            assertThat(current.status()).as("GET " + path).isEqualTo(200);
+            if (current.body() == null) {
+                continue; // not configured (e.g. no load cell)
+            }
+            assertThat(superAdmin.put(path, current.body()).status()).as("PUT " + path).isBetween(200, 204);
+            assertThat(superAdmin.get(path).body()).as("unchanged " + path).isEqualTo(current.body());
+        }
+        // power limit: enabled with a limit, disabled by sending no settings (like the frontend does)
+        assertThat(superAdmin.put("/api/pump/settings/powerlimit", map("enable", true, "limit", 100000)).status())
+                .isEqualTo(200);
+        assertThat(superAdmin.get("/api/pump/settings/powerlimit").body().get("limit").asInt()).isEqualTo(100000);
+        assertThat(superAdmin.put("/api/pump/settings/powerlimit", null).status()).isEqualTo(200);
+        assertThat(superAdmin.get("/api/pump/settings/powerlimit").body().get("enable").asBoolean()).isFalse();
+
+        assertThat(user.get("/api/system/settings/global").status()).isEqualTo(200);
+        assertThat(superAdmin.get("/api/gpio/").body()).isNotEmpty(); // the local board
+    }
+
+    @Test
+    void cocktailCanBeOrderedAndOnlyCancelledByTheOrderingUser() {
+        long ingredientId = createIngredient(name("Lemonade"));
+        long pumpId = superAdmin.post("/api/pump/", map("type", "dc")).id();
+        superAdmin.patch("/api/pump/" + pumpId, map("type", "dc", "name", name("OrderPump"), "timePerClInMs", 1000,
+                "tubeCapacityInMl", 5, "isPowerStateHigh", true, "pin", map("boardId", 1, "nr", 22),
+                "currentIngredientId", ingredientId, "fillingLevelInMl", 1000, "isPumpedUp", true));
+        long recipeId = creator.multipart("POST", "/api/recipe/", "recipe", recipeJson(name("Order"), ingredientId, 100)).id();
+        Map<String, Object> order = map("amountOrderedInMl", 250,
+                "customisations", map("boost", 100, "additionalIngredients", List.of()),
+                "productionStepReplacements", List.of(), "ingredientGroupReplacements", List.of());
+
+        try {
+            Response feasibility = user.put("/api/cocktail/" + recipeId + "/feasibility", order);
+            assertThat(feasibility.status()).isEqualTo(200);
+            assertThat(feasibility.body().get("totalAmountInMl").asInt()).isEqualTo(250);
+
+            assertThat(user.put("/api/cocktail/" + recipeId, order).status()).isEqualTo(202); // accepted, runs async
+            await().atMost(5, TimeUnit.SECONDS).until(() ->
+                    user.get("/api/pump/" + pumpId).body().get("fillingLevelInMl").asInt() == 750);
+
+            assertThat(otherCreator.delete("/api/cocktail/").status()).isEqualTo(403);
+            assertThat(user.delete("/api/cocktail/").status()).isEqualTo(200);
+            // the liquid that wasn't pumped yet is given back
+            await().atMost(5, TimeUnit.SECONDS).until(() ->
+                    user.get("/api/pump/" + pumpId).body().get("fillingLevelInMl").asInt() > 750);
+        } finally {
+            superAdmin.put("/api/pump/stop", null);
+            superAdmin.delete("/api/pump/" + pumpId);
+        }
+    }
+}
