@@ -241,9 +241,9 @@
             <version>3.54.1.0</version>
         </dependency>
         <dependency>
-            <groupId>net.alex9849.motorlib</groupId>
+            <groupId>net.alex9849.cocktailpi</groupId>
             <artifactId>motorlib</artifactId>
-            <version>1.0-20250621.073047-10</version>
+            <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
