@@ -14,11 +14,9 @@ updates:
       maven-minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # Pi4J 3/4 need Java 21/25 (Raspberry Pi OS Bookworm ships Java 17) and a motorlib rebuild
+      # Pi4J 3/4 need Java 21/25 (Raspberry Pi OS Bookworm ships Java 17)
       - dependency-name: "com.pi4j:*"
         update-types: ["version-update:semver-major"]
-      # own library, pinned to a specific snapshot build
-      - dependency-name: "net.alex9849.motorlib:*"
 
   - package-ecosystem: npm
     directory: /frontend
