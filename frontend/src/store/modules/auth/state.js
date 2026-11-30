@@ -32,7 +32,9 @@ export default function () {
     status: {
       history,
       serverAddress,
-      lastRoute: null
+      lastRoute: null,
+      // public status of the default user: { active, username, idleTimeoutSeconds }
+      defaultUser: null
     }
   }
 }

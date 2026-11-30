@@ -147,6 +147,7 @@ export default {
     },
     user_mgmt: {
       headline: 'Brugerstyring',
+      default_user_off_note: 'Standardbruger: Auto-login bliver slået fra',
       create_user_btn_label: 'Opret bruger',
       login_with_password_only_label: 'Log ind med adgangskode kun',
       refresh_users_btn_label: 'Opdater',
@@ -158,6 +159,7 @@ export default {
           username: 'Brugernavn',
           active: 'Aktiv',
           role: 'Rolle',
+          default_user: 'Standardbruger',
           actions: 'Handlinger'
         }
       },
@@ -429,6 +431,14 @@ export default {
           password: 'Adgangskode',
           role: 'Rolle',
           locked: 'Låst'
+        },
+        default_user: {
+          checkbox: 'Standardbruger',
+          idle_timeout_label: 'Tilbage til {username} efter inaktivitet',
+          idle_timeout_off: 'Fra',
+          idle_timeout_minutes: '{minutes} min',
+          admin_warning: 'Alle, der kan åbne CocktailPi, får administratorrettigheder uden adgangskode, f.eks. til at ændre pumper, ingredienser og opskrifter eller til at lukke systemet ned.',
+          super_admin_warning: 'Alle, der kan åbne CocktailPi, får fuld kontrol uden adgangskode, inklusive GPIO, hændelser (Python-scripts) og opdateringer.'
         },
         save_btn_label: 'Gem',
         abort_btn_label: 'Afbryd',

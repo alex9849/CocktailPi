@@ -23,7 +23,12 @@
           :icon="mdiAccountBox"
         >
           <q-list separator bordered style="border-radius: 0px">
-            <q-item clickable :to="{name: 'myprofile'}">
+            <!-- without password only users who manage users may edit their own profile -->
+            <q-item
+              v-if="!isDefaultUserSession || isAdmin"
+              clickable
+              :to="{name: 'myprofile'}"
+            >
               <q-item-section avatar>
                 <q-icon :name="mdiAccountBox"/>
               </q-item-section>
@@ -66,7 +71,7 @@
             <q-item
               clickable
               @click="logout()"
-              v-else
+              v-else-if="!isDefaultUserSession"
             >
               <q-item-section avatar>
                 <q-icon :name="mdiPower"/>
@@ -91,7 +96,7 @@
 </template>
 
 <script>
-import { mapActions, mapGetters, mapMutations } from 'vuex'
+import { mapGetters, mapMutations } from 'vuex'
 import { mdiAccountBox, mdiReload, mdiAlert, mdiPower, mdiGlassCocktail, mdiAccountSwitchOutline } from '@mdi/js'
 import CircularCocktailProgress from './Circular-Cocktail-Progress.vue'
 import CLoginCard from '@/components/CLoginCard.vue'
@@ -107,17 +112,14 @@ export default {
     }
   },
   methods: {
-    ...mapActions({
-      storeLogout: 'auth/logout'
-    }),
     ...mapMutations({
       setAuthToken: 'auth/updateToken',
       setCurrentUser: 'auth/setCurrentUser'
     }),
     async logout () {
       await this.$router.push({ name: 'login', query: { logout: 'true' } })
-      this.storeLogout()
-      this.$router.replace({ name: 'login' })
+      const defaultUser = await this.$store.dispatch('auth/logoutToDefaultUser')
+      this.$router.replace({ name: defaultUser ? 'dashboard' : 'login' })
     },
     clickSwitchUser () {
       this.showSwitchUserDialog = true
@@ -166,6 +168,8 @@ export default {
       getAdminLevel: 'auth/getAdminLevel',
       user: 'auth/getUser',
       isLoggedIn: 'auth/isLoggedIn',
+      isDefaultUserSession: 'auth/isDefaultUserSession',
+      isAdmin: 'auth/isAdmin',
       colors: 'appearance/getNormalColors',
       getProjectName: 'common/getProjectName'
     }),
