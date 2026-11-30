@@ -56,3 +56,12 @@ export const setLastRoute = (state, lastRoute) => {
     state.status.history[state.status.history.length - 1].lastRoute = lastRoute
   }
 }
+
+export const defaultUserLogin = (state, user) => {
+  state.status.history = [{ user, authToken: null }]
+  localStorage.removeItem('authToken')
+  localStorage.setItem('user', JSON.stringify(user))
+}
+export const setDefaultUser = (state, defaultUser) => {
+  state.status.defaultUser = defaultUser
+}

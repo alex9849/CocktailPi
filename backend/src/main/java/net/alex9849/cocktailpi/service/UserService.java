@@ -31,6 +31,9 @@ public class UserService {
     @Autowired
     PasswordEncoder encoder;
 
+    @Autowired
+    DefaultUserService defaultUserService;
+
     @PostConstruct
     public void postConstruct() {
         User system = new User();
@@ -52,6 +55,32 @@ public class UserService {
         }
         user.setPassword(encoder.encode(user.getPassword()));
         return userRepository.create(user);
+    }
+
+    /**
+     * Creates the user and applies the default user values of the request in the same transaction.
+     * @param defaultUser null: unchanged
+     * @param idleTimeoutSeconds idle timeout of the automatic login, null: unchanged
+     */
+    public User createUser(User user, Boolean defaultUser, Integer idleTimeoutSeconds) {
+        User created = createUser(user);
+        defaultUserService.applyUserSettings(created.getId(), defaultUser, idleTimeoutSeconds);
+        return created;
+    }
+
+    /**
+     * Updates the user and applies the default user values of the request in the same transaction.
+     * @param defaultUser null: unchanged
+     * @param idleTimeoutSeconds idle timeout of the automatic login, null: unchanged
+     */
+    public User updateUser(User user, boolean encodePassword, Boolean defaultUser, Integer idleTimeoutSeconds) {
+        User updated = updateUser(user, encodePassword);
+        defaultUserService.applyUserSettings(updated.getId(), defaultUser, idleTimeoutSeconds);
+        return updated;
+    }
+
+    public boolean isDefaultUser(User user) {
+        return defaultUserService.isConfiguredDefaultUser(user.getId());
     }
 
     /**
@@ -83,6 +112,7 @@ public class UserService {
         if(isDemoMode && id == 1) {
             throw new IllegalArgumentException("The admin-user can't be deleted in demo-mode!");
         }
+        defaultUserService.onUserDeleted(id);
         userRepository.delete(id);
     }
 

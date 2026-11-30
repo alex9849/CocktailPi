@@ -8,6 +8,7 @@ import net.alex9849.cocktailpi.payload.dto.user.UserDto;
 import net.alex9849.cocktailpi.payload.request.LoginRequest;
 import net.alex9849.cocktailpi.payload.response.JwtResponse;
 import net.alex9849.cocktailpi.service.AuthService;
+import net.alex9849.cocktailpi.service.DefaultUserService;
 import net.alex9849.cocktailpi.service.SystemService;
 import net.alex9849.cocktailpi.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,9 @@ public class AuthEndpoint {
 
     @Autowired
     JwtUtils jwtUtils;
+
+    @Autowired
+    DefaultUserService defaultUserService;
 
     @Value("${alex9849.app.demoMode}")
     private boolean isDemoMode;
@@ -57,6 +61,12 @@ public class AuthEndpoint {
 
         return ResponseEntity.ok(new JwtResponse(jwt,
                 jwtUtils.getExpirationDateFromJwtToken(jwt), new UserDto.Response.Detailed(user)));
+    }
+
+    /** Public: tells the login page whether clients can continue without a password and as whom. */
+    @RequestMapping(value = "defaultuser", method = RequestMethod.GET)
+    public ResponseEntity<?> getDefaultUser() {
+        return ResponseEntity.ok(defaultUserService.getPublicStatus());
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")

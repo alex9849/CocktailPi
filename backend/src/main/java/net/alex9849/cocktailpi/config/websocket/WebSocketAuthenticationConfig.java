@@ -1,9 +1,11 @@
 package net.alex9849.cocktailpi.config.websocket;
 
 import net.alex9849.cocktailpi.config.JwtUtils;
+import net.alex9849.cocktailpi.config.security.AuthTokenFilter;
 import net.alex9849.cocktailpi.config.security.UserDetailsServiceImpl;
 import net.alex9849.cocktailpi.model.user.ERole;
 import net.alex9849.cocktailpi.model.user.User;
+import net.alex9849.cocktailpi.service.DefaultUserService;
 import net.alex9849.cocktailpi.service.WebSocketService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
@@ -19,6 +21,7 @@ import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.MessageHeaderAccessor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.util.StringUtils;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
@@ -35,6 +38,9 @@ public class WebSocketAuthenticationConfig implements WebSocketMessageBrokerConf
 
     @Autowired
     private UserDetailsServiceImpl userDetailsService;
+
+    @Autowired
+    private DefaultUserService defaultUserService;
 
     @Override
     public void configureMessageBroker(MessageBrokerRegistry config) {
@@ -59,7 +65,12 @@ public class WebSocketAuthenticationConfig implements WebSocketMessageBrokerConf
                 StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
                 if (StompCommand.CONNECT.equals(accessor.getCommand())) {
                     List<String> authorization = accessor.getNativeHeader("Authorization");
-                    if(authorization.isEmpty()) {
+                    if(authorization == null || authorization.isEmpty() || !StringUtils.hasText(authorization.get(0))) {
+                        // No token: password-less session of the default user (if there is one)
+                        Authentication authentication = AuthTokenFilter.defaultUserAuthentication(defaultUserService);
+                        if(authentication != null) {
+                            accessor.setUser(authentication);
+                        }
                         return message;
                     }
                     String token = jwtUtils.parseJwt(authorization.get(0));

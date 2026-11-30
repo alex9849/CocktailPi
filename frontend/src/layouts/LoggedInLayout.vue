@@ -26,7 +26,8 @@ export default {
     Promise.all([
       store.dispatch('category/fetchCategories'),
       store.dispatch('auth/fetchCurrentUser'),
-      store.dispatch('common/fetchGlobalSettings')
+      store.dispatch('common/fetchGlobalSettings'),
+      store.dispatch('auth/fetchDefaultUser')
     ]).then(() => next())
       .catch(() => {
         const query = {
@@ -36,11 +37,58 @@ export default {
           delete query.redirectTo
         }
         store.dispatch('auth/logout')
-          .finally(() => next({
+          // the stored session isn't valid anymore: with a default user, continue as that user
+          .then(() => store.dispatch('auth/loginAsDefaultUser'))
+          .then(() => next(to.fullPath), () => next({
             name: 'login',
             query
           }))
       })
+  },
+  data () {
+    return {
+      lastActivity: Date.now()
+    }
+  },
+  mounted () {
+    // Idle logout: a session with password returns to the default user after its idle time
+    for (const event of ['pointerdown', 'keydown', 'wheel']) {
+      window.addEventListener(event, this.onActivity, true)
+    }
+    this.idleTimer = setInterval(this.checkIdle, 1000)
+  },
+  beforeUnmount () {
+    for (const event of ['pointerdown', 'keydown', 'wheel']) {
+      window.removeEventListener(event, this.onActivity, true)
+    }
+    clearInterval(this.idleTimer)
+  },
+  computed: {
+    idleTimeoutMs () {
+      const defaultUser = this.$store.getters['auth/getDefaultUser']
+      if (this.$store.getters['auth/isDefaultUserSession'] || !defaultUser?.active) {
+        return 0
+      }
+      return defaultUser.idleTimeoutSeconds * 1000
+    }
+  },
+  methods: {
+    onActivity () {
+      this.lastActivity = Date.now()
+    },
+    checkIdle () {
+      // only the tab the user looks at logs out
+      if (!this.idleTimeoutMs || document.visibilityState !== 'visible') {
+        this.lastActivity = Date.now()
+        return
+      }
+      if (Date.now() - this.lastActivity > this.idleTimeoutMs) {
+        // back to the default user, on the start page of the view
+        this.lastActivity = Date.now()
+        this.$store.dispatch('auth/logoutToDefaultUser')
+          .then(() => this.$router.replace({ name: this.$route.path.startsWith('/simple') ? 'simplerecipes' : 'dashboard' }))
+      }
+    }
   }
 }
 </script>

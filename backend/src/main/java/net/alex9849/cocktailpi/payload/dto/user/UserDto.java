@@ -1,5 +1,6 @@
 package net.alex9849.cocktailpi.payload.dto.user;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -15,32 +16,50 @@ public class UserDto {
     public interface IsAccountNonLocked { @NotNull boolean isAccountNonLocked(); }
     public interface Password { @NotBlank @Size(min = 6, max = 40) String getPassword(); }
     public interface AdminLevel { int getAdminLevel(); }
+    /** Whether the user is the default user (automatic login without password). Request: null = unchanged. */
+    public interface DefaultUser { Boolean getDefaultUser(); }
+    /**
+     * Password sessions on a device with auto-login return to the default user after this idle time (0: never).
+     * It's a setting of the automatic login, not of the user. Request: null = unchanged.
+     */
+    public interface DefaultUserIdleTimeout { Integer getDefaultUserIdleTimeoutSeconds(); }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     public static class Request {
         @Getter @Setter @EqualsAndHashCode
-        public static class Create implements Username, IsAccountNonLocked, Password, AdminLevel {
+        public static class Create implements Username, IsAccountNonLocked, Password, AdminLevel, DefaultUser,
+                DefaultUserIdleTimeout {
             String username;
             boolean isAccountNonLocked;
             String password;
             int adminLevel;
+            Boolean defaultUser;
+            Integer defaultUserIdleTimeoutSeconds;
         }
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     public static class Response {
         @Getter @Setter @EqualsAndHashCode
-        public static class Detailed implements Id, Username, IsAccountNonLocked, AdminLevel {
+        public static class Detailed implements Id, Username, IsAccountNonLocked, AdminLevel, DefaultUser {
             long id;
             String username;
             boolean isAccountNonLocked;
             int adminLevel;
+            /** Only reported by the user endpoint (null: not included). Also true if the user is locked. */
+            @JsonInclude(JsonInclude.Include.NON_NULL)
+            Boolean defaultUser;
 
             public Detailed(User user) {
                 BeanUtils.copyProperties(user, this);
                 if(user.getAuthority() != null) {
                     this.adminLevel = user.getAuthority().getLevel();
                 }
+            }
+
+            public Detailed(User user, boolean defaultUser) {
+                this(user);
+                this.defaultUser = defaultUser;
             }
         }
     }

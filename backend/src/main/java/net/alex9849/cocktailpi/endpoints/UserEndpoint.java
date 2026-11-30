@@ -5,7 +5,6 @@ import net.alex9849.cocktailpi.model.user.ERole;
 import net.alex9849.cocktailpi.model.user.User;
 import net.alex9849.cocktailpi.payload.dto.user.UserDto;
 import net.alex9849.cocktailpi.payload.request.UpdateUserRequest;
-import net.alex9849.cocktailpi.service.IngredientService;
 import net.alex9849.cocktailpi.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -26,6 +25,11 @@ public class UserEndpoint {
     @Autowired
     UserService userService;
 
+
+    private UserDto.Response.Detailed toDto(User user) {
+        return new UserDto.Response.Detailed(user, userService.isDefaultUser(user));
+    }
+
     @PreAuthorize("hasAuthority('ADMIN')")
     @RequestMapping(value = "", method = RequestMethod.POST)
     public ResponseEntity<Object> createUser(@Valid @RequestBody UserDto.Request.Create createUser, UriComponentsBuilder uriBuilder) {
@@ -39,11 +43,13 @@ public class UserEndpoint {
             throw new IllegalArgumentException("You can't create a user with a higher role than yourself!");
         }
 
-        user = userService.createUser(user);
+        user = userService.createUser(user, createUser.getDefaultUser(), createUser.getDefaultUserIdleTimeoutSeconds());
         UriComponents uriComponents = uriBuilder.path("/api/user/{id}").buildAndExpand(user.getId());
         return ResponseEntity.created(uriComponents.toUri()).build();
     }
 
+    // A password-less session (default user) may only edit its own profile if the user may manage other users
+    @PreAuthorize("hasAuthority('ADMIN') or !hasAuthority('DEFAULT_USER_SESSION')")
     @RequestMapping(value = {"{id}", "current"}, method = RequestMethod.PUT)
     public ResponseEntity<?> updateUser(@PathVariable(value = "id", required = false) Long userId, @Valid @RequestBody UpdateUserRequest updateUserRequest) {
         User principal = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -81,7 +87,9 @@ public class UserEndpoint {
         if(!updateUserRequest.isUpdatePassword()) {
             updateUser.setPassword(beforeUpdate.getPassword());
         }
-        return ResponseEntity.ok(new UserDto.Response.Detailed(userService.updateUser(updateUser, updateUserRequest.isUpdatePassword())));
+        UserDto.Request.Create dto = updateUserRequest.getUserDto();
+        return ResponseEntity.ok(toDto(userService.updateUser(updateUser, updateUserRequest.isUpdatePassword(),
+                dto.getDefaultUser(), dto.getDefaultUserIdleTimeoutSeconds())));
     }
 
 
@@ -118,14 +126,14 @@ public class UserEndpoint {
         if(user == null) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(new UserDto.Response.Detailed(user));
+        return ResponseEntity.ok(toDto(user));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @RequestMapping(value = "", method = RequestMethod.GET)
     public ResponseEntity<?> getUsers() {
         List<UserDto.Response.Detailed> userDtoList = userService.getUsers()
-                .stream().map(UserDto.Response.Detailed::new)
+                .stream().map(this::toDto)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(userDtoList);
     }

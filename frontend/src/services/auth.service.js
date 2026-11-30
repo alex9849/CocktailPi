@@ -13,6 +13,13 @@ class AuthService {
       })
   }
 
+  // Public: { active, username, idleTimeoutSeconds } of the default user
+  getDefaultUser () {
+    return axios
+      .get(API_PATH + 'defaultuser')
+      .then(response => response.data)
+  }
+
   refreshToken (currentToken = null) {
     let config = null
     if (currentToken != null) {
