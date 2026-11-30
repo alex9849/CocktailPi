@@ -41,3 +41,7 @@ export const isAdmin = state => {
   if (!getUser(state)) { return false }
   return getUser(state).adminLevel >= 3
 }
+
+// A session without token is the default user: the backend treats requests without token as that user
+export const isDefaultUserSession = state => isLoggedIn(state) && !getAuthToken(state)
+export const getDefaultUser = state => state.status.defaultUser

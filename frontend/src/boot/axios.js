@@ -7,7 +7,7 @@ export default defineBoot(({ app }) => {
   axios.defaults.baseURL = window.location.origin
   axios.defaults.onErrorNotify = true
   axios.interceptors.request.use(cfg => {
-    if (!cfg.headers.Authorization) {
+    if (!cfg.headers.Authorization && authHeader()) {
       cfg.headers.Authorization = authHeader()
     }
     cfg.baseURL = store().getters['auth/getFormattedServerAddress']

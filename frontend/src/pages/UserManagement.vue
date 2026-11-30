@@ -2,13 +2,6 @@
   <q-page class="page-content" padding>
     <h5>{{ $t('page.user_mgmt.headline') }}</h5>
     <TopButtonArranger>
-      <q-toggle
-        :label="$t('page.user_mgmt.login_with_password_only_label')"
-        :model-value="isLoginWithPasswordOnly"
-        @update:model-value="toggleLoginWithPasswordOnly"
-        :disable="isUpdatingPasswordOnlyLogin"
-        label-left
-      />
       <q-btn
         color="positive"
         :label="$t('page.user_mgmt.create_user_btn_label')"
@@ -23,6 +16,15 @@
         :loading="isLoading"
         @click="onRefreshButton"
         no-caps
+      />
+      <!-- left of the buttons; below them where TopButtonArranger centres the buttons (< 500 px) -->
+      <q-toggle
+        :label="$t('page.user_mgmt.login_with_password_only_label')"
+        :model-value="isLoginWithPasswordOnly"
+        @update:model-value="toggleLoginWithPasswordOnly"
+        :disable="isUpdatingPasswordOnlyLogin"
+        label-left
+        :class="$q.screen.width < 500 ? 'full-width justify-center' : 'order-first'"
       />
     </TopButtonArranger>
     <div
@@ -43,6 +45,23 @@
           >
             <q-icon
               v-if="props.row.accountNonLocked"
+              size="sm"
+              :name="mdiCheckCircle"
+            />
+            <q-icon
+              v-else
+              size="sm"
+              :name="mdiCheckboxBlankCircleOutline"
+            />
+          </q-td>
+        </template>
+        <template v-slot:body-cell-defaultUser="props">
+          <q-td :props="props"
+                key="defaultUser"
+                :data-test="props.row.defaultUser ? 'default-user-marked' : 'default-user-unmarked'"
+          >
+            <q-icon
+              v-if="props.row.defaultUser"
               size="sm"
               :name="mdiCheckCircle"
             />
@@ -120,7 +139,7 @@
     <c-delete-warning
       ref="deleteDialog"
       :delete-method="deleteUser"
-      :list-point-method="x => x.username"
+      :list-point-method="deleteListLabel"
       :headline="$t('page.user_mgmt.delete_dialog.headline')"
       @deleteFailure="fetchAll"
       @deleteSuccess="onDeleteSuccess"
@@ -148,6 +167,7 @@ export default {
         { name: 'username', label: this.$t('page.user_mgmt.user_table.columns.username'), field: 'username', align: 'center' },
         { name: 'nonLocked', label: this.$t('page.user_mgmt.user_table.columns.active'), field: 'nonLocked', align: 'center' },
         { name: 'role', label: this.$t('page.user_mgmt.user_table.columns.role'), field: 'role', align: 'center' },
+        { name: 'defaultUser', label: this.$t('page.user_mgmt.user_table.columns.default_user'), field: 'defaultUser', align: 'center' },
         { name: 'actions', label: this.$t('page.user_mgmt.user_table.columns.actions'), field: '', align: 'center' }
       ],
       roles: [
@@ -185,6 +205,14 @@ export default {
     })
   },
   methods: {
+    // list entry in the delete dialog: deleting the default user turns auto-login off
+    deleteListLabel (user) {
+      if (!user.defaultUser) {
+        return user.username
+      }
+      const note = this.$t('page.user_mgmt.default_user_off_note')
+      return user.username + ' (' + note + ')'
+    },
     ...mapActions({
       updateAppearance: 'appearance/fetchAppearanceSettings'
     }),

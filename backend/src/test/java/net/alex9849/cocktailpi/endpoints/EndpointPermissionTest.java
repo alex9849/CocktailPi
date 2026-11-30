@@ -54,6 +54,7 @@ class EndpointPermissionTest {
             entry("POST /api/auth/login", PUBLIC),
             entry("GET /api/auth/refreshToken", AUTHENTICATED),
             entry("PUT /api/auth/passwordOnly", ADMIN),
+            entry("GET /api/auth/defaultuser", PUBLIC),
 
             entry("GET /api/category/", AUTHENTICATED),
             entry("GET /api/category/{id}", AUTHENTICATED),
