@@ -1,0 +1,238 @@
+package net.alex9849.cocktailpi.endpoints;
+
+import net.alex9849.cocktailpi.repository.OptionsRepository;
+import net.alex9849.cocktailpi.service.DefaultUserService;
+import net.alex9849.cocktailpi.testsupport.ApiClient;
+import net.alex9849.cocktailpi.testsupport.ApiClient.Response;
+import net.alex9849.cocktailpi.testsupport.IntegrationTest;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.messaging.converter.JacksonJsonMessageConverter;
+import org.springframework.messaging.simp.stomp.ConnectionLostException;
+import org.springframework.messaging.simp.stomp.StompHeaders;
+import org.springframework.messaging.simp.stomp.StompSession;
+import org.springframework.messaging.simp.stomp.StompSessionHandlerAdapter;
+import org.springframework.web.socket.WebSocketHttpHeaders;
+import org.springframework.web.socket.client.standard.StandardWebSocketClient;
+import org.springframework.web.socket.messaging.WebSocketStompClient;
+import org.springframework.web.socket.sockjs.client.SockJsClient;
+import org.springframework.web.socket.sockjs.client.WebSocketTransport;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * The optional default user: requests without token are this user (password-less session), its restriction and what
+ * happens when the setting or the user changes. Like the default glass it is a flag of the user (and its save request).
+ */
+@IntegrationTest
+class DefaultUserTest {
+    private static final String PASSWORD = "secret123";
+
+    @LocalServerPort
+    private int port;
+
+    @Autowired
+    private DefaultUserService defaultUserService;
+    @Autowired
+    private OptionsRepository optionsRepository;
+    private ApiClient superAdmin;
+    /** Sends no token: the default user, if one is active */
+    private ApiClient anonymous;
+    private String suffix;
+
+    @BeforeEach
+    void setUp() {
+        suffix = UUID.randomUUID().toString().substring(0, 6);
+        superAdmin = ApiClient.login(port, "admin", "123456");
+        anonymous = ApiClient.anonymous(port);
+    }
+
+    /** All integration tests share one database: never leave a default user behind. */
+    @AfterEach
+    void tearDown() {
+        optionsRepository.delOption(DefaultUserService.REPO_KEY_DEFAULT_USER_ID, false);
+        optionsRepository.delOption(DefaultUserService.REPO_KEY_IDLE_TIMEOUT, false);
+    }
+
+    private static Map<String, Object> map(Object... keyValues) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        for (int i = 0; i < keyValues.length; i += 2) {
+            map.put((String) keyValues[i], keyValues[i + 1]);
+        }
+        return map;
+    }
+
+    private String username(String prefix) {
+        return prefix + suffix;
+    }
+
+    private long createUser(String prefix, int adminLevel) {
+        Response response = superAdmin.post("/api/user/", map("username", username(prefix), "password", PASSWORD,
+                "adminLevel", adminLevel, "accountNonLocked", true));
+        assertThat(response.status()).as("create user " + prefix).isEqualTo(201);
+        return response.id();
+    }
+
+    private Response updateUser(long id, String prefix, int adminLevel, boolean nonLocked) {
+        return superAdmin.put("/api/user/" + id, map("updatePassword", false, "userDto",
+                map("username", username(prefix), "password", "ignored", "adminLevel", adminLevel,
+                        "accountNonLocked", nonLocked)));
+    }
+
+    /** Saves the user unchanged except for the default user flag, like the user editor does. */
+    private Response saveDefaultUser(long id, boolean defaultUser) {
+        Response current = superAdmin.get("/api/user/" + id);
+        assertThat(current.status()).isEqualTo(200);
+        return superAdmin.put("/api/user/" + id, map("updatePassword", false, "userDto", map(
+                "username", current.body().get("username").asString(), "password", "ignored",
+                "adminLevel", current.body().get("adminLevel").asInt(),
+                "accountNonLocked", current.body().get("accountNonLocked").asBoolean(), "defaultUser", defaultUser)));
+    }
+
+    private void setDefaultUser(long userId) {
+        assertThat(saveDefaultUser(userId, true).status()).isEqualTo(200);
+    }
+
+    /** @return the id of the user a request without token is authenticated as, null if it is unauthenticated */
+    private Long withoutToken() {
+        Response current = anonymous.get("/api/user/current");
+        if (current.status() == 401) {
+            return null;
+        }
+        assertThat(current.status()).isEqualTo(200);
+        return current.body().get("id").asLong();
+    }
+
+    private Response saveProfile(ApiClient client, String prefix, int adminLevel) {
+        return client.put("/api/user/current", map("updatePassword", true, "userDto",
+                map("username", username(prefix), "password", "changed123", "adminLevel", adminLevel,
+                        "accountNonLocked", true)));
+    }
+
+    @Test
+    void aRequestWithoutTokenIsTheDefaultUser() {
+        assertThat(withoutToken()).isNull();
+
+        long id = createUser("guest", 0);
+        setDefaultUser(id);
+        assertThat(withoutToken()).isEqualTo(id);
+        // an invalid token is not treated as "no token"
+        assertThat(ApiClient.withToken(port, "garbage").get("/api/user/current").status()).isEqualTo(401);
+    }
+
+    /** Like the default glass: marking a user replaces the previous one, unmarking turns the automatic login off. */
+    @Test
+    void markingAnotherUserReplacesTheDefaultUser() {
+        long first = createUser("fst", 0);
+        long second = createUser("snd", 0);
+        setDefaultUser(first);
+
+        assertThat(saveDefaultUser(second, true).status()).isEqualTo(200);
+        assertThat(withoutToken()).isEqualTo(second);
+        // a save without the flag keeps it
+        assertThat(updateUser(second, "snd", 1, true).status()).isEqualTo(200);
+        assertThat(withoutToken()).isEqualTo(second);
+
+        assertThat(saveDefaultUser(second, false).status()).isEqualTo(200);
+        assertThat(withoutToken()).isNull();
+    }
+
+    @Test
+    void aLockedDefaultUserIsInactive() {
+        long id = createUser("lck", 0);
+        setDefaultUser(id);
+
+        assertThat(updateUser(id, "lck", 0, false).status()).isEqualTo(200);
+        assertThat(withoutToken()).isNull();
+
+        assertThat(updateUser(id, "lck", 0, true).status()).isEqualTo(200);
+        assertThat(withoutToken()).isEqualTo(id);
+
+        // the same in one save: marked and locked
+        long other = createUser("lc2", 0);
+        assertThat(superAdmin.put("/api/user/" + other, map("updatePassword", false, "userDto", map(
+                "username", username("lc2"), "password", "ignored", "adminLevel", 0, "accountNonLocked", false,
+                "defaultUser", true))).status()).isEqualTo(200);
+        assertThat(withoutToken()).isNull();
+    }
+
+    /** SQLite may hand out the id again: the next user must not become the default user. */
+    @Test
+    void deletingTheDefaultUserRemovesTheSetting() {
+        long id = createUser("del", 0);
+        setDefaultUser(id);
+
+        assertThat(superAdmin.delete("/api/user/" + id).status()).isEqualTo(204);
+        createUser("nxt", 0);
+        assertThat(withoutToken()).isNull();
+    }
+
+    /** The only restriction without password: users that can't manage users can't edit their own profile. */
+    @Test
+    void withoutPasswordOnlyAdminsCanEditTheirProfile() {
+        setDefaultUser(createUser("bar", 2));
+        assertThat(saveProfile(anonymous, "bar", 2).status()).isEqualTo(403);
+
+        setDefaultUser(createUser("adm", 3));
+        assertThat(saveProfile(anonymous, "adm", 3).status()).isEqualTo(200);
+    }
+
+    // ---- websocket ----
+
+    private WebSocketStompClient stompClient() {
+        // like the frontend: STOMP over SockJS
+        WebSocketStompClient client = new WebSocketStompClient(
+                new SockJsClient(List.of(new WebSocketTransport(new StandardWebSocketClient()))));
+        client.setMessageConverter(new JacksonJsonMessageConverter());
+        return client;
+    }
+
+    /** @return the username of the STOMP session (CONNECTED frame), null if the connection is refused */
+    private String stompUser(String token) throws Exception {
+        StompHeaders connectHeaders = new StompHeaders();
+        if (token != null) {
+            connectHeaders.add("Authorization", "Bearer " + token);
+        }
+        BlockingQueue<String> user = new LinkedBlockingQueue<>();
+        StompSession session;
+        try {
+            session = stompClient().connectAsync("http://localhost:" + port + "/websocket",
+                    new WebSocketHttpHeaders(), connectHeaders, new StompSessionHandlerAdapter() {
+                        @Override
+                        public void afterConnected(StompSession session, StompHeaders connectedHeaders) {
+                            user.add(connectedHeaders.getFirst("user-name"));
+                        }
+                    }).get(10, TimeUnit.SECONDS);
+        } catch (ExecutionException e) {
+            // an unauthenticated CONNECT is refused (WebSocketSecurityConfig)
+            assertThat(e.getCause()).isInstanceOf(ConnectionLostException.class);
+            return null;
+        }
+        try {
+            return user.poll(10, TimeUnit.SECONDS);
+        } finally {
+            session.disconnect();
+        }
+    }
+
+    @Test
+    void aWebsocketConnectWithoutTokenIsTheDefaultUser() throws Exception {
+        assertThat(stompUser(null)).isNull();
+
+        setDefaultUser(createUser("wsu", 0));
+        assertThat(stompUser(null)).isEqualTo(username("wsu"));
+        assertThat(stompUser("garbage")).isNull();
+    }
+}

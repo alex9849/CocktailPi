@@ -22,6 +22,12 @@ export const logback = {
       if (!this.allowLogback) {
         return
       }
+      if (!this.logbackAuthToken) {
+        // the previous session is the default user (no token)
+        this.$store.dispatch('auth/logoutToDefaultUser')
+          .then(() => this.$router.replace({ name: this.$route.path.startsWith('/simple') ? 'simplerecipes' : 'dashboard' }))
+        return
+      }
       const oldAdminLevel = this.logbackUser.adminLevel
       AuthService.refreshToken(this.logbackAuthToken)
         .then((tokenResponse) => {

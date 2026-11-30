@@ -54,6 +54,11 @@ public class ApiClient {
         return new ApiClient("http://localhost:" + port, response.body().get("accessToken").asString());
     }
 
+    /** Client that sends the given JWT (e.g. an invalid one). */
+    public static ApiClient withToken(int port, String token) {
+        return new ApiClient("http://localhost:" + port, token);
+    }
+
     public static String json(Object value) {
         return JSON.writeValueAsString(value);
     }

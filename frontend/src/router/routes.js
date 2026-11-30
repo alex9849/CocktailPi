@@ -1,7 +1,11 @@
 import store from '../store/index.js'
 
-function redirectIfNotAuthenticated (to) {
+async function redirectIfNotAuthenticated (to) {
   if (!store().getters['auth/isLoggedIn']) {
+    // With a default user the client is that user. Navigate again so that the role checks run for it.
+    if (await store().dispatch('auth/loginAsDefaultUser').then(() => true, () => false)) {
+      return to.fullPath
+    }
     const query = {
       redirectTo: to.fullPath
     }

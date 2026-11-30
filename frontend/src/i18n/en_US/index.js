@@ -148,6 +148,7 @@ export default {
     },
     user_mgmt: {
       headline: 'User Management',
+      default_user_off_note: 'Default user: auto-login will be turned off',
       create_user_btn_label: 'Create user',
       login_with_password_only_label: 'Login with password only',
       refresh_users_btn_label: 'Refresh',
@@ -159,6 +160,7 @@ export default {
           username: 'Username',
           active: 'Active',
           role: 'Role',
+          default_user: 'Default user',
           actions: 'Actions'
         }
       },
@@ -519,6 +521,14 @@ export default {
           password: 'Password',
           role: 'Role',
           locked: 'Locked'
+        },
+        default_user: {
+          checkbox: 'Default user',
+          idle_timeout_label: 'Back to {username} after inactivity',
+          idle_timeout_off: 'Off',
+          idle_timeout_minutes: '{minutes} min',
+          admin_warning: 'Everyone who can open CocktailPi gets admin rights without a password, e.g. to change pumps, ingredients and recipes or to shut down the system.',
+          super_admin_warning: 'Everyone who can open CocktailPi gets full control without a password, including GPIO, events (Python scripts) and updates.'
         },
         save_btn_label: 'Save',
         abort_btn_label: 'Abort',

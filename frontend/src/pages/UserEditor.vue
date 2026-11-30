@@ -65,6 +65,37 @@
                   :disable="form.loading || form.disable"
                   :label="$t('page.user_editor.form.columns.locked')"
                 />
+                <!-- like the default glass: marking a user replaces the previous default user when saved -->
+                <template v-if="!isProfile">
+                  <q-checkbox
+                    :dark="color.cardItemGroupDark"
+                    v-model:model-value="editUser.defaultUser"
+                    :disable="form.loading || form.disable"
+                    :label="$t('page.user_editor.form.default_user.checkbox')"
+                  />
+                  <template v-if="editUser.defaultUser">
+                    <q-banner
+                      v-if="editUser.adminLevel >= 3"
+                      class="q-my-sm bg-warning text-black"
+                      rounded
+                      dense
+                    >
+                      {{ editUser.adminLevel >= 4
+                        ? $t('page.user_editor.form.default_user.super_admin_warning')
+                        : $t('page.user_editor.form.default_user.admin_warning') }}
+                    </q-banner>
+                    <q-select
+                      outlined
+                      :dark="color.cardItemGroupDark"
+                      v-model:model-value="idleTimeoutSeconds"
+                      :options="idleTimeoutOptions"
+                      :disable="form.loading || form.disable"
+                      :label="$t('page.user_editor.form.default_user.idle_timeout_label', { username: editUser.username })"
+                      emit-value
+                      map-options
+                    />
+                  </template>
+                </template>
               </q-card-section>
             </q-card>
           </div>
@@ -132,8 +163,11 @@ export default {
         username: '',
         password: '',
         adminLevel: '',
-        accountNonLocked: true
+        accountNonLocked: true,
+        defaultUser: false
       },
+      // setting of the automatic login, saved together with the default user
+      idleTimeoutSeconds: this.$store.getters['auth/getDefaultUser']?.idleTimeoutSeconds ?? 300,
       form: {
         disable: false,
         profileEdit: false,
@@ -211,6 +245,13 @@ export default {
     isSelfUser () {
       return this.user.id === this.getUser.id
     },
+    idleTimeoutOptions () {
+      const options = [{ value: 0, label: this.$t('page.user_editor.form.default_user.idle_timeout_off') }]
+      for (const minutes of [2, 5, 10, 15, 30]) {
+        options.push({ value: minutes * 60, label: this.$t('page.user_editor.form.default_user.idle_timeout_minutes', { minutes }) })
+      }
+      return options
+    },
     isProfile () {
       return this.$route.name === 'myprofile'
     },
@@ -243,6 +284,9 @@ export default {
       }
       this.loading = true
       const updateUser = Object.assign({}, this.editUser)
+      if (!this.isProfile) {
+        updateUser.defaultUserIdleTimeoutSeconds = updateUser.defaultUser ? this.idleTimeoutSeconds : null
+      }
       const updatePassword = !!this.editUser.password || this.editUser.password !== ''
       if (!updatePassword) {
         updateUser.password = this.getRandomString(22)
@@ -284,6 +328,16 @@ export default {
             type: 'positive',
             message: msg
           })
+          return this.$store.dispatch('auth/fetchDefaultUser')
+        })
+        .then(async defaultUser => {
+          // A session without password is the default user: if that changed, the session ends with it
+          const user = this.$store.getters['auth/getUser']
+          if (this.$store.getters['auth/isDefaultUserSession'] && defaultUser.username !== user.username) {
+            const continues = await this.$store.dispatch('auth/logoutToDefaultUser')
+            this.$router.replace({ name: continues ? 'dashboard' : 'login' })
+            return
+          }
           this.$router.push({ name: 'usermanagement' })
         })
       }
