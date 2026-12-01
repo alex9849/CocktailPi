@@ -1,7 +1,8 @@
-import { test, expect, Api, ADMIN, uid } from './helpers.js'
+import { test, expect, Api, ADMIN, Role, uid } from './helpers.js'
 
 // plain user: may only change own collections
 const USER = { username: `e2erd${uid()}`, password: 'secret123' }
+const CATALOG = { username: `e2ecat${uid()}`, password: 'secret123' }
 const s = {}
 
 const add = (...ingredients) => ({
@@ -22,7 +23,8 @@ test.beforeAll(async ({ playwright }, testInfo) => {
   try {
     const api = await Api.login(request, ADMIN)
     const suffix = uid()
-    s.userId = Api.idOf(await api.post('/api/user/', { ...USER, adminLevel: 0, accountNonLocked: true }))
+    s.userId = Api.idOf(await api.post('/api/user/', { ...USER, adminLevel: Role.USER, accountNonLocked: true }))
+    s.catalogId = Api.idOf(await api.post('/api/user/', { ...CATALOG, adminLevel: Role.CATALOG, accountNonLocked: true }))
     s.pumped = `E2E Pumped ${suffix}`
     s.inBar = `E2E Bar ${suffix}`
     s.missing = `E2E Missing ${suffix}`
@@ -69,6 +71,7 @@ test.afterAll(async ({ playwright }, testInfo) => {
       await api.delete(`/api/ingredient/${id}`)
     }
     await api.delete(`/api/user/${s.userId}`)
+    await api.delete(`/api/user/${s.catalogId}`)
   } finally {
     await request.dispose()
   }
@@ -134,6 +137,22 @@ test.describe('as a plain user', () => {
 
     await page.reload()
     await expect(chips(page)).toHaveText([s.adminCollection])
+  })
+})
+
+test.describe('as a catalog user', () => {
+  test.use({ loginAs: CATALOG })
+
+  test('the recipe is shown without order, collection and edit actions', async ({ page }) => {
+    await page.goto(`/recipe/${s.readyId}`)
+    await expect(status(page)).toHaveText('Ready')
+    await expect(chips(page)).toHaveText([s.adminCollection])
+    await expect(page.getByRole('button', { name: 'Make cocktail' })).toHaveCount(0)
+    await expect(collectionsButton(page)).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Edit' })).toHaveCount(0)
+
+    await page.goto(`/recipe/${s.readyId}/order`)
+    await expect(page).toHaveURL(/\/access-denied$/)
   })
 })
 

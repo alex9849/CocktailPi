@@ -23,12 +23,12 @@
       </q-card-section>
     </q-card>
     <h5
-      v-if="getUser.adminLevel >= 4"
+      v-if="isSuperAdmin"
     >
       Update
     </h5>
     <c-settings-updater
-      v-if="getUser.adminLevel >= 4"
+      v-if="isSuperAdmin"
     />
     <h5>{{ $t('page.system_mgmt.default_filter.headline') }}</h5>
     <q-card
@@ -196,7 +196,7 @@ export default {
   computed: {
     ...mapGetters({
       color: 'appearance/getNormalColors',
-      getUser: 'auth/getUser'
+      isSuperAdmin: 'auth/isSuperAdmin'
     })
   },
   methods: {

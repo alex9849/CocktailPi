@@ -72,23 +72,7 @@ export default {
   name: 'SimpleFooter',
   data () {
     return {
-      showFooter: true,
-      footerLinks: [{
-        label: this.$t('simple_footer.collections_btn_label'),
-        to: {
-          name: 'simplecollections'
-        }
-      }, {
-        label: this.$t('simple_footer.recipes_btn_label'),
-        to: {
-          name: 'simplerecipes'
-        }
-      }, {
-        label: this.$t('simple_footer.ingredients_btn_label'),
-        to: {
-          name: 'simpleingredientrecipes'
-        }
-      }]
+      showFooter: true
     }
   },
   created () {
@@ -102,8 +86,26 @@ export default {
   computed: {
     ...mapGetters({
       color: 'appearance/getSvColors',
-      isHideDonationButton: 'common/isHideDonationButton'
+      isHideDonationButton: 'common/isHideDonationButton',
+      isUser: 'auth/isUser'
     }),
+    footerLinks () {
+      const links = [{
+        label: this.$t('simple_footer.collections_btn_label'),
+        to: { name: 'simplecollections' }
+      }, {
+        label: this.$t('simple_footer.recipes_btn_label'),
+        to: { name: 'simplerecipes' }
+      }]
+      // ingredients can only be ordered
+      if (this.isUser) {
+        links.push({
+          label: this.$t('simple_footer.ingredients_btn_label'),
+          to: { name: 'simpleingredientrecipes' }
+        })
+      }
+      return links
+    },
     donateBtnTextColor () {
       if (this.color.headerDark) {
         return '#fda626'

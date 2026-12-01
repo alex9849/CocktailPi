@@ -8,7 +8,7 @@
         :disable="loading"
         @click="editOptions.editDialog = true"
         no-caps
-        v-if="getAdminLevel >= 2"
+        v-if="isPumpIngredientEditor"
       />
       <q-btn
         color="info"
@@ -29,7 +29,7 @@
         :pagination="{rowsPerPage: 0, sortBy: 'name'}"
         :no-data-label="$t('page.bar.owned_table.no_data_msg')"
       >
-        <template v-if="getAdminLevel >= 2"
+        <template v-if="isPumpIngredientEditor"
                   v-slot:body-cell-actions="props"
         >
           <q-td :props="props"
@@ -141,7 +141,7 @@ export default {
   },
   computed: {
     ...mapGetters({
-      getAdminLevel: 'auth/getAdminLevel',
+      isPumpIngredientEditor: 'auth/isPumpIngredientEditor',
       color: 'appearance/getNormalColors'
     }),
     columns () {
@@ -149,7 +149,7 @@ export default {
         { name: 'name', label: this.$t('page.bar.owned_table.columns.ingredient'), field: 'name', align: 'center' },
         { name: 'alcoholContent', label: this.$t('page.bar.owned_table.columns.alc_content'), field: 'alcoholContent', align: 'center' }
       ]
-      if (this.getAdminLevel >= 2) {
+      if (this.isPumpIngredientEditor) {
         columns.push({ name: 'actions', label: this.$t('page.bar.owned_table.columns.actions'), field: '', align: 'center' })
       }
       return columns

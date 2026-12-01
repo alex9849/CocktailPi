@@ -77,7 +77,7 @@
             key="role"
             :props="props"
           >
-            {{ roles.find(x => x.value === props.row.adminLevel).label }}
+            {{ roleLabel(props.row.adminLevel) }}
           </q-td>
         </template>
         <template v-slot:body-cell-actions="props">
@@ -154,6 +154,7 @@ import UserService from '../services/user.service.js'
 import TopButtonArranger from '@/components/TopButtonArranger.vue'
 import CDeleteWarning from '@/components/CDeleteWarning.vue'
 import AuthService from '@/services/auth.service.js'
+import { Role } from '@/models/Role.js'
 
 export default {
   name: 'UserManagement',
@@ -169,24 +170,6 @@ export default {
         { name: 'role', label: this.$t('page.user_mgmt.user_table.columns.role'), field: 'role', align: 'center' },
         { name: 'defaultUser', label: this.$t('page.user_mgmt.user_table.columns.default_user'), field: 'defaultUser', align: 'center' },
         { name: 'actions', label: this.$t('page.user_mgmt.user_table.columns.actions'), field: '', align: 'center' }
-      ],
-      roles: [
-        {
-          value: 0,
-          label: 'User'
-        }, {
-          value: 1,
-          label: 'Recipe-Creator'
-        }, {
-          value: 2,
-          label: 'Pump-Ingredient-Editor'
-        }, {
-          value: 3,
-          label: 'Admin'
-        }, {
-          value: 4,
-          label: 'Super-Admin'
-        }
       ]
     }
   },
@@ -205,6 +188,9 @@ export default {
     })
   },
   methods: {
+    roleLabel (level) {
+      return this.$t('page.user_editor.form.roles.' + Object.keys(Role).find(x => Role[x] === level).toLowerCase())
+    },
     // list entry in the delete dialog: deleting the default user turns auto-login off
     deleteListLabel (user) {
       if (!user.defaultUser) {

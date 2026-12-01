@@ -539,6 +539,7 @@ export default {
         abort_btn_label: 'Abbrechen',
         edit_btn_label: 'Bearbeiten',
         roles: {
+          catalog: 'Katalog',
           user: 'Benutzer',
           recipe_creator: 'Rezept-Ersteller',
           pump_ingredient_editor: 'Pumpen-Zutaten-Bearbeiter',
