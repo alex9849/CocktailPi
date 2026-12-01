@@ -1,12 +1,10 @@
 import {
-  test, expect, Api, setupOrderableRecipe, expectPumpStopped, orderDialog, progressDialog, progressToast
+  test, expect, Api, setupOrderableRecipe, expectPumpStopped, orderDialog, orderButton, progressDialog, progressToast
 } from './helpers.js'
 
 async function expectOrderable (dialog, ingredientName) {
-  await expect(dialog.getByText('The following ingredients will be consumed:')).toBeVisible()
   await expect(dialog.getByText(ingredientName).first()).toBeVisible()
-  await expect(dialog.getByText(/Can't make cocktail|Machine occupied/)).toHaveCount(0)
-  await expect(dialog.getByRole('button', { name: /MAKE COCKTAIL/ }).first()).toBeEnabled()
+  await expect(orderButton(dialog)).toBeEnabled()
 }
 
 test('order a cocktail from the recipe page, watch the progress and cancel it', async ({ page, api }) => {
@@ -19,13 +17,11 @@ test('order a cocktail from the recipe page, watch the progress and cancel it', 
     await expect(dialog.getByText(setup.recipeName)).toBeVisible()
     await expectOrderable(dialog, setup.ingredientName)
 
-    // change the amount: by default a glass is preselected; the round swap button (no accessible name) next to the
-    // glass selector switches to a free amount input. The order button follows the amount.
+    // by default a glass is preselected; the ml toggle switches to a free amount, the order button follows it
     await expect(dialog.getByRole('combobox', { name: 'Glass' })).toBeVisible()
-    await dialog.locator('.q-btn--round.q-btn--outline').click()
-    const amount = dialog.getByRole('spinbutton', { name: 'Amount to produce' })
-    await amount.fill('200')
-    const makeButton = dialog.getByRole('button', { name: 'MAKE COCKTAIL (200 ml)' }).first()
+    await dialog.getByRole('button', { name: 'Amount to produce' }).click()
+    await dialog.getByRole('spinbutton', { name: 'Amount to produce' }).fill('200')
+    const makeButton = dialog.getByRole('button', { name: 'Make cocktail · 200 ml' })
     await expect(makeButton).toBeEnabled()
     await makeButton.click()
 
@@ -74,7 +70,7 @@ test('simple view: recipe tiles render and a cocktail can be ordered and cancell
     const dialog = orderDialog(page)
     await expect(dialog).toBeVisible()
     await expectOrderable(dialog, setup.ingredientName)
-    await dialog.getByRole('button', { name: /MAKE COCKTAIL/ }).first().click()
+    await orderButton(dialog).click()
 
     // simple view shows its own order progress page
     await expect(page).toHaveURL(/\/simple\/orderprogress$/)
@@ -88,4 +84,67 @@ test('simple view: recipe tiles render and a cocktail can be ordered and cancell
     await api.delete(`/api/collection/${collectionId}`)
     await setup.cleanup()
   }
+})
+
+test.describe('the order dialog fixes problems in place', () => {
+  let setup
+
+  test.beforeEach(async ({ api }) => {
+    setup = await setupOrderableRecipe(api, 24)
+  })
+
+  test.afterEach(async () => {
+    await setup.cleanup()
+  })
+
+  async function openDialog (page, recipeId) {
+    await page.goto(`/recipe/${recipeId}`)
+    await page.getByRole('button', { name: 'Make cocktail' }).click()
+    return orderDialog(page)
+  }
+
+  test('an ingredient group gets a member chosen, then the cocktail is orderable', async ({ page, api }) => {
+    const group = `E2E Group ${setup.suffix}`
+    const groupId = Api.idOf(await api.multipart('POST', '/api/ingredient/', 'ingredient', { type: 'group', name: group }))
+    const memberId = await api.createIngredient(`E2E Member ${setup.suffix}`, { parentGroupId: groupId })
+    // neither on a pump nor in the bar: the backend does not choose it by itself
+    const recipeId = await api.createRecipe(`E2E Group order ${setup.suffix}`, groupId, 50)
+    try {
+      const dialog = await openDialog(page, recipeId)
+      await expect(dialog.getByText('Choose the marked ingredient')).toBeVisible()
+      await expect(orderButton(dialog)).toBeDisabled()
+      await dialog.getByLabel(`Choose ${group}`).click()
+      await page.getByRole('option', { name: `E2E Member ${setup.suffix}` }).click()
+      await expect(dialog.getByText('Choose the marked ingredient')).toHaveCount(0)
+      await expect(dialog.getByRole('button', { name: `Change ${group}` })).toBeVisible()
+      await expect(orderButton(dialog)).toBeEnabled()
+    } finally {
+      await api.delete(`/api/recipe/${recipeId}`)
+      await api.delete(`/api/ingredient/${memberId}`)
+      await api.delete(`/api/ingredient/${groupId}`)
+    }
+  })
+
+  test('an empty pump is refilled from the ingredient row', async ({ page, api }) => {
+    await api.patch(`/api/pump/${setup.pumpId}`, { type: 'dc', fillingLevelInMl: 10 })
+    const dialog = await openDialog(page, setup.recipeId)
+    await expect(dialog.getByText('Not enough liquid left in a pump')).toBeVisible()
+    await expect(dialog.getByText(/ml missing/)).toBeVisible()
+    await dialog.getByRole('button', { name: 'Refill' }).click()
+    await expect(dialog.getByText('Not enough liquid left in a pump')).toHaveCount(0)
+    await expect(orderButton(dialog)).toBeEnabled()
+    // refilled to the bottle size of the ingredient
+    expect((await api.get(`/api/pump/${setup.pumpId}`)).body.fillingLevelInMl).toBe(1000)
+  })
+
+  test('an extra amount is added on top of the ordered amount', async ({ page }) => {
+    const dialog = await openDialog(page, setup.recipeId)
+    await dialog.getByRole('button', { name: 'Amount to produce' }).click()
+    await dialog.getByRole('spinbutton', { name: 'Amount to produce' }).fill('100')
+    await expect(orderButton(dialog)).toHaveText(/Make cocktail · 100 ml/)
+    await dialog.getByText('Adjust').click()
+    await dialog.getByRole('button', { name: `+10 ml ${setup.ingredientName}` }).click()
+    await expect(orderButton(dialog)).toHaveText(/Make cocktail · 110 ml/)
+    await expect(dialog.getByText(`+10 ml ${setup.ingredientName}`)).toBeVisible()
+  })
 })

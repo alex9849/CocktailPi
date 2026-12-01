@@ -1,5 +1,5 @@
 import {
-  test, expect, setupOrderableRecipe, expectPumpStopped, orderDialog, progressDialog, progressToast,
+  test, expect, setupOrderableRecipe, expectPumpStopped, orderDialog, orderButton, progressDialog, progressToast,
   injectCocktailProgress, notification
 } from './helpers.js'
 
@@ -51,7 +51,7 @@ test('the card disappears when the backend removes the finished cocktail', async
   try {
     await page.goto(`/recipe/${setup.recipeId}`)
     await page.getByRole('button', { name: 'Make cocktail' }).click()
-    await orderDialog(page).getByRole('button', { name: /MAKE COCKTAIL/ }).first().click()
+    await orderButton(orderDialog(page)).click()
     const toast = progressToast(page)
     await expect(toast).toContainText('Cocktail is ready', { timeout: 30_000 })
     await expect(toast).toBeHidden({ timeout: 15_000 })
@@ -66,7 +66,7 @@ test('the dialog continues a manual step, cancels and stays open while the user 
   try {
     await page.goto(`/recipe/${setup.recipeId}`)
     await page.getByRole('button', { name: 'Make cocktail' }).click()
-    await orderDialog(page).getByRole('button', { name: /MAKE COCKTAIL/ }).first().click()
+    await orderButton(orderDialog(page)).click()
     await progressToast(page).getByRole('button', { name: 'Show details' }).click()
     const dialog = progressDialog(page)
     const steps = dialog.locator('[data-step-index]')
@@ -199,7 +199,7 @@ test('the order button loads while ordering and explains a machine that is still
     await page.goto(`/recipe/${setup.recipeId}`)
     await page.getByRole('button', { name: 'Make cocktail' }).click()
     const dialog = orderDialog(page)
-    const order = dialog.locator('button.bg-positive').first()
+    const order = orderButton(dialog)
     await order.click()
     await expect(order.locator('.q-spinner')).toBeVisible()
     await expect(dialog.locator('.disabled.no-pointer-events').first()).toBeVisible()

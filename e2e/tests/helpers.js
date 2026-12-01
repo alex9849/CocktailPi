@@ -191,6 +191,11 @@ export function orderDialog (page) {
   return page.getByRole('dialog').filter({ hasText: 'Order Cocktail' })
 }
 
+/** The order button of the order dialog: "Make cocktail · 120 ml". */
+export function orderButton (dialog) {
+  return dialog.getByRole('button', { name: /^Make cocktail · / })
+}
+
 /** The floating progress card of the full UI and the production dialog it opens. */
 export function progressToast (page) {
   return page.locator('[data-test="cocktail-progress-toast"]')
