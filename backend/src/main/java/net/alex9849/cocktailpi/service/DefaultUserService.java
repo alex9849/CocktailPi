@@ -45,16 +45,19 @@ public class DefaultUserService {
 
 
     /**
-     * The client address is the address of the connection. Behind a reverse proxy that is the proxy, so the first
-     * X-Forwarded-For entry is used instead. Without the setting the header is ignored: anyone could send it.
+     * The client address is the address of the connection. Behind a reverse proxy that is the proxy, so the last
+     * X-Forwarded-For entry is used instead: the one the proxy appended. The entries before it come from the client
+     * and could be anything. Without the setting the header is ignored: anyone could send it.
      */
     public Origin originOf(HttpServletRequest request) {
         String address = request.getRemoteAddr();
         String forwardedFor = request.getHeader("X-Forwarded-For");
         if (StringUtils.hasText(forwardedFor) && isBehindReverseProxy()) {
-            address = forwardedFor.split(",")[0].trim();
+            String[] addresses = forwardedFor.split(",");
+            address = addresses[addresses.length - 1].trim();
         }
-        boolean loopback = address.startsWith("127.") || address.equals("::1") || address.equals("0:0:0:0:0:0:0:1");
+        boolean loopback = address.startsWith("127.") || address.startsWith("::ffff:127.")
+                || address.equals("::1") || address.equals("0:0:0:0:0:0:0:1");
         return loopback ? Origin.LOCAL : Origin.REMOTE;
     }
 

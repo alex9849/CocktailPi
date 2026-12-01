@@ -224,6 +224,7 @@ class DefaultUserTest {
                 .isEqualTo(remote);
         assertThat(originOf("127.0.0.1")).isEqualTo(Origin.LOCAL);
         assertThat(originOf("0:0:0:0:0:0:0:1")).isEqualTo(Origin.LOCAL);
+        assertThat(originOf("::ffff:127.0.0.1")).isEqualTo(Origin.LOCAL);
         // the test client runs on this machine
         assertThat(withoutToken()).isEqualTo(local);
         assertThat(anonymous.get("/api/auth/defaultuser").body().get("username").asString()).isEqualTo(username("loc"));
@@ -238,7 +239,8 @@ class DefaultUserTest {
         long remote = createUser("rep", ERole.ROLE_CATALOG);
         setDefaultUser(local);
         assertThat(saveDefaultUser(remote, "defaultUserRemote", true).status()).isEqualTo(200);
-        ApiClient guest = ApiClient.forwardedFor(port, "203.0.113.7, 127.0.0.1");
+        // the guest sends its own X-Forwarded-For pretending to be local, the proxy appends the real address
+        ApiClient guest = ApiClient.forwardedFor(port, "127.0.0.1, 203.0.113.7");
 
         // without the setting the header is ignored, otherwise anyone could claim to be local
         assertThat(withoutToken(guest)).isEqualTo(local);
