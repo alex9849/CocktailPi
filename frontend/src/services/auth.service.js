@@ -38,6 +38,19 @@ class AuthService {
       })
   }
 
+  // Behind a reverse proxy the client address (this device or remote) is taken from X-Forwarded-For
+  getBehindReverseProxy () {
+    return axios
+      .get(API_PATH + 'reverseproxy')
+      .then(response => response.data)
+  }
+
+  setBehindReverseProxy (behindReverseProxy) {
+    return axios
+      .put(API_PATH + 'reverseproxy', behindReverseProxy, { headers: { 'Content-Type': 'application/json' } })
+      .then(response => response.data)
+  }
+
   setPasswordOnly (passwordOnly) {
     return axios
       .put(API_PATH + 'passwordOnly', { passwordOnly })

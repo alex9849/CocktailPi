@@ -5,6 +5,7 @@ import net.alex9849.cocktailpi.model.user.ERole;
 import net.alex9849.cocktailpi.model.user.User;
 import net.alex9849.cocktailpi.payload.dto.user.UserDto;
 import net.alex9849.cocktailpi.payload.request.UpdateUserRequest;
+import net.alex9849.cocktailpi.service.DefaultUserService;
 import net.alex9849.cocktailpi.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -27,7 +28,8 @@ public class UserEndpoint {
 
 
     private UserDto.Response.Detailed toDto(User user) {
-        return new UserDto.Response.Detailed(user, userService.isDefaultUser(user));
+        return new UserDto.Response.Detailed(user, userService.isDefaultUser(user, DefaultUserService.Origin.LOCAL),
+                userService.isDefaultUser(user, DefaultUserService.Origin.REMOTE));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
@@ -43,7 +45,8 @@ public class UserEndpoint {
             throw new IllegalArgumentException("You can't create a user with a higher role than yourself!");
         }
 
-        user = userService.createUser(user, createUser.getDefaultUser(), createUser.getDefaultUserIdleTimeoutSeconds());
+        user = userService.createUser(user, createUser.getDefaultUserLocal(), createUser.getDefaultUserRemote(),
+                createUser.getDefaultUserIdleTimeoutSeconds());
         UriComponents uriComponents = uriBuilder.path("/api/user/{id}").buildAndExpand(user.getId());
         return ResponseEntity.created(uriComponents.toUri()).build();
     }
@@ -89,7 +92,7 @@ public class UserEndpoint {
         }
         UserDto.Request.Create dto = updateUserRequest.getUserDto();
         return ResponseEntity.ok(toDto(userService.updateUser(updateUser, updateUserRequest.isUpdatePassword(),
-                dto.getDefaultUser(), dto.getDefaultUserIdleTimeoutSeconds())));
+                dto.getDefaultUserLocal(), dto.getDefaultUserRemote(), dto.getDefaultUserIdleTimeoutSeconds())));
     }
 
 

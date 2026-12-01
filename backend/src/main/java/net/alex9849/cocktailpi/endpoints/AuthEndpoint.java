@@ -1,6 +1,7 @@
 package net.alex9849.cocktailpi.endpoints;
 
 import tools.jackson.databind.node.ObjectNode;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import net.alex9849.cocktailpi.config.JwtUtils;
 import net.alex9849.cocktailpi.model.user.User;
@@ -63,10 +64,23 @@ public class AuthEndpoint {
                 jwtUtils.getExpirationDateFromJwtToken(jwt), new UserDto.Response.Detailed(user)));
     }
 
-    /** Public: tells the login page whether clients can continue without a password and as whom. */
+    /** Public: tells the login page whether this client can continue without a password and as whom. */
     @RequestMapping(value = "defaultuser", method = RequestMethod.GET)
-    public ResponseEntity<?> getDefaultUser() {
-        return ResponseEntity.ok(defaultUserService.getPublicStatus());
+    public ResponseEntity<?> getDefaultUser(HttpServletRequest request) {
+        return ResponseEntity.ok(defaultUserService.getPublicStatus(defaultUserService.originOf(request)));
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN')")
+    @RequestMapping(value = "reverseproxy", method = RequestMethod.GET)
+    public ResponseEntity<?> isBehindReverseProxy() {
+        return ResponseEntity.ok(defaultUserService.isBehindReverseProxy());
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN')")
+    @RequestMapping(value = "reverseproxy", method = RequestMethod.PUT)
+    public ResponseEntity<?> setBehindReverseProxy(@RequestBody boolean behindReverseProxy) {
+        defaultUserService.setBehindReverseProxy(behindReverseProxy);
+        return ResponseEntity.ok(defaultUserService.isBehindReverseProxy());
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")

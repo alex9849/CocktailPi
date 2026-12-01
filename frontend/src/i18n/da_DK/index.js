@@ -159,7 +159,8 @@ export default {
           username: 'Brugernavn',
           active: 'Aktiv',
           role: 'Rolle',
-          default_user: 'Standardbruger',
+          default_user_local: 'Standardbruger (denne enhed)',
+          default_user_remote: 'Standardbruger (fjernadgang)',
           actions: 'Handlinger'
         }
       },
@@ -339,6 +340,8 @@ export default {
       system: {
         headline: 'Systemstyring',
         shutdown_btn_label: 'Luk systemet',
+        reverse_proxy_label: 'Bag en reverse proxy',
+        reverse_proxy_hint: 'Læser klientadressen fra X-Forwarded-For-headeren for at skelne denne enhed fra andre enheder (standardbrugere). Slå kun til, hvis andre enheder kun kan nå CocktailPi gennem proxyen.',
         shutdown_dialog: {
           headline: 'Luk ned?',
           reboot_btn_label: 'Genstart',
@@ -442,7 +445,8 @@ export default {
           locked: 'Låst'
         },
         default_user: {
-          checkbox: 'Standardbruger',
+          checkbox_local: 'Standardbruger (denne enhed)',
+          checkbox_remote: 'Standardbruger (fjernadgang)',
           idle_timeout_label: 'Tilbage til {username} efter inaktivitet',
           idle_timeout_off: 'Fra',
           idle_timeout_minutes: '{minutes} min',
