@@ -21,6 +21,17 @@
           </div>
         </div>
       </q-card-section>
+      <q-separator />
+      <q-card-section>
+        <q-toggle
+          :model-value="behindReverseProxy.value"
+          @update:model-value="toggleBehindReverseProxy"
+          :disable="behindReverseProxy.saving"
+          :label="$t('page.system_mgmt.system.reverse_proxy_label')"
+          color="green"
+        />
+        <div class="text-caption q-pl-sm">{{ $t('page.system_mgmt.system.reverse_proxy_hint') }}</div>
+      </q-card-section>
     </q-card>
     <h5
       v-if="isSuperAdmin"
@@ -154,6 +165,7 @@
 import { mdiPower } from '@mdi/js'
 import CQuestion from '@/components/CQuestion.vue'
 import SystemService from '@/services/system.service.js'
+import AuthService from '@/services/auth.service.js'
 import useVuelidate from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
 import CSettingsAppearance from '@/components/CSettingsAppearance.vue'
@@ -164,15 +176,22 @@ export default {
   name: 'SystemManagement',
   components: { CSettingsUpdater, CSettingsAppearance, CQuestion },
   async beforeRouteEnter (to, from) {
-    const defaultFilter = await SystemService.getDefaultFilter()
+    const [defaultFilter, behindReverseProxy] = await Promise.all([
+      SystemService.getDefaultFilter(), AuthService.getBehindReverseProxy()
+    ])
     return vm => {
       vm.defaultFilter.data = defaultFilter
+      vm.behindReverseProxy.value = behindReverseProxy
     }
   },
   data: () => {
     return {
       shutdown: {
         dialog: false
+      },
+      behindReverseProxy: {
+        value: false,
+        saving: false
       },
       defaultFilter: {
         saving: false,
@@ -200,6 +219,16 @@ export default {
     })
   },
   methods: {
+    toggleBehindReverseProxy (value) {
+      this.behindReverseProxy.saving = true
+      AuthService.setBehindReverseProxy(value)
+        .then(saved => {
+          this.behindReverseProxy.value = saved
+        })
+        .finally(() => {
+          this.behindReverseProxy.saving = false
+        })
+    },
     doReboot () {
       SystemService.doShutdown(true)
         .finally(() => {

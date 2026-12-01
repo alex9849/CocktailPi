@@ -16,12 +16,7 @@ public class UserDto {
     public interface IsAccountNonLocked { @NotNull boolean isAccountNonLocked(); }
     public interface Password { @NotBlank @Size(min = 6, max = 40) String getPassword(); }
     public interface AdminLevel { int getAdminLevel(); }
-    /** Whether the user is the default user (automatic login without password). Request: null = unchanged. */
-    public interface DefaultUser { Boolean getDefaultUser(); }
-    /**
-     * Password sessions on a device with auto-login return to the default user after this idle time (0: never).
-     * It's a setting of the automatic login, not of the user. Request: null = unchanged.
-     */
+    public interface DefaultUser { Boolean getDefaultUserLocal(); Boolean getDefaultUserRemote(); }
     public interface DefaultUserIdleTimeout { Integer getDefaultUserIdleTimeoutSeconds(); }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -33,7 +28,8 @@ public class UserDto {
             boolean isAccountNonLocked;
             String password;
             int adminLevel;
-            Boolean defaultUser;
+            Boolean defaultUserLocal;
+            Boolean defaultUserRemote;
             Integer defaultUserIdleTimeoutSeconds;
         }
     }
@@ -48,7 +44,9 @@ public class UserDto {
             int adminLevel;
             /** Only reported by the user endpoint (null: not included). Also true if the user is locked. */
             @JsonInclude(JsonInclude.Include.NON_NULL)
-            Boolean defaultUser;
+            Boolean defaultUserLocal;
+            @JsonInclude(JsonInclude.Include.NON_NULL)
+            Boolean defaultUserRemote;
 
             public Detailed(User user) {
                 BeanUtils.copyProperties(user, this);
@@ -57,9 +55,10 @@ public class UserDto {
                 }
             }
 
-            public Detailed(User user, boolean defaultUser) {
+            public Detailed(User user, boolean defaultUserLocal, boolean defaultUserRemote) {
                 this(user);
-                this.defaultUser = defaultUser;
+                this.defaultUserLocal = defaultUserLocal;
+                this.defaultUserRemote = defaultUserRemote;
             }
         }
     }

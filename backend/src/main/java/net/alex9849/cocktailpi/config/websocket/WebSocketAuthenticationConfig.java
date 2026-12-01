@@ -11,6 +11,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.server.ServerHttpRequest;
+import org.springframework.http.server.ServerHttpResponse;
+import org.springframework.http.server.ServletServerHttpRequest;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.simp.config.ChannelRegistration;
@@ -22,16 +25,20 @@ import org.springframework.messaging.support.MessageHeaderAccessor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.util.StringUtils;
+import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
+import org.springframework.web.socket.server.HandshakeInterceptor;
 
 import java.util.List;
+import java.util.Map;
 
 @Configuration
 @EnableWebSocketMessageBroker
 @Order(Ordered.HIGHEST_PRECEDENCE + 99)
 public class WebSocketAuthenticationConfig implements WebSocketMessageBrokerConfigurer {
+    private static final String ORIGIN_ATTRIBUTE = "defaultUserOrigin";
 
     @Autowired
     private JwtUtils jwtUtils;
@@ -50,8 +57,22 @@ public class WebSocketAuthenticationConfig implements WebSocketMessageBrokerConf
 
     @Override
     public void registerStompEndpoints(StompEndpointRegistry registry) {
-        registry.addEndpoint("/websocket/").setAllowedOriginPatterns("*");
-        registry.addEndpoint("/websocket/").setAllowedOriginPatterns("*").withSockJS()
+        // The CONNECT has no access to the HTTP request: remember where the client connects from
+        HandshakeInterceptor originInterceptor = new HandshakeInterceptor() {
+            @Override
+            public boolean beforeHandshake(ServerHttpRequest request, ServerHttpResponse response,
+                                           WebSocketHandler wsHandler, Map<String, Object> attributes) {
+                attributes.put(ORIGIN_ATTRIBUTE,
+                        defaultUserService.originOf(((ServletServerHttpRequest) request).getServletRequest()));
+                return true;
+            }
+
+            @Override
+            public void afterHandshake(ServerHttpRequest request, ServerHttpResponse response,
+                                       WebSocketHandler wsHandler, Exception exception) {}
+        };
+        registry.addEndpoint("/websocket/").setAllowedOriginPatterns("*").addInterceptors(originInterceptor);
+        registry.addEndpoint("/websocket/").setAllowedOriginPatterns("*").addInterceptors(originInterceptor).withSockJS()
                 .setClientLibraryUrl("https://cdn.jsdelivr.net/npm/sockjs-client@1.5.0/dist/sockjs.min.js");
     }
 
@@ -67,7 +88,8 @@ public class WebSocketAuthenticationConfig implements WebSocketMessageBrokerConf
                     List<String> authorization = accessor.getNativeHeader("Authorization");
                     if(authorization == null || authorization.isEmpty() || !StringUtils.hasText(authorization.get(0))) {
                         // No token: password-less session of the default user (if there is one)
-                        Authentication authentication = AuthTokenFilter.defaultUserAuthentication(defaultUserService);
+                        Authentication authentication = AuthTokenFilter.defaultUserAuthentication(defaultUserService,
+                                (DefaultUserService.Origin) accessor.getSessionAttributes().get(ORIGIN_ATTRIBUTE));
                         if(authentication != null) {
                             accessor.setUser(authentication);
                         }

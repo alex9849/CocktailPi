@@ -183,7 +183,8 @@ export default {
           username: 'Benutzername',
           active: 'Aktiv',
           role: 'Rolle',
-          default_user: 'Standardbenutzer',
+          default_user_local: 'Standardbenutzer (dieses Gerät)',
+          default_user_remote: 'Standardbenutzer (Fernzugriff)',
           actions: 'Aktionen'
         }
       },
@@ -372,6 +373,8 @@ export default {
       system: {
         headline: 'System-Verwaltung',
         shutdown_btn_label: 'System herunterfahren',
+        reverse_proxy_label: 'Hinter einem Reverse-Proxy',
+        reverse_proxy_hint: 'Liest die Client-Adresse aus dem X-Forwarded-For-Header, um dieses Gerät von anderen Geräten zu unterscheiden (Standardbenutzer). Nur einschalten, wenn andere Geräte CocktailPi ausschließlich über den Proxy erreichen.',
         shutdown_dialog: {
           headline: 'Herunterfahren?',
           reboot_btn_label: 'Neu starten',
@@ -528,7 +531,8 @@ export default {
           locked: 'Gesperrt'
         },
         default_user: {
-          checkbox: 'Standardbenutzer',
+          checkbox_local: 'Standardbenutzer (dieses Gerät)',
+          checkbox_remote: 'Standardbenutzer (Fernzugriff)',
           idle_timeout_label: 'Zurück zu {username} nach Inaktivität',
           idle_timeout_off: 'Aus',
           idle_timeout_minutes: '{minutes} Min.',
