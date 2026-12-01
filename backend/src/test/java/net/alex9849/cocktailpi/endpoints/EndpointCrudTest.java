@@ -1,5 +1,6 @@
 package net.alex9849.cocktailpi.endpoints;
 
+import net.alex9849.cocktailpi.model.user.ERole;
 import net.alex9849.cocktailpi.testsupport.ApiClient;
 import net.alex9849.cocktailpi.testsupport.ApiClient.Response;
 import net.alex9849.cocktailpi.testsupport.IntegrationTest;
@@ -37,17 +38,17 @@ class EndpointCrudTest {
     void setUp() {
         suffix = UUID.randomUUID().toString().substring(0, 6);
         superAdmin = ApiClient.login(port, "admin", "123456");
-        admin = createUser("adm", 3);
-        editor = createUser("edi", 2);
-        creator = createUser("cre", 1);
-        otherCreator = createUser("oth", 1);
-        user = createUser("usr", 0);
+        admin = createUser("adm", ERole.ROLE_ADMIN);
+        editor = createUser("edi", ERole.ROLE_PUMP_INGREDIENT_EDITOR);
+        creator = createUser("cre", ERole.ROLE_RECIPE_CREATOR);
+        otherCreator = createUser("oth", ERole.ROLE_RECIPE_CREATOR);
+        user = createUser("usr", ERole.ROLE_USER);
     }
 
-    private ApiClient createUser(String prefix, int adminLevel) {
+    private ApiClient createUser(String prefix, ERole role) {
         String username = prefix + suffix;
         Response response = superAdmin.post("/api/user/", Map.of("username", username, "password", PASSWORD,
-                "adminLevel", adminLevel, "accountNonLocked", true));
+                "adminLevel", role.getLevel(), "accountNonLocked", true));
         assertThat(response.status()).as("create user " + username).isEqualTo(201);
         return ApiClient.login(port, username, PASSWORD);
     }
@@ -206,6 +207,25 @@ class EndpointCrudTest {
     }
 
     @Test
+    void catalogUserCanOnlyRead() {
+        ApiClient catalog = createUser("cat", ERole.ROLE_CATALOG);
+        long ingredientId = createIngredient(name("Tonic"));
+        long recipeId = creator.multipart("POST", "/api/recipe/", "recipe", recipeJson(name("Cat"), ingredientId, 50)).id();
+        long collectionId = user.post("/api/collection/", map("name", "K" + suffix, "description", "")).id();
+        user.post("/api/collection/" + collectionId + "/add", recipeId);
+
+        assertThat(catalog.get("/api/recipe/" + recipeId).body().get("name").asString()).isEqualTo(name("Cat"));
+        assertThat(catalog.get("/api/collection/" + collectionId).body().get("size").asInt()).isEqualTo(1);
+
+        Map<String, Object> order = map("amountOrderedInMl", 250,
+                "customisations", map("boost", 100, "additionalIngredients", List.of()),
+                "productionStepReplacements", List.of(), "ingredientGroupReplacements", List.of());
+        assertThat(catalog.put("/api/cocktail/" + recipeId, order).status()).isEqualTo(403);
+        assertThat(catalog.post("/api/collection/", map("name", "L" + suffix, "description", "")).status())
+                .isEqualTo(403);
+    }
+
+    @Test
     void pumpCrudWithRoleDependentFields() {
         long ingredientId = createIngredient(name("Gin"));
         assertThat(admin.post("/api/pump/", map("type", "dc")).status()).isEqualTo(403);
@@ -234,7 +254,7 @@ class EndpointCrudTest {
     @Test
     void userCrudWithRoleChecks() {
         long id = admin.post("/api/user/", map("username", "new" + suffix, "password", PASSWORD,
-                "adminLevel", 0, "accountNonLocked", true)).id();
+                "adminLevel", ERole.ROLE_USER.getLevel(), "accountNonLocked", true)).id();
         ApiClient newUser = ApiClient.login(port, "new" + suffix, PASSWORD);
 
         assertThat(newUser.get("/api/user/current").body().get("username").asString()).isEqualTo("new" + suffix);
@@ -242,18 +262,18 @@ class EndpointCrudTest {
         assertThat(newUser.get("/api/user/").status()).isEqualTo(403);
         // nobody can create users with a higher role than his own
         assertThat(admin.post("/api/user/", map("username", "sup" + suffix, "password", PASSWORD,
-                "adminLevel", 4, "accountNonLocked", true)).status()).isEqualTo(400);
+                "adminLevel", ERole.ROLE_SUPER_ADMIN.getLevel(), "accountNonLocked", true)).status()).isEqualTo(400);
 
         // users can't raise their own role
         Response selfUpdate = newUser.put("/api/user/current", map("updatePassword", false, "userDto",
-                map("username", "new" + suffix, "password", "ignored", "adminLevel", 4, "accountNonLocked", true)));
+                map("username", "new" + suffix, "password", "ignored", "adminLevel", ERole.ROLE_SUPER_ADMIN.getLevel(), "accountNonLocked", true)));
         assertThat(selfUpdate.status()).isEqualTo(200);
-        assertThat(admin.get("/api/user/" + id).body().get("adminLevel").asInt()).isZero();
+        assertThat(admin.get("/api/user/" + id).body().get("adminLevel").asInt()).isEqualTo(ERole.ROLE_USER.getLevel());
 
         assertThat(admin.put("/api/user/" + id, map("updatePassword", false, "userDto",
-                map("username", "ren" + suffix, "password", "ignored", "adminLevel", 1, "accountNonLocked", true)))
+                map("username", "ren" + suffix, "password", "ignored", "adminLevel", ERole.ROLE_RECIPE_CREATOR.getLevel(), "accountNonLocked", true)))
                 .status()).isEqualTo(200);
-        assertThat(admin.get("/api/user/" + id).body().get("adminLevel").asInt()).isEqualTo(1);
+        assertThat(admin.get("/api/user/" + id).body().get("adminLevel").asInt()).isEqualTo(ERole.ROLE_RECIPE_CREATOR.getLevel());
 
         assertThat(admin.delete("/api/user/" + id).status()).isEqualTo(204);
         assertThat(admin.get("/api/user/" + id).status()).isEqualTo(404);

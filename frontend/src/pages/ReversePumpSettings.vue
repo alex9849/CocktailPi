@@ -11,7 +11,7 @@
         @submit.prevent="onClickSave"
       >
         <div
-          v-if="getUser.adminLevel >= 4"
+          v-if="isSuperAdmin"
           class="row"
         >
           <q-card
@@ -28,7 +28,7 @@
           </q-card>
         </div>
         <div class="row"
-             v-if="v.form.enable.$model && getUser.adminLevel >= 4"
+             v-if="v.form.enable.$model && isSuperAdmin"
         >
           <q-card class="col bg-card-item-group text-card-item-group"
                   flat
@@ -208,7 +208,7 @@ export default {
   computed: {
     ...mapGetters({
       color: 'appearance/getNormalColors',
-      getUser: 'auth/getUser'
+      isSuperAdmin: 'auth/isSuperAdmin'
     }),
     disableForm () {
       return this.saving

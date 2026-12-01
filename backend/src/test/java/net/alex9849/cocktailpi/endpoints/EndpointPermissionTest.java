@@ -40,6 +40,7 @@ class EndpointPermissionTest {
     /** No login required. */
     private static final String PUBLIC = "PUBLIC";
 
+    private static final String CATALOG = "CATALOG";
     private static final String USER = "USER";
     private static final String RECIPE_CREATOR = "RECIPE_CREATOR";
     private static final String PUMP_INGREDIENT_EDITOR = "PUMP_INGREDIENT_EDITOR";
@@ -62,19 +63,19 @@ class EndpointPermissionTest {
             entry("PUT /api/category/{id}", ADMIN),
             entry("DELETE /api/category/{id}", ADMIN),
 
-            entry("PUT /api/cocktail/{recipeId}", AUTHENTICATED),
-            entry("PUT /api/cocktail/{recipeId}/feasibility", AUTHENTICATED),
-            entry("PUT /api/cocktail/tare", AUTHENTICATED),
-            entry("DELETE /api/cocktail/", AUTHENTICATED),
-            entry("POST /api/cocktail/continueproduction", AUTHENTICATED),
+            entry("PUT /api/cocktail/{recipeId}", USER),
+            entry("PUT /api/cocktail/{recipeId}/feasibility", USER),
+            entry("PUT /api/cocktail/tare", USER),
+            entry("DELETE /api/cocktail/", USER),
+            entry("POST /api/cocktail/continueproduction", USER),
 
             entry("GET /api/collection/", AUTHENTICATED),
             entry("GET /api/collection/{id}", AUTHENTICATED),
-            entry("POST /api/collection/", AUTHENTICATED),
-            entry("PUT /api/collection/{id}", AUTHENTICATED),
-            entry("DELETE /api/collection/{id}", AUTHENTICATED),
-            entry("POST /api/collection/{id}/add", AUTHENTICATED),
-            entry("DELETE /api/collection/{id}/{recipeId}", AUTHENTICATED),
+            entry("POST /api/collection/", USER),
+            entry("PUT /api/collection/{id}", USER),
+            entry("DELETE /api/collection/{id}", USER),
+            entry("POST /api/collection/{id}/add", USER),
+            entry("DELETE /api/collection/{id}/{recipeId}", USER),
             entry("GET /api/collection/{id}/image", PUBLIC),
 
             entry("GET /api/eventaction/", SUPER_ADMIN),
@@ -173,7 +174,7 @@ class EndpointPermissionTest {
             entry("DELETE /api/user/{id}", ADMIN)
     );
 
-    private static final List<String> ROLE_ORDER = List.of(USER, RECIPE_CREATOR, PUMP_INGREDIENT_EDITOR, ADMIN, SUPER_ADMIN);
+    private static final List<String> ROLE_ORDER = List.of(CATALOG, USER, RECIPE_CREATOR, PUMP_INGREDIENT_EDITOR, ADMIN, SUPER_ADMIN);
 
     @Autowired
     private RequestMappingHandlerMapping handlerMapping;

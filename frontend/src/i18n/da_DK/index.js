@@ -453,6 +453,7 @@ export default {
         abort_btn_label: 'Afbryd',
         edit_btn_label: 'Rediger',
         roles: {
+          catalog: 'Katalog',
           user: 'Bruger',
           recipe_creator: 'Opskrifts-Opretter',
           pump_ingredient_editor: 'Pumpe-Ingrediens-Redaktør',
