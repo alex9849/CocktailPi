@@ -80,8 +80,9 @@ test('create, edit and delete a recipe via the UI', async ({ page, api }) => {
     await expect(notification(page, 'Recipe updated successfully')).toBeVisible()
     await expect(page.getByRole('main').getByText(renamed, { exact: true }).filter({ visible: true }).first()).toBeVisible()
 
-    // --- delete
-    await page.getByRole('button', { name: 'Delete' }).click()
+    // --- delete (in the overflow menu)
+    await page.getByRole('button', { name: 'More actions' }).click()
+    await page.locator('.q-menu').getByText('Delete', { exact: true }).click()
     const confirm = page.getByRole('dialog').filter({ hasText: 'Are you sure, that you want to delete this recipe?' })
     await confirm.getByRole('button', { name: 'Delete' }).click()
     await expect(notification(page, 'Recipe deleted successfully')).toBeVisible()

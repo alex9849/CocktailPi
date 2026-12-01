@@ -472,7 +472,6 @@ export default {
       edit_btn_label: 'Bearbeiten',
       produce_btn_label: 'Cocktail zubereiten',
       delete_btn_label: 'Löschen',
-      no_glass_label: 'Kein Glas',
       glass_label: '({ml}ml) {glass}',
       no_alc_label: 'Alkoholfrei',
       alc_label: '{val}% vol.',
@@ -482,9 +481,17 @@ export default {
       alcohol_headline: 'Alkoholgehalt',
       ingredients_headline: 'Zutaten',
       category_headline: 'Kategorien',
-      property_last_change: 'Letzte Änderung:',
-      property_recipe_owner: 'Rezeptinhaber:',
-      property_id: 'ID:',
+      more_btn_label: 'Weitere Aktionen',
+      recipe_id: 'Rezept-ID {id}',
+      owner: 'von {name} · aktualisiert am {date}',
+      collections_headline: 'Listen',
+      status_on_pump: 'Bereit',
+      status_by_hand: '{n} von Hand zugeben',
+      status_not_available: 'Zurzeit nicht zubereitbar',
+      status_missing: 'Fehlt: {names}',
+      ingredient_by_hand: 'Von Hand zugeben',
+      ingredient_not_available: 'Nicht verfügbar',
+      not_in_bar: 'nicht in der Bar',
       notifications: {
         recipe_deleted: 'Rezept erfolgreich gelöscht'
       },
@@ -685,6 +692,11 @@ export default {
     }
   },
   component: {
+    recipe_collections_btn: {
+      save: 'Merken',
+      saved: 'Gemerkt',
+      new_collection: 'Neue Liste'
+    },
     show_img_dialog: {
       close_btn_label: 'Schließen'
     },
