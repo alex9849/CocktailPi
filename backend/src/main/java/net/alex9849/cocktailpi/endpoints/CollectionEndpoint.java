@@ -54,10 +54,13 @@ public class CollectionEndpoint {
     }
 
     @RequestMapping(value = "", method = RequestMethod.GET)
-    public ResponseEntity<?> getCollections(@RequestParam(value = "ownerId", required = false) Long ownerId) {
+    public ResponseEntity<?> getCollections(@RequestParam(value = "ownerId", required = false) Long ownerId,
+                                            @RequestParam(value = "containsRecipe", required = false) Long recipeId) {
         List<Collection> collectionList;
         if(ownerId != null) {
             collectionList = collectionService.getCollectionsByOwner(ownerId);
+        } else if(recipeId != null) {
+            collectionList = collectionService.getCollectionsContainingRecipe(recipeId);
         } else {
             collectionList = collectionService.getAll();
         }
