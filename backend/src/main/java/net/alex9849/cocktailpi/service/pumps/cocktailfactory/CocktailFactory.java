@@ -2,6 +2,7 @@ package net.alex9849.cocktailpi.service.pumps.cocktailfactory;
 
 import net.alex9849.cocktailpi.model.LoadCell;
 import net.alex9849.cocktailpi.model.cocktail.CocktailProgress;
+import net.alex9849.cocktailpi.model.cocktail.CocktailProgressStep;
 import net.alex9849.cocktailpi.model.pump.Pump;
 import net.alex9849.cocktailpi.model.pump.RelativeLoadCellReader;
 import net.alex9849.cocktailpi.model.recipe.FeasibleRecipe;
@@ -132,7 +133,7 @@ public class CocktailFactory {
             return generateWorkers((AddIngredientsProductionStep) pStep, pumpsByIngredientId, remainingFillingLevelByPump);
         }
         if(pStep instanceof WrittenInstructionProductionStep wIPStep) {
-            return List.of(new WrittenInstructionProductionStepWorker(this, wIPStep.getMessage()));
+            return List.of(new WrittenInstructionProductionStepWorker(this, wIPStep));
         }
         throw new IllegalStateException("ProductionStepType unknown!");
     }
@@ -161,14 +162,14 @@ public class CocktailFactory {
             }
         }
         if(!manualProductionSteps.isEmpty()) {
-            workers.add(new ManualProductionStepWorker(this, relativeLoadCellReader, manualProductionSteps));
+            workers.add(new ManualProductionStepWorker(this, pStep, relativeLoadCellReader, manualProductionSteps));
         }
         if(!automaticProductionSteps.isEmpty()) {
             List<PumpTimingStepCalculator> stepCalculators = AutomaticProductionStepWorker.splitStepByPowerLimit(pumps,
                     automaticProductionSteps, MINIMAL_PUMP_OPERATION_TIME_IN_MS, MINIMAL_PUMP_BREAK_TIME_IN_MS, remainingFillingLevelByPump, powerLimit);
 
             for(PumpTimingStepCalculator stepCalculator : stepCalculators) {
-                workers.add(new AutomaticProductionStepWorker(this, stepCalculator));
+                workers.add(new AutomaticProductionStepWorker(this, pStep, stepCalculator));
             }
         }
         return workers;
@@ -344,7 +345,44 @@ public class CocktailFactory {
         if(this.currentProductionStepWorker instanceof WrittenInstructionProductionStepWorker worker) {
             cocktailprogress.setWrittenInstruction(worker.getProgress().getMessage());
         }
+        // the steps as the user sees them, each with the workers that execute it (pumping up belongs to none)
+        Map<ProductionStep, List<AbstractProductionStepWorker>> workersByStep = this.productionStepWorkers.stream()
+                .filter(x -> x.getProductionStep() != null)
+                .collect(Collectors.groupingBy(AbstractProductionStepWorker::getProductionStep, LinkedHashMap::new, Collectors.toList()));
+        cocktailprogress.setSteps(workersByStep.entrySet().stream().map(x -> toProgressStep(x.getKey(), x.getValue())).toList());
         return cocktailprogress;
+    }
+
+    private CocktailProgressStep toProgressStep(ProductionStep productionStep, List<AbstractProductionStepWorker> workers) {
+        CocktailProgressStep step = new CocktailProgressStep();
+        if(productionStep instanceof WrittenInstructionProductionStep wIPStep) {
+            step.setType(CocktailProgressStep.Type.WRITTEN_INSTRUCTION);
+            step.setMessage(wIPStep.getMessage());
+        } else {
+            step.setType(CocktailProgressStep.Type.ADD_INGREDIENTS);
+            List<ProductionStepIngredient> manualIngredients = new ArrayList<>();
+            List<ProductionStepIngredient> automaticIngredients = new ArrayList<>();
+            for(AbstractProductionStepWorker worker : workers) {
+                if(worker instanceof ManualProductionStepWorker manualWorker) {
+                    manualIngredients.addAll(manualWorker.getIngredients());
+                }
+            }
+            for(ProductionStepIngredient psi : ((AddIngredientsProductionStep) productionStep).getStepIngredients()) {
+                if(psi.getAmount() >= 1 && !manualIngredients.contains(psi)) {
+                    automaticIngredients.add(psi);
+                }
+            }
+            step.setManualIngredients(manualIngredients);
+            step.setAutomaticIngredients(automaticIngredients);
+        }
+        if(this.state == CocktailProgress.State.FINISHED || workers.stream().allMatch(AbstractProductionStepWorker::isFinished)) {
+            step.setState(CocktailProgressStep.State.DONE);
+        } else if(workers.contains(this.currentProductionStepWorker)) {
+            step.setState(CocktailProgressStep.State.CURRENT);
+        } else {
+            step.setState(CocktailProgressStep.State.UPCOMING);
+        }
+        return step;
     }
 
     private int getProgressInPercent() {
