@@ -238,6 +238,26 @@ class CocktailFactoryTest {
         assertThat(workers(factory).get(1).isStarted()).isFalse();
     }
 
+    /**
+     * Regression: a continue that arrived during the 300 ms pause before a manual step was ignored,
+     * so the order waited forever once the step had started.
+     */
+    @Test
+    void continuingBetweenTwoStepsFinishesTheNextStepOnceItStarts() throws Exception {
+        CocktailFactory factory = new CocktailFactory(feasible(instruction("Shake"), instruction("Serve")),
+                null, Set.of(), null);
+        factory.makeCocktail();
+        Thread finishingStep = new Thread(factory::continueProduction); // runs the 300 ms pause
+
+        finishingStep.start();
+        Thread.sleep(100);
+        assertThat(workers(factory).get(1).isStarted()).isFalse();
+        factory.continueProduction();
+        finishingStep.join(2000);
+
+        assertThat(factory.isFinished()).isTrue();
+    }
+
     @Test
     void neededAmountIsSummedUpPerIngredientOverAllSteps() {
         AutomatedIngredient juice = automated("Juice");
