@@ -15,7 +15,7 @@ import java.util.Set;
 public class PumpUpProductionStepWorker extends AbstractPumpingProductionStepWorker {
 
     public PumpUpProductionStepWorker(CocktailFactory cocktailFactory, Set<Pump> requiredPumps) {
-        super(cocktailFactory);
+        super(cocktailFactory, null);
         Set<PumpPhase> pumpPhases = new HashSet<>();
         Map<StepperPump, Long> steppersToSteps = new HashMap<>();
         Map<Valve, Long> valvesToGrams = new HashMap<>();

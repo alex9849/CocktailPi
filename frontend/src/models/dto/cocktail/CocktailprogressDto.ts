@@ -10,11 +10,22 @@ declare module 'CocktailProgressDto/Response' {
     state: CocktailProgressState.State;
     currentIngredientsToAddManually: ProductionStepIngredientDtoResponse.Detailed[];
     writtenInstruction: string;
+    loadCellValue: number;
+    showLoadCellValue: boolean;
+    steps: Step[];
+  }
+
+  export interface Step {
+    type: 'ADD_INGREDIENTS' | 'WRITTEN_INSTRUCTION';
+    state: 'DONE' | 'CURRENT' | 'UPCOMING';
+    automaticIngredients: ProductionStepIngredientDtoResponse.Detailed[];
+    manualIngredients: ProductionStepIngredientDtoResponse.Detailed[];
+    message: string;
   }
 }
 
 declare module 'CocktailProgressState' {
   export enum State {
-    RUNNING, MANUAL_INGREDIENT_ADD, MANUAL_ACTION_REQUIRED, CANCELLED, FINISHED, READY_TO_START
+    RUNNING, MANUAL_INGREDIENT_ADD, MANUAL_ACTION_REQUIRED, CANCELLED, FINISHED, ERROR, READY_TO_START
   }
 }

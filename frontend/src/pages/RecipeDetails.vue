@@ -328,9 +328,6 @@ export default {
         name: 'recipedetails',
         params: { id: this.$route.params.id }
       })
-        .then(() => {
-          this.$store.commit('cocktailProgress/setShowProgressDialog', true)
-        })
     },
     async deleteRecipe () {
       this.deleting = true

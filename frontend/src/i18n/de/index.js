@@ -464,10 +464,8 @@ export default {
       no_data_msg: 'Keine Rezepte gefunden!'
     },
     simple_cocktail_progress: {
-      headline: 'Aktuelle Bestellung',
-      producing: 'Wird hergestellt:',
       no_cocktail_in_progress: 'Aktuell wird kein Cocktail zubereitet!',
-      go_back_btn_label: '<< Zurück',
+      back_btn_label: 'Zurück',
       cancel_btn_label: 'Bestellung abbrechen'
     },
     recipe_details: {
@@ -793,6 +791,7 @@ export default {
       alc_content_range: '{min} - {max}% Alkoholgehalt'
     },
     make_cocktail_dialog: {
+      previous_cocktail_finishing_msg: 'Der vorherige Cocktail wird noch abgeschlossen. Bitte versuchen Sie es in ein paar Sekunden erneut.',
       headline: 'Cocktail bestellen',
       order_btn_label: 'COCKTAIL HERSTELLEN ({nr} ml)',
       price_value: 'Herstellungspreis: {price}',
@@ -1215,16 +1214,38 @@ export default {
         }
       }
     },
-    circular_cocktail_progress: {
-      headline: 'Derzeit hergestellter Cocktail',
-      no_cocktail_msg: 'Derzeit wird kein Cocktail hergestellt!<br>' +
-        "Gehen Sie zu 'Meine Rezepte' oder 'Cocktails', um einen Cocktail zu bestellen.",
-      close_btn_label: 'Schließen'
+    cocktail_progress_toast: {
+      region_label: 'Cocktail-Fortschritt',
+      show_details_label: 'Details anzeigen',
+      minimize_btn_label: 'Minimieren',
+      expand_btn_label: 'Fortschritt anzeigen',
+      close_btn_label: 'Schließen',
+      state: {
+        running: 'Cocktail wird zubereitet',
+        manual_ingredient_add: 'Von Hand hinzufügen',
+        manual_action_required: 'Aktion nötig',
+        finished: 'Cocktail ist fertig',
+        cancelled: 'Herstellung abgebrochen',
+        error: 'Herstellung fehlgeschlagen'
+      },
+      cta_btn_label: 'Anzeigen'
     },
-    cocktail_production_manual_step_card: {
+    cocktail_progress_dialog: {
+      headline: 'Derzeit hergestellter Cocktail',
+      close_btn_label: 'Schließen',
+      show_recipe_btn_label: 'Rezept anzeigen',
+      cancel_btn_label: 'Abbrechen',
       continue_btn_label: 'Fortsetzen',
-      add_ingredient_headline: "Bitte fügen Sie die folgenden Zutaten manuell hinzu und klicken Sie auf 'Fortsetzen':",
-      tare_btn_label: 'Tarieren'
+      tare_btn_label: 'Tarieren',
+      automatic_label: 'Wird automatisch hinzugefügt',
+      manual_label: 'Von Hand hinzufügen',
+      instruction_label: 'Anleitung',
+      scale_label: 'Waage',
+      error_hint: 'Prüfen Sie Pumpen und Zutaten und versuchen Sie es dann erneut.',
+      scale_over: '{over} g zu viel',
+      steps_done: '{n} Schritt erledigt | {n} Schritte erledigt',
+      steps_more: 'Noch {n} Schritt | Noch {n} Schritte',
+      scale_target: 'von {target} g'
     },
     donation_disclaimer: {
       headline: 'Deine Unterstützung wird benötigt!',

@@ -2,6 +2,7 @@ package net.alex9849.cocktailpi.payload.dto.cocktail;
 
 import lombok.*;
 import net.alex9849.cocktailpi.model.cocktail.CocktailProgress;
+import net.alex9849.cocktailpi.model.cocktail.CocktailProgressStep;
 import net.alex9849.cocktailpi.payload.dto.recipe.RecipeDto;
 import net.alex9849.cocktailpi.payload.dto.recipe.productionstep.ProductionStepIngredientDto;
 
@@ -17,6 +18,7 @@ public class CocktailProgressDto {
     public interface WrittenInstruction { String getWrittenInstruction(); }
     public interface LoadCellValue { long getLoadCellValue(); }
     public interface ShowLoadCellValue { boolean isShowLoadCellValue(); }
+    public interface Steps { List<Response.Step> getSteps(); }
 
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -24,7 +26,7 @@ public class CocktailProgressDto {
 
         @Getter @Setter @EqualsAndHashCode
         public static class Detailed implements Recipe, Progress, State, CurrentIngredientsToAddManually, WrittenInstruction,
-                LoadCellValue, ShowLoadCellValue {
+                LoadCellValue, ShowLoadCellValue, Steps {
             RecipeDto.Response.SearchResult recipe;
             int progress;
             long userId;
@@ -33,6 +35,7 @@ public class CocktailProgressDto {
             String writtenInstruction;
             long loadCellValue;
             boolean showLoadCellValue;
+            List<Step> steps;
 
             public Detailed(CocktailProgress cocktailprogress) {
                 this.progress = cocktailprogress.getProgress();
@@ -53,6 +56,33 @@ public class CocktailProgressDto {
                 }
                 if(cocktailprogress.getUser() != null) {
                     this.userId = cocktailprogress.getUser().getId();
+                }
+                if(cocktailprogress.getSteps() != null) {
+                    this.steps = cocktailprogress.getSteps().stream().map(Step::new).toList();
+                }
+            }
+        }
+
+        /** A production step of the cocktail that is being produced, with its state (done, current, upcoming). */
+        @Getter @Setter @EqualsAndHashCode
+        public static class Step {
+            CocktailProgressStep.Type type;
+            CocktailProgressStep.State state;
+            List<ProductionStepIngredientDto.Response.Detailed> automaticIngredients;
+            List<ProductionStepIngredientDto.Response.Detailed> manualIngredients;
+            String message;
+
+            public Step(CocktailProgressStep step) {
+                this.type = step.getType();
+                this.state = step.getState();
+                this.message = step.getMessage();
+                if(step.getAutomaticIngredients() != null) {
+                    this.automaticIngredients = step.getAutomaticIngredients().stream()
+                            .map(ProductionStepIngredientDto.Response.Detailed::new).toList();
+                }
+                if(step.getManualIngredients() != null) {
+                    this.manualIngredients = step.getManualIngredients().stream()
+                            .map(ProductionStepIngredientDto.Response.Detailed::new).toList();
                 }
             }
         }

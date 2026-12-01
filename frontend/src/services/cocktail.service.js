@@ -9,7 +9,8 @@ class CocktailService {
       isIngredient
     }
     params = JsUtils.cleanObject(params)
-    return axios.put(API_PATH + String(recipeId), orderConfig, { params })
+    // errors are shown by the caller (CMakeCocktailDialog), which explains a machine that is still busy
+    return axios.put(API_PATH + String(recipeId), orderConfig, { params, onErrorNotify: false })
   }
 
   checkFeasibility (recipeId, orderConfig, isIngredient = false) {

@@ -381,10 +381,8 @@ export default {
       no_data_msg: 'Ingen opskrifter fundet!'
     },
     simple_cocktail_progress: {
-      headline: 'Nuværende ordre',
-      producing: 'Producerer:',
       no_cocktail_in_progress: 'Der forberedes ingen cocktail i øjeblikket!',
-      go_back_btn_label: '<< Gå tilbage',
+      back_btn_label: 'Tilbage',
       cancel_btn_label: 'Annuller ordre'
     },
     recipe_details: {
@@ -645,6 +643,7 @@ export default {
       alc_content_range: '{min} - {max}% alkoholindhold'
     },
     make_cocktail_dialog: {
+      previous_cocktail_finishing_msg: 'Den forrige cocktail er ved at blive afsluttet. Prøv igen om et par sekunder.',
       headline: 'Bestil Cocktail',
       order_btn_label: 'LAV COCKTAIL ({nr} ml)',
       price_value: 'Pris: {price}',
@@ -1011,16 +1010,38 @@ export default {
         }
       }
     },
-    circular_cocktail_progress: {
-      headline: 'Nuværende fremstillet cocktail',
-      no_cocktail_msg: 'I øjeblikket bliver der ikke fremstillet nogen cocktail!<br>' +
-        'Gå til "Mine opskrifter" eller "Offentlige opskrifter" for at bestille en.',
-      close_btn_label: 'Luk'
+    cocktail_progress_toast: {
+      region_label: 'Cocktailens fremskridt',
+      show_details_label: 'Vis detaljer',
+      minimize_btn_label: 'Minimer',
+      expand_btn_label: 'Vis fremskridt',
+      close_btn_label: 'Luk',
+      state: {
+        running: 'Cocktailen bliver fremstillet',
+        manual_ingredient_add: 'Tilføj manuelt',
+        manual_action_required: 'Handling påkrævet',
+        finished: 'Cocktailen er klar',
+        cancelled: 'Fremstilling annulleret',
+        error: 'Fremstilling mislykkedes'
+      },
+      cta_btn_label: 'Vis'
     },
-    cocktail_production_manual_step_card: {
+    cocktail_progress_dialog: {
+      headline: 'Nuværende fremstillet cocktail',
+      close_btn_label: 'Luk',
+      show_recipe_btn_label: 'Vis opskrift',
+      cancel_btn_label: 'Annuller',
       continue_btn_label: 'Fortsæt',
-      add_ingredient_headline: 'Tilføj venligst følgende ingredienser manuelt og klik på "fortsæt":',
-      tare_btn_label: 'Tarér'
+      tare_btn_label: 'Tarér',
+      automatic_label: 'Tilføjes automatisk',
+      manual_label: 'Tilføj manuelt',
+      instruction_label: 'Vejledning',
+      scale_label: 'Vægt',
+      error_hint: 'Kontrollér pumper og ingredienser, og prøv igen.',
+      scale_over: '{over} g for meget',
+      steps_done: '{n} trin fuldført | {n} trin fuldført',
+      steps_more: '{n} trin mere | {n} trin mere',
+      scale_target: 'af {target} g'
     },
     donation_disclaimer: {
       headline: 'Din støtte er nødvendig!',

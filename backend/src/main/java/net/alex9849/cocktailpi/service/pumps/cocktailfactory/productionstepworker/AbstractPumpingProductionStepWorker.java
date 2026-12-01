@@ -3,6 +3,7 @@ package net.alex9849.cocktailpi.service.pumps.cocktailfactory.productionstepwork
 import com.pi4j.exception.Pi4JException;
 import net.alex9849.cocktailpi.config.seed.SeedDataInserter;
 import net.alex9849.cocktailpi.model.pump.*;
+import net.alex9849.cocktailpi.model.recipe.productionstep.ProductionStep;
 import net.alex9849.cocktailpi.service.pumps.cocktailfactory.CocktailFactory;
 import net.alex9849.cocktailpi.service.pumps.cocktailfactory.PumpPhase;
 import net.alex9849.motorlib.motor.AcceleratingStepper;
@@ -30,8 +31,8 @@ public abstract class AbstractPumpingProductionStepWorker extends AbstractProduc
     private long startTime;
     private long endTime;
 
-    public AbstractPumpingProductionStepWorker(CocktailFactory cocktailFactory) {
-        super(cocktailFactory);
+    public AbstractPumpingProductionStepWorker(CocktailFactory cocktailFactory, ProductionStep productionStep) {
+        super(cocktailFactory, productionStep);
         this.scheduler = Executors.newSingleThreadScheduledExecutor();
         this.requiredWorkTime = 0;
         this.usedPumps = new HashSet<>();
