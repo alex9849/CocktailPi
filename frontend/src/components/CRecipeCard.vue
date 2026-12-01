@@ -6,7 +6,7 @@
   >
     <q-card-section class="full-height q-pa-sm">
       <div class="row full-height">
-        <div class="col-12 row">
+        <div class="col-12 row recipe-card__body">
           <div class="col-12 col-xsm-4 col-sm-4 col-md-4 col-lg-3 flex">
             <div class="relative-position full-height full-width">
               <div class="absolute-top-left" style="z-index: 1">
@@ -26,16 +26,17 @@
               <q-img
                 v-else
                 :ratio="16 / 9"
-                class="rounded-borders full-height"
+                fit="contain"
+                class="rounded-borders full-height bg-grey-6"
                 placeholder-src="~@/assets/cocktail-solid.png"
                 src="~@/assets/cocktail-solid.png"
               />
             </div>
           </div>
-          <div class="col-12 col-xsm-8 col-sm-8 col-md-8 col-lg-9 q-pl-xsm-sm q-pt-xsm-none q-pt-sm flex column">
+          <div class="col-12 col-xsm-8 col-sm-8 col-md-8 col-lg-9 q-pl-xsm-sm q-pt-xsm-none q-pt-sm flex column no-wrap">
             <div class="row">
               <div class="col-12 row justify-around">
-                <div class="col">
+                <div class="col recipe-card__name">
                   <p class="text-h5">
                     <slot name="headline">
                       <b>{{ recipe.name }}</b>
@@ -56,7 +57,7 @@
                 </div>
               </div>
 
-              <div class="col-12 dotted-overflow-2 row" v-if="showIngredients" style="margin-top: 10px">
+              <div class="col-12 dotted-overflow-2 row recipe-card__chips" v-if="showIngredients" style="margin-top: 10px">
                 <q-chip
                   v-for="ingredient in recipe.ingredients"
                   :key="ingredient.id"
