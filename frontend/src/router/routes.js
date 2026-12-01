@@ -33,6 +33,7 @@ function redirectIfAuthenticated (to) {
 
 // meta.reqLevel: minimum admin level (see models/Role.js).
 // Keep in sync with the menu in layouts/FullLayout.vue. Checked in router/index.js.
+// meta.eventModeRedirect: the route is locked during the event mode (for non-admins) and redirects there.
 const routes = [
   {
     path: '/',
@@ -60,11 +61,13 @@ const routes = [
           }, {
             path: 'collection/own',
             component: () => import('@/pages/Collections.vue'),
-            name: 'collections'
+            name: 'collections',
+            meta: { eventModeRedirect: 'publicrecipes' }
           }, {
             path: 'collection/:id',
             component: () => import('@/pages/Collection.vue'),
-            name: 'collection'
+            name: 'collection',
+            meta: { eventModeRedirect: 'publicrecipes' }
           }, {
             path: 'user/profile',
             component: () => import('@/pages/UserEditor.vue'),
@@ -78,7 +81,7 @@ const routes = [
             path: 'recipe/own',
             component: () => import('@/pages/RecipesOwn.vue'),
             name: 'myrecipes',
-            meta: { reqLevel: Role.RECIPE_CREATOR }
+            meta: { reqLevel: Role.RECIPE_CREATOR, eventModeRedirect: 'publicrecipes' }
           }, {
             path: 'recipe/public',
             component: () => import('@/pages/RecipesPublic.vue'),
@@ -87,7 +90,7 @@ const routes = [
             path: 'recipe/ingredients',
             component: () => import('@/pages/IngredientRecipes.vue'),
             name: 'ingredientrecipes',
-            meta: { reqLevel: Role.USER }
+            meta: { reqLevel: Role.USER, eventModeRedirect: 'publicrecipes' }
           }, {
             path: 'recipe/public/category/:cid',
             component: () => import('@/pages/RecipesPublic.vue'),
@@ -215,11 +218,13 @@ const routes = [
           children: [{
             path: 'collection',
             component: () => import('@/pages/SimpleCollections.vue'),
-            name: 'simplecollections'
+            name: 'simplecollections',
+            meta: { eventModeRedirect: 'simplerecipes' }
           }, {
             path: 'collection/:collectionId',
             component: () => import('@/pages/SimpleCollection.vue'),
-            name: 'simplecollection'
+            name: 'simplecollection',
+            meta: { eventModeRedirect: 'simplerecipes' }
           }, {
             path: 'recipe',
             component: () => import('@/pages/SimpleRecipes.vue'),
@@ -228,7 +233,7 @@ const routes = [
             path: 'recipe/ingredients',
             component: () => import('@/pages/SimpleIngredientRecipes.vue'),
             name: 'simpleingredientrecipes',
-            meta: { reqLevel: Role.USER }
+            meta: { reqLevel: Role.USER, eventModeRedirect: 'simplerecipes' }
           }, {
             path: 'orderprogress',
             component: () => import('@/pages/SimpleOrderProgress.vue'),

@@ -151,6 +151,7 @@ class EndpointPermissionTest {
             entry("GET /api/system/settings/global", AUTHENTICATED),
             entry("GET /api/system/settings/defaultfilter", AUTHENTICATED),
             entry("PUT /api/system/settings/defaultfilter", ADMIN),
+            entry("PUT /api/system/settings/eventmode", ADMIN),
             entry("PUT /api/system/settings/donated", AUTHENTICATED),
             entry("PUT /api/system/settings/sawdonationdisclaimer", AUTHENTICATED),
             entry("GET /api/system/settings/i2c", ADMIN),

@@ -34,11 +34,12 @@
           v-close-popup
         />
       </div>
-      <div class="col scroll">
+      <div class="col scroll od-scroll">
         <!-- phones: one column, the order button sticks to the bottom; wide screens: picture, amount and order button
              on the left (sticky), the details on the right -->
         <div class="od-layout" :style="layoutStyle">
-          <div class="od-left" :style="twoColumns && { width: leftWidth + 'px' }">
+          <div class="od-left" :style="leftStyle">
+            <q-resize-observer v-if="twoColumns" @resize="leftHeight = $event.height" />
             <q-img v-if="twoColumns" :src="imageUrl" :ratio="16/9" no-spinner class="rounded-borders" />
             <c-make-cocktail-dialog-amount-to-produce
               v-model="v.amountToProduce.$model"
@@ -162,6 +163,7 @@ export default {
   data () {
     return {
       amountToProduce: '',
+      leftHeight: 0,
       dispensingAreaEmpty: false,
       feasibilityReportValid: false,
       feasibilityReport: {
@@ -324,14 +326,25 @@ export default {
       const byHeight = (this.$q.screen.height - 222) * 16 / 9
       return Math.round(Math.max(260, Math.min(byWidth, byHeight, 820)))
     },
-    // wide screens: the left column is centred vertically, the details start at the same height
+    // wide screens: both columns are centred vertically together (CSS); content taller than the screen starts right
+    // below the close button
     layoutStyle () {
       if (!this.twoColumns) {
         return null
       }
-      const leftHeight = this.leftWidth * 9 / 16 + (this.large ? 164 : 156)
-      const top = Math.max(16, Math.round((this.$q.screen.height - leftHeight) / 2))
-      return { maxWidth: this.contentMaxWidth + 'px', padding: top + 'px 64px 16px 16px' }
+      return { maxWidth: this.contentMaxWidth + 'px', '--od-top': this.topSpace + 'px' }
+    },
+    // room for the close button above the content
+    topSpace () {
+      return this.large ? 64 : 56
+    },
+    // picture and order button stay vertically centred on the screen, also next to long recipes
+    leftStyle () {
+      if (!this.twoColumns) {
+        return null
+      }
+      const top = Math.max(this.topSpace, Math.round((this.$q.screen.height - this.leftHeight) / 2))
+      return { width: this.leftWidth + 'px', top: top + 'px' }
     },
     surface () {
       return this.simple
@@ -413,11 +426,19 @@ export default {
   border-top: 1px solid rgba(127, 127, 127, 0.35);
   z-index: 1;
 }
+.od-wide .od-scroll {
+  display: flex;
+  flex-direction: column;
+}
 .od-wide .od-layout {
   flex-direction: row;
+  flex-shrink: 0;
   align-items: flex-start;
   gap: 24px;
-  margin: 0 auto;
+  width: 100%;
+  min-height: 0;
+  margin: auto;
+  padding: var(--od-top) 64px 16px 16px;
 }
 .od-wide .od-left {
   display: flex;
@@ -425,7 +446,6 @@ export default {
   flex: none;
   gap: 12px;
   position: sticky;
-  top: 16px;
 }
 .od-wide .od-order {
   position: static;

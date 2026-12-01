@@ -22,6 +22,11 @@ class SystemService {
       .then(response => response.data)
   }
 
+  setEventMode (collectionId) {
+    return axios.put(API_PATH + 'settings/eventmode', JSON.stringify(collectionId),
+      { headers: { 'Content-Type': 'application/json' } })
+  }
+
   getAppearanceSettings () {
     return axios.get(API_PATH + 'settings/appearance')
       .then(response => response.data)

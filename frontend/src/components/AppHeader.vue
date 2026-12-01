@@ -14,6 +14,20 @@
         {{ getProjectName }}
       </q-toolbar-title>
 
+      <!-- admins are exempt from the event mode: remind them that the others only see its collection -->
+      <q-chip
+        v-if="eventMode && isAdmin"
+        clickable
+        outline
+        :icon="mdiPartyPopper"
+        :label="$q.screen.gt.xs ? $t('header.event_mode_chip', { name: eventMode.collectionName }) : undefined"
+        class="text-header"
+        style="max-width: 320px"
+        data-test="event-mode-chip"
+        @click="$router.push({ name: 'systemmanagement' })"
+      >
+        <q-tooltip>{{ $t('header.event_mode_tooltip', { name: eventMode.collectionName }) }}</q-tooltip>
+      </q-chip>
       <div>
         <q-btn-dropdown
           size="md"
@@ -96,7 +110,7 @@
 
 <script>
 import { mapGetters, mapMutations } from 'vuex'
-import { mdiAccountBox, mdiReload, mdiAlert, mdiPower, mdiGlassCocktail, mdiAccountSwitchOutline } from '@mdi/js'
+import { mdiAccountBox, mdiReload, mdiAlert, mdiPower, mdiGlassCocktail, mdiAccountSwitchOutline, mdiPartyPopper } from '@mdi/js'
 import CLoginCard from '@/components/CLoginCard.vue'
 import { logback } from '@/mixins/logback.js'
 
@@ -169,7 +183,8 @@ export default {
       isDefaultUserSession: 'auth/isDefaultUserSession',
       isAdmin: 'auth/isAdmin',
       colors: 'appearance/getNormalColors',
-      getProjectName: 'common/getProjectName'
+      getProjectName: 'common/getProjectName',
+      eventMode: 'common/getEventMode'
     }),
     username () {
       if (this.isLoggedIn) {
@@ -185,7 +200,8 @@ export default {
       mdiAlert,
       mdiGlassCocktail,
       mdiReload,
-      mdiAccountSwitchOutline
+      mdiAccountSwitchOutline,
+      mdiPartyPopper
     }
   }
 }
