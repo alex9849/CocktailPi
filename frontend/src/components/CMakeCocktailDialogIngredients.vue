@@ -40,14 +40,27 @@
           </template>
         </c-ingredient-selector>
         <template v-else>
-          <q-item-label class="ellipsis" :class="large ? 'text-h6' : 'text-body1'" style="line-height: 1.3">
-            <!-- a chosen group member shows what it replaces: "Vodka → Absolut Vodka" -->
-            <template v-if="row.group">
-              <span style="opacity: 0.75">{{ row.group.ingredientGroup.name }}</span>
-              <q-icon :name="mdiArrowRight" size="18px" class="q-mx-xs" style="opacity: 0.75" />
-            </template>
-            {{ row.ingredient.name }}
-          </q-item-label>
+          <div class="row no-wrap items-center full-width">
+            <q-item-label class="ellipsis" :class="large ? 'text-h6' : 'text-body1'" style="line-height: 1.3; min-width: 0">
+              <!-- a chosen group member shows what it replaces: "Vodka → Absolut Vodka" -->
+              <template v-if="row.group">
+                <span style="opacity: 0.75">{{ row.group.ingredientGroup.name }}</span>
+                <q-icon :name="mdiArrowRight" size="18px" class="q-mx-xs" style="opacity: 0.75" />
+              </template>
+              {{ row.ingredient.name }}
+            </q-item-label>
+            <q-btn
+              v-if="row.group"
+              flat
+              round
+              dense
+              class="q-ml-xs"
+              style="flex: none"
+              :icon="mdiPencil"
+              :aria-label="$t('component.make_cocktail_dialog.ingredient.change', { name: row.group.ingredientGroup.name })"
+              @click="editingGroupId = row.group.ingredientGroup.id"
+            />
+          </div>
           <q-item-label v-if="row.caption" caption :class="{ 'text-weight-bold': row.problemClass }" style="color: inherit; opacity: 0.85">
             {{ row.caption }}
           </q-item-label>
@@ -58,15 +71,6 @@
           <span class="text-weight-bold" :class="large ? 'text-h6' : 'text-body1'">
             {{ row.amountRequired }} {{ row.ingredient.unit }}
           </span>
-          <q-btn
-            v-if="row.group?.selectedReplacement && editingGroupId !== row.group.ingredientGroup.id"
-            flat
-            round
-            dense
-            :icon="mdiPencil"
-            :aria-label="$t('component.make_cocktail_dialog.ingredient.change', { name: row.group.ingredientGroup.name })"
-            @click="editingGroupId = row.group.ingredientGroup.id"
-          />
           <q-btn
             v-if="row.amountMissing > 0 && refillPumps(row.ingredient).length"
             unelevated

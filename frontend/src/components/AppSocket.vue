@@ -52,6 +52,15 @@ export default {
           return
         }
         vm.invalidateCachedRecipes()
+      } else if (infoMessage.body === 'INVALIDATE_GLOBAL_SETTINGS') {
+        vm.invalidateCachedRecipes()
+        vm.$store.dispatch('category/fetchCategories')
+        vm.$store.dispatch('common/fetchGlobalSettings').then(() => {
+          const redirect = vm.$route.meta.eventModeRedirect
+          if (redirect && vm.$store.getters['common/isEventModeRestricted']) {
+            vm.$router.replace({ name: redirect })
+          }
+        })
       }
     }, false)
   },

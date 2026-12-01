@@ -6,6 +6,7 @@ import net.alex9849.cocktailpi.model.user.User;
 import net.alex9849.cocktailpi.payload.dto.user.UserDto;
 import net.alex9849.cocktailpi.repository.UserRepository;
 import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -33,6 +34,10 @@ public class UserService {
 
     @Autowired
     DefaultUserService defaultUserService;
+
+    // Not available in the user CLI (needs the websocket), which never deletes users
+    @Autowired
+    ObjectProvider<EventModeService> eventModeService;
 
     @PostConstruct
     public void postConstruct() {
@@ -116,6 +121,7 @@ public class UserService {
             throw new IllegalArgumentException("The admin-user can't be deleted in demo-mode!");
         }
         defaultUserService.onUserDeleted(id);
+        eventModeService.ifAvailable(x -> x.onUserDeleted(id));
         userRepository.delete(id);
     }
 

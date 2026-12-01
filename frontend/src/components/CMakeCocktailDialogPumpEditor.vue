@@ -34,7 +34,7 @@
         </div>
         <div class="row items-start" style="gap: 8px; margin-top: 10px">
           <c-ingredient-selector
-            style="flex: 1 1 220px; min-width: 0"
+            style="flex: 2 1 220px; min-width: 0"
             outlined
             dense
             clearable
@@ -55,7 +55,7 @@
               </q-item-label>
             </template>
           </c-ingredient-selector>
-          <div class="row no-wrap" style="gap: 8px; flex: 1 0 220px; max-width: 280px">
+          <div class="row no-wrap" style="gap: 8px; flex: 1 0 220px">
             <q-input
               class="col"
               outlined

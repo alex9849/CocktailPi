@@ -18,7 +18,14 @@ public class CategoryService {
     @Autowired
     private CategoryRepository categoryRepository;
 
+    @Autowired
+    private EventModeService eventModeService;
+
+    /** In the event mode only the categories of the menu's recipes, for everyone below admin. */
     public List<Category> getAllCategories() {
+        if (eventModeService.isRestricted()) {
+            return categoryRepository.findInCollection(eventModeService.getCollectionId().orElseThrow());
+        }
         return categoryRepository.findAll();
     }
 

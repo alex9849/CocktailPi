@@ -101,6 +101,9 @@ public class SystemService {
     private AuthService authService;
 
     @Autowired
+    private EventModeService eventModeService;
+
+    @Autowired
     private org.springframework.core.env.Environment environment;
 
     public void shutdown(boolean isRestart) throws IOException {
@@ -170,6 +173,12 @@ public class SystemService {
         donationSettings.setShowDisclaimer(showDonationDisclaimer);
         donationSettings.setDisclaimerDelay(60000);
         globalSettings.setDonation(donationSettings);
+        eventModeService.getCollection().ifPresent(collection -> {
+            GlobalSettings.EventMode eventMode = new GlobalSettings.EventMode();
+            eventMode.setCollectionId(collection.getId());
+            eventMode.setCollectionName(collection.getName());
+            globalSettings.setEventMode(eventMode);
+        });
         return globalSettings;
     }
 

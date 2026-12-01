@@ -1,126 +1,112 @@
 <template>
-  <q-card
-    bordered
-    class="bg-card-body text-card-body"
-  >
-    <q-card-section
-      class="q-col-gutter-md"
+  <!-- next to the shutdown button; a found update or a running update gets its own line -->
+  <div :class="isUpdateRunning || updateCandidate ? 'col-12' : 'col-auto'">
+    <div
+      class="column items-center q-gutter-sm"
       v-if="!isUpdateRunning && !updateCandidate"
     >
-      <div class="row justify-center">
-        <div class="col-auto">
-          <q-btn
-            size="xl"
-            no-caps
-            dense
-            color="info"
-            :icon="mdiUpdate()"
-            label="Check for update"
-            @click="onCheckUpdate"
-            :loading="searchUpdate"
-          />
-        </div>
+      <div>
+        <q-btn
+          size="xl"
+          no-caps
+          dense
+          color="info"
+          :icon="mdiUpdate()"
+          label="Check for update"
+          @click="onCheckUpdate"
+          :loading="searchUpdate"
+        />
       </div>
-      <div
+      <q-banner
         v-if="errorMsg"
+        rounded
+        class="bg-negative text-white text-weight-bold"
+      >
+        {{ errorMsg }}
+      </q-banner>
+    </div>
+    <q-card
+      v-if="!isUpdateRunning && updateCandidate"
+      class="bg-card-item-group text-card-item-group full-height text-center"
+      :dark="color.cardItemGroupDark"
+      flat
+      bordered
+    >
+      <q-card-section
+        v-if="updateCandidate.updateAvailable"
         class="row justify-center"
       >
-        <q-banner
-          rounded
-          class="bg-negative text-white text-weight-bold"
-        >
-          {{ errorMsg }}
-        </q-banner>
-      </div>
-    </q-card-section>
-    <q-card-section
-      v-if="!isUpdateRunning && updateCandidate"
-    >
-      <q-card
-        class="bg-card-item-group text-card-item-group full-height text-center"
-        :dark="color.cardItemGroupDark"
-        flat
-        bordered
-      >
-        <q-card-section
-          v-if="updateCandidate.updateAvailable"
-          class="row justify-center"
-        >
-          <div class="col-12 col-sm-10 col-md-8 col-lg-6">
-            <div class="row items-center justify-center q-col-gutter-md">
-              <div class="col-12 col-md-6">
-                <h6>Update available:</h6>
-                <p
-                  class="text-subtitle2"
-                >
-                  v{{ updateCandidate.currentVersion }} -> v{{ updateCandidate.newestVersion }}
-                </p>
-              </div>
-              <div class="col-12 col-md-6">
-                <q-btn
-                  :loading="requestPerformUpdate"
-                  size="xl"
-                  no-caps
-                  dense
-                  color="info"
-                  :icon="mdiUpdate()"
-                  label="Perform update"
-                  @click="onPerformUpdate"
-                />
-              </div>
+        <div class="col-12 col-sm-10 col-md-8 col-lg-6">
+          <div class="row items-center justify-center q-col-gutter-md">
+            <div class="col-12 col-md-6">
+              <h6>Update available:</h6>
+              <p
+                class="text-subtitle2"
+              >
+                v{{ updateCandidate.currentVersion }} -> v{{ updateCandidate.newestVersion }}
+              </p>
+            </div>
+            <div class="col-12 col-md-6">
+              <q-btn
+                :loading="requestPerformUpdate"
+                size="xl"
+                no-caps
+                dense
+                color="info"
+                :icon="mdiUpdate()"
+                label="Perform update"
+                @click="onPerformUpdate"
+              />
             </div>
           </div>
-        </q-card-section>
-        <q-card-section
-          v-else
-        >
-          <p
-            class="text-weight-medium"
-          >
-            No update available! You are using the newest version. :)
-          </p>
-        </q-card-section>
-      </q-card>
-    </q-card-section>
-    <q-card-section
-      v-if="isUpdateRunning"
-    >
-      <q-card
-        class="bg-card-item-group text-card-item-group full-height"
-        :dark="color.cardItemGroupDark"
-        flat
-        bordered
+        </div>
+      </q-card-section>
+      <q-card-section
+        v-else
       >
-        <q-card-section
-          class="row q-col-gutter-md"
+        <p
+          class="text-weight-medium"
         >
-          <div class="col-all text-center q-gutter-sm">
-            <p class="text-h5">
-              Performing update!
-            </p>
-            <q-badge
-              color="warning"
-              class="text-overline"
-              style="font-size: 15px"
-            >
-              Do not power down your system!
-            </q-badge>
-          </div>
-          <div class="col-all">
-            <q-linear-progress
-              :dark="color.cardItemGroupDark"
-              query
-              reverse
-              rounded
-              stripe
-              color="info"
-              size="xl"
-            />
-          </div>
-        </q-card-section>
-      </q-card>
-    </q-card-section>
-  </q-card>
+          No update available! You are using the newest version. :)
+        </p>
+      </q-card-section>
+    </q-card>
+    <q-card
+      v-if="isUpdateRunning"
+      class="bg-card-item-group text-card-item-group full-height"
+      :dark="color.cardItemGroupDark"
+      flat
+      bordered
+    >
+      <q-card-section
+        class="row q-col-gutter-md"
+      >
+        <div class="col-all text-center q-gutter-sm">
+          <p class="text-h5">
+            Performing update!
+          </p>
+          <q-badge
+            color="warning"
+            class="text-overline"
+            style="font-size: 15px"
+          >
+            Do not power down your system!
+          </q-badge>
+        </div>
+        <div class="col-all">
+          <q-linear-progress
+            :dark="color.cardItemGroupDark"
+            query
+            reverse
+            rounded
+            stripe
+            color="info"
+            size="xl"
+          />
+        </div>
+      </q-card-section>
+    </q-card>
+  </div>
 </template>
 
 <script>
