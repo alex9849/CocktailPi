@@ -1,6 +1,7 @@
 <template>
   <q-dialog
     :model-value="show"
+    :persistent="loading"
     @update:model-value="$emit('update:show', $event)"
     @hide="$emit('clickAbort')"
   >
@@ -14,6 +15,7 @@
           <slot name="buttons">
             <q-btn
               :color="abortColor"
+              :disable="loading"
               @click="() => {$emit('clickAbort');}"
               style="width: 150px"
             >

@@ -183,8 +183,13 @@ class EndpointCrudTest {
         assertThat(user.get("/api/collection/" + id).body().get("size").asInt()).isEqualTo(1);
         assertThat(user.get("/api/recipe/?inCollection=" + id).body().get("content")
                 .valueStream().map(r -> r.get("id").asLong())).containsExactly(recipeId);
+        // collections are shared: everybody finds the ones that contain a recipe
+        assertThat(otherCreator.get("/api/collection/?containsRecipe=" + recipeId).body()
+                .valueStream().map(c -> c.get("id").asLong())).containsExactly(id);
 
-        // other users must not change it
+        // other users must not change it, admins may
+        assertThat(otherCreator.post("/api/collection/" + id + "/add", recipeId).status()).isEqualTo(403);
+        assertThat(admin.post("/api/collection/" + id + "/add", recipeId).status()).isEqualTo(200);
         assertThat(otherCreator.multipart("PUT", "/api/collection/" + id, "collection",
                 map("name", "X" + suffix, "description", "")).status()).isEqualTo(403);
         assertThat(otherCreator.delete("/api/collection/" + id + "/" + recipeId).status()).isEqualTo(403);
@@ -195,6 +200,7 @@ class EndpointCrudTest {
         assertThat(user.get("/api/collection/" + id).body().get("name").asString()).isEqualTo("C2" + suffix);
         assertThat(user.delete("/api/collection/" + id + "/" + recipeId).status()).isEqualTo(200);
         assertThat(user.get("/api/collection/" + id).body().get("size").asInt()).isZero();
+        assertThat(user.get("/api/collection/?containsRecipe=" + recipeId).body()).isEmpty();
         assertThat(user.delete("/api/collection/" + id).status()).isEqualTo(200);
         assertThat(user.get("/api/collection/" + id).status()).isEqualTo(404);
     }

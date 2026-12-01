@@ -42,8 +42,8 @@ class CollectionService {
       .then(response => response.data.map(x => this.afterCollectionLoad(x)))
   }
 
-  getCollections () {
-    return axios.get(API_PATH)
+  getCollections (containsRecipe) {
+    return axios.get(API_PATH, { params: { containsRecipe } })
       .then(response => response.data.map(x => this.afterCollectionLoad(x)))
   }
 
