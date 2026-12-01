@@ -1,5 +1,6 @@
 package net.alex9849.cocktailpi.service.pumps.cocktailfactory.productionstepworker;
 
+import net.alex9849.cocktailpi.model.recipe.productionstep.ProductionStep;
 import net.alex9849.cocktailpi.model.pump.RelativeLoadCellReader;
 import net.alex9849.cocktailpi.model.recipe.ingredient.Ingredient;
 import net.alex9849.cocktailpi.model.recipe.productionstep.ProductionStepIngredient;
@@ -17,8 +18,8 @@ public class ManualProductionStepWorker extends AbstractProductionStepWorker
     private ScheduledFuture<?> notifierTask;
     private boolean showLoadCellValue;
 
-    public ManualProductionStepWorker(CocktailFactory cocktailFactory, RelativeLoadCellReader relativeLoadCellReader, List<ProductionStepIngredient> productionStepInstructions) {
-        super(cocktailFactory);
+    public ManualProductionStepWorker(CocktailFactory cocktailFactory, ProductionStep productionStep, RelativeLoadCellReader relativeLoadCellReader, List<ProductionStepIngredient> productionStepInstructions) {
+        super(cocktailFactory, productionStep);
         if(productionStepInstructions.isEmpty()) {
             throw new IllegalArgumentException("ProductionStepInstructions must be non-empty!");
         }
@@ -54,6 +55,10 @@ public class ManualProductionStepWorker extends AbstractProductionStepWorker
         if(this.showLoadCellValue) {
             this.notifierTask = this.scheduler.scheduleAtFixedRate(this::notifySubscribers, 100, 200, TimeUnit.MILLISECONDS);
         }
+    }
+
+    public List<ProductionStepIngredient> getIngredients() {
+        return this.productionStepInstructions;
     }
 
     public int getSize() {

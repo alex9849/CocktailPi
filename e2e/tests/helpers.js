@@ -71,14 +71,19 @@ export class Api {
     return Api.idOf(res)
   }
 
-  async createRecipe (name, ingredientId, amount = 100) {
+  /** Recipe that pumps `amount` ml of the ingredient, optionally after a written instruction. */
+  async createRecipe (name, ingredientId, amount = 100, writtenInstruction = null) {
     const me = await this.get('/api/user/current')
+    const productionSteps = [{ type: 'addIngredients', stepIngredients: [{ ingredientId, amount, scale: true }] }]
+    if (writtenInstruction) {
+      productionSteps.unshift({ type: 'writtenInstruction', message: writtenInstruction })
+    }
     const res = await this.multipart('POST', '/api/recipe/', 'recipe', {
       name,
       ownerId: me.body.id,
       description: 'Created by the e2e tests',
       categoryIds: [],
-      productionSteps: [{ type: 'addIngredients', stepIngredients: [{ ingredientId, amount, scale: true }] }]
+      productionSteps
     })
     return Api.idOf(res)
   }
@@ -145,4 +150,70 @@ export async function loginViaForm (page, { username, password }) {
 /** Quasar notification (toast) with the given text. */
 export function notification (page, text) {
   return page.locator('.q-notification').filter({ hasText: text })
+}
+
+/**
+ * REST setup for an orderable cocktail: a pumped up DC pump on the (mocked) local board with an ingredient that has
+ * enough liquid, and a recipe that only uses that ingredient. GPIO is mocked, so the pump "runs" in software.
+ * 1000 ms per cl -> a 200 ml cocktail takes 20 s, plenty of time to watch the progress and cancel it.
+ */
+export async function setupOrderableRecipe (api, pinNr, writtenInstruction = null) {
+  const suffix = uid()
+  const ingredientName = `E2E Juice ${suffix}`
+  const ingredientId = await api.createIngredient(ingredientName)
+  const pumpId = await api.createDcPump(`E2E Order Pump ${suffix}`, {
+    pinNr, ingredientId, fillingLevelInMl: 2000, timePerClInMs: 1000
+  })
+  const recipeName = `E2E Order ${suffix}`
+  const recipeId = await api.createRecipe(recipeName, ingredientId, 100, writtenInstruction)
+  const cleanup = async () => {
+    await api.send('PUT', '/api/pump/stop')
+    await api.delete('/api/cocktail/')
+    await api.delete(`/api/recipe/${recipeId}`)
+    await api.delete(`/api/pump/${pumpId}`)
+    await api.delete(`/api/ingredient/${ingredientId}`)
+  }
+  return { suffix, ingredientName, recipeName, recipeId, pumpId, cleanup }
+}
+
+/** Production really stopped: the pump's filling level no longer changes. */
+export async function expectPumpStopped (api, pumpId) {
+  const level = async () => (await api.get(`/api/pump/${pumpId}`)).body.fillingLevelInMl
+  await expect.poll(async () => {
+    const before = await level()
+    await new Promise(resolve => setTimeout(resolve, 1500))
+    return (await level()) === before
+  }, { timeout: 20_000, message: 'pump keeps running after the order was cancelled' }).toBe(true)
+}
+
+/** The order dialog (q-dialog, maximized). */
+export function orderDialog (page) {
+  return page.getByRole('dialog').filter({ hasText: 'Order Cocktail' })
+}
+
+/** The floating progress card of the full UI and the production dialog it opens. */
+export function progressToast (page) {
+  return page.locator('[data-test="cocktail-progress-toast"]')
+}
+
+export function progressDialog (page) {
+  return page.locator('[data-test="cocktail-progress-dialog"]')
+}
+
+/**
+ * Puts a cocktail progress (or null) into the store of the running app, as if the backend had pushed it via websocket.
+ * For states the test backend can't produce (load cell, errors, long recipes).
+ */
+export async function injectCocktailProgress (page, progress, { openDialog = false } = {}) {
+  // after connecting, the backend sends the current state ("no cocktail") which must not overwrite the injected one
+  await page.waitForFunction(() => document.querySelector('#q-app')?.__vue_app__?.config.globalProperties.$store
+    .getters['websocket/isConnected'])
+  await page.waitForTimeout(1000)
+  await page.evaluate(({ progress, openDialog }) => {
+    const store = document.querySelector('#q-app').__vue_app__.config.globalProperties.$store
+    store.commit('cocktailProgress/setCocktailProgress', progress)
+    if (openDialog) {
+      store.commit('cocktailProgress/setShowProgressDialog', true)
+    }
+  }, { progress, openDialog })
 }

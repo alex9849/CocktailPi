@@ -32,6 +32,7 @@
       </q-card-section>
       <q-card-section class="page-content">
         <c-make-cocktail-dialog-amount-to-produce
+          :class="{ 'disabled no-pointer-events': ordering }"
           v-model:model-value="v.amountToProduce.$model"
           :recipe-default-glass="recipe.defaultGlass"
           :default-value-no-glass="250"
@@ -44,6 +45,7 @@
             no-caps
             @click="onMakeCocktail()"
             :disable="!cocktailOrderable"
+            :loading="ordering"
           >
             {{ $t('component.make_cocktail_dialog.order_btn_label', {nr: feasibilityReport.totalAmountInMl}) }}
           </q-btn>
@@ -54,6 +56,7 @@
             {{ totalPriceLabel }}
           </div>
           <c-make-cocktail-dialog-ingredient-group-replacements
+            :class="{ 'disabled no-pointer-events': ordering }"
             v-if="feasibilityReportValid"
             :ingredient-group-replacements="feasibilityReport.ingredientGroupReplacements"
             :all-ingredient-groups-replaced="feasibilityReport.allIngredientGroupsReplaced"
@@ -70,11 +73,13 @@
             :required-ingredients="feasibilityReport.requiredIngredients"
           />
           <c-make-cocktail-dialog-recipe-customiser
+            :class="{ 'disabled no-pointer-events': ordering }"
             :customisations="customisations"
             :disable-boosting="!recipe.boostable"
             @update:customisations="onCustomisationsUpdate($event)"
           />
           <c-make-cocktail-dialog-pump-editor
+            :class="{ 'disabled no-pointer-events': ordering }"
             v-if="isUserPumpIngredientEditor"
             :needed-ingredients="feasibilityReport.requiredIngredients.map(x => x.ingredient)"
           />
@@ -89,6 +94,7 @@
           no-caps
           @click="onMakeCocktail()"
           :disable="!cocktailOrderable"
+          :loading="ordering"
         >
           {{ $t('component.make_cocktail_dialog.order_btn_label', {nr: feasibilityReport.totalAmountInMl}) }}
         </q-btn>
@@ -153,6 +159,8 @@ export default {
         totalPrice: null
       },
       checkingFeasibility: true,
+      // the order is being sent: loading order buttons, the order options are locked
+      ordering: false,
       pumpEditorExpanded: false,
       customisations: {
         boost: 100,
@@ -315,9 +323,25 @@ export default {
         })
     },
     onMakeCocktail () {
+      this.ordering = true
       CocktailService.order(this.recipe.id, this.getCurrentOrderConfigurationDto(), this.isIngredientRecipe)
         .then(() => {
           this.$emit('postOrder')
+        })
+        .catch(error => {
+          const message = error?.response?.data?.message
+          if (!message) {
+            throw error
+          }
+          // the backend keeps an ended production for a few seconds before it accepts the next order
+          const busy = message.includes('already being fabricated')
+          this.$q.notify({
+            type: 'negative',
+            message: busy ? this.$t('component.make_cocktail_dialog.previous_cocktail_finishing_msg') : message
+          })
+        })
+        .finally(() => {
+          this.ordering = false
         })
     }
   },
