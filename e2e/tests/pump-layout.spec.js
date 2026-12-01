@@ -18,7 +18,7 @@ test('filling level in the pump layout is readable on a 7" touchscreen', async (
     await page.goto(`/recipe/${recipeId}`)
     await page.getByRole('button', { name: 'Cocktail zubereiten' }).click()
     const dialog = page.getByRole('dialog').first()
-    await dialog.getByText('Pumpenlayout').click()
+    await dialog.getByText('Pumpen', { exact: true }).first().click()
 
     let found
     for (const candidate of await dialog.locator('input[type=number]').all()) {

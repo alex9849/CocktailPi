@@ -1,187 +1,122 @@
 <template>
-  <q-card
-    flat
-    bordered
-    :dark="color.backgroundDark"
-  >
-    <q-card-section class="q-pa-none">
-      <q-expansion-item
-        v-model:model-value="pumpEditorExpanded"
-        class="bg-card-header text-card-header"
+  <q-expansion-item class="rounded-borders overflow-hidden" :dark="dark">
+    <template v-slot:header>
+      <q-item-section avatar style="min-width: 40px">
+        <q-icon :name="mdiPump" size="24px" />
+      </q-item-section>
+      <q-item-section>
+        <q-item-label class="text-subtitle2">{{ $t('component.make_cocktail_pump_editor.headline') }}</q-item-label>
+        <q-item-label caption style="color: inherit; opacity: 0.85">
+          {{ $t('component.make_cocktail_pump_editor.summary', { ready: getPumpLayout.filter(x => x.state === 'READY').length, total: getPumpLayout.length }) }}
+        </q-item-label>
+      </q-item-section>
+    </template>
+    <div style="display: grid; gap: 10px; padding: 4px 12px 12px">
+      <section
+        v-for="pump in getPumpLayout"
+        :key="pump.id"
+        class="od-pump"
+        :class="{ 'od-pump--needed': usedPumps.includes(pump) }"
+        :aria-label="pumpName(pump)"
       >
-        <template v-slot:header>
-          <q-item-section class="text-left">
-            <q-item-label class="text-subtitle2">
-              {{ $t('component.make_cocktail_pump_editor.headline') }}
-            </q-item-label>
-          </q-item-section>
-        </template>
-        <q-table
-          :columns="columns"
-          :rows="getPumpLayout"
-          :pagination="{rowsPerPage: 0}"
-          hide-bottom
-          flat
-        >
-          <template v-slot:body-cell-id="props">
-            <q-td
-              key="id"
-              :props="props"
-            >
-              <p
-                style="max-width: 150px; overflow: hidden"
-              >
-                <q-icon
-                  v-if="props.row.type === 'dc'"
-                  :name="mdiPump"
-                />
-                <q-icon
-                  v-else-if="props.row.type === 'valve'"
-                  :name="mdiPipeValve"
-                />
-                <q-icon
-                  v-else
-                  :name="stepperMotor"
-                />
-                {{ props.row.name ? props.row.printName : ('#' + String(props.row.id)) }}
-              </p>
-            </q-td>
-          </template>
-          <template v-slot:body-cell-state="props">
-            <q-td
-              key="state"
-              :props="props"
-              class="text-center"
-            >
-              <q-badge :color="props.row.state === 'READY' ? 'positive' : 'negative'" class="text-subtitle2">
-                <div>
-                  <p>
-                    {{ printPumpState(props.row.state) }}
-                  </p>
-                </div>
-              </q-badge>
-            </q-td>
-          </template>
-          <template v-slot:body-cell-currentIngredient="props">
-            <q-td
-              key="currentIngredient"
-              :props="props"
-            >
-              <c-ingredient-selector
-                outlined
-                :dark="markPump(props.row) ? false : color.cardBodyDark"
-                :selected="props.row.currentIngredient"
-                @update:selected="setPumpAttr('currentIngredient', props.row.id, props.row.type, $event, attrState.currentIngredient, !$event)"
-                :disable="getPumpState(props.row.id).occupied"
-                clearable
-                dense
-                hide-bottom-space
-                filter-manual-ingredients
-                filter-ingredient-groups
-                :bg-color="markPump(props.row)? 'green-3':undefined"
-                :no-input-options="missingAutomaticIngredients"
-                :loading="attrState.currentIngredient.has(props.row.id)"
-              >
-                <template
-                  v-slot:afterIngredientName="{scope}"
-                >
-                  <q-item-label
-                    v-if="!!missingAutomaticIngredients.some(x => x.id === scope.opt.id)"
-                    caption
-                    class="text-green"
-                  >
-                    {{ $t('component.make_cocktail_pump_editor.pump_table.required_ingredient') }}
-                  </q-item-label>
-                </template>
-              </c-ingredient-selector>
-            </q-td>
-          </template>
-          <template v-slot:body-cell-fillingLevelInMl="props">
-            <q-td
-              key="fillingLevelInMl"
-              :props="props"
-            >
-              <!-- Fixed input width: on small screens (7" touchscreen) the refill button must not squeeze the
-                   value (https://github.com/alex9849/CocktailPi/issues/70) -->
-              <div class="row no-wrap items-center justify-center">
-                <q-input
-                  class="filling-level-input"
-                  :dark="color.cardBodyDark"
-                  :model-value="props.row.fillingLevelInMl"
-                  @update:model-value="setPumpAttr('fillingLevelInMl', props.row.id, props.row.type, $event === '' ? 0 : Number($event), attrState.fillingLevelInMl)"
-                  debounce="500"
-                  :loading="attrState.fillingLevelInMl.has(props.row.id)"
-                  :disable="getPumpState(props.row.id).occupied || attrState.fillingLevelInMlRefill.has(props.row.id)"
-                  type="number"
-                  suffix="ml"
-                  dense
-                  outlined
-                />
-                <q-btn
-                  @click="setPumpAttr('fillingLevelInMl', props.row.id, props.row.type, Number(props.row.currentIngredient.bottleSize), attrState.fillingLevelInMlRefill)"
-                  :loading="attrState.fillingLevelInMlRefill.has(props.row.id)"
-                  :disable="getPumpState(props.row.id).occupied || !props.row.currentIngredient || attrState.fillingLevelInMl.has(props.row.id)"
-                  dense
-                  class="q-ml-xs"
-                  color="green"
-                >
-                  <div class="q-gutter-xs row">
-                    <q-icon class="text-white">
-                      <img style="filter: brightness(0) invert(1);" src="~@/assets/icons/refill-bottle.svg"/>
-                    </q-icon>
-                    <p>
-                      {{ $t('component.make_cocktail_pump_editor.pump_table.refill_btn_label') }}
-                    </p>
-                  </div>
-                </q-btn>
-              </div>
-            </q-td>
-          </template>
-          <template v-slot:body-cell-pumpedUp="props">
-            <q-td
-              key="pumpedUp"
-              class="q-pa-md q-gutter-x-sm"
-              :props="props"
-            >
-              <c-pumped-up-icon-button
-                :pump-id="props.row.id"
-                :pump-type="props.row.type"
-                :disable="getPumpState(props.row.id).occupied"
-                :is-pumping-up="getPumpState(props.row.id).inPumpUp"
-              />
-            </q-td>
-          </template>
-          <template v-slot:body-cell-actions="props">
-            <q-td
-              key="actions"
-              class="q-pa-md q-gutter-x-sm"
-              :props="props"
-            >
-              <c-pump-up-button
-                v-if="props.row.canControlDirection"
-                :pump-id="props.row.id"
-                :current-pump-direction-reversed="!getPumpState(props.row.id).forward"
-                :running="getPumpState(props.row.id).inPumpUp"
-                :disable="getPumpState(props.row.id).occupied"
-                :pump-up-direction-reversed="true"
-              />
-              <c-pump-up-button
-                :pump-id="props.row.id"
-                :current-pump-direction-reversed="!getPumpState(props.row.id).forward"
-                :running="getPumpState(props.row.id).inPumpUp"
-                :disable="getPumpState(props.row.id).occupied"
-                :pump-up-direction-reversed="false"
-              />
-              <c-pump-turn-on-off-button
-                :pump="props.row"
-                :running="getPumpState(props.row.id).occupied"
-              />
-            </q-td>
-          </template>
-        </q-table>
-      </q-expansion-item>
-    </q-card-section>
-  </q-card>
+        <div class="row no-wrap items-center" style="gap: 10px; min-height: 32px">
+          <q-icon :name="{ dc: mdiPump, valve: mdiPipeValve }[pump.type] || stepperMotor" size="22px" />
+          <div class="col" style="min-width: 0">
+            <div class="ellipsis text-subtitle1 text-weight-bold" style="line-height: 1.2">{{ pumpName(pump) }}</div>
+            <div v-if="usedPumps.includes(pump)" class="text-caption" style="line-height: 1.2">
+              {{ $t('component.make_cocktail_pump_editor.needed_for_cocktail') }}
+            </div>
+          </div>
+          <q-badge :color="pump.state === 'READY' ? 'positive' : 'negative'" text-color="white" style="padding: 3px 8px">
+            <q-icon :name="pump.state === 'READY' ? mdiCheckCircle : mdiAlertCircle" size="14px" class="q-mr-xs" />
+            {{ $t('component.make_cocktail_pump_editor.' + (pump.state === 'READY' ? 'state_ready' : 'state_incomplete')) }}
+          </q-badge>
+        </div>
+        <div class="row items-start" style="gap: 8px; margin-top: 10px">
+          <c-ingredient-selector
+            style="flex: 1 1 220px; min-width: 0"
+            outlined
+            dense
+            clearable
+            hide-bottom-space
+            filter-manual-ingredients
+            filter-ingredient-groups
+            :dark="dark"
+            :label="$t('component.make_cocktail_pump_editor.ingredient')"
+            :selected="pump.currentIngredient"
+            @update:selected="patchPump(pump, 'currentIngredient', $event)"
+            :disable="pumpState(pump.id).occupied"
+            :no-input-options="missingAutomaticIngredients"
+            :loading="loading.has(pump.id + 'currentIngredient')"
+          >
+            <template v-slot:afterIngredientName="{ scope }">
+              <q-item-label v-if="missingAutomaticIngredients.some(x => x.id === scope.opt.id)" caption>
+                {{ $t('component.make_cocktail_pump_editor.required_ingredient') }}
+              </q-item-label>
+            </template>
+          </c-ingredient-selector>
+          <div class="row no-wrap" style="gap: 8px; flex: 1 0 220px; max-width: 280px">
+            <q-input
+              class="col"
+              outlined
+              dense
+              hide-bottom-space
+              type="number"
+              suffix="ml"
+              debounce="500"
+              :dark="dark"
+              :label="$t('component.make_cocktail_pump_editor.filling_level')"
+              :model-value="pump.fillingLevelInMl"
+              @update:model-value="patchPump(pump, 'fillingLevelInMl', Number($event))"
+              :loading="loading.has(pump.id + 'fillingLevelInMl')"
+              :disable="pumpState(pump.id).occupied || loading.has(pump.id + 'refill')"
+            />
+            <q-btn
+              unelevated
+              no-caps
+              style="border-radius: 8px"
+              :class="simple ? 'bg-sv-btn-primary text-sv-btn-primary' : 'bg-primary text-primary'"
+              :label="$t('component.make_cocktail_pump_editor.refill_btn_label')"
+              :loading="loading.has(pump.id + 'refill')"
+              :disable="pumpState(pump.id).occupied || !pump.currentIngredient || loading.has(pump.id + 'fillingLevelInMl')"
+              @click="patchPump(pump, 'fillingLevelInMl', Number(pump.currentIngredient.bottleSize), 'refill')"
+            />
+          </div>
+        </div>
+        <q-separator class="q-mt-sm" :dark="dark" />
+        <div class="row items-center" style="gap: 6px 8px; padding-top: 6px">
+          <c-pumped-up-icon-button
+            class="col"
+            style="min-width: 130px; margin-left: -8px"
+            :pump-id="pump.id"
+            :pump-type="pump.type"
+            :disable="pumpState(pump.id).occupied"
+            :is-pumping-up="pumpState(pump.id).inPumpUp"
+            :label="$t('component.make_cocktail_pump_editor.pumped_up')"
+          />
+          <div class="row no-wrap" style="gap: 8px">
+            <c-pump-up-button
+              v-for="reversed in pump.canControlDirection ? [true, false] : [false]"
+              :key="String(reversed)"
+              v-bind="actionBtnProps"
+              :label="$t('component.pump_up_btn.' + (reversed ? 'tooltip_back' : 'tooltip_up'))"
+              :pump-id="pump.id"
+              :current-pump-direction-reversed="!pumpState(pump.id).forward"
+              :running="pumpState(pump.id).inPumpUp"
+              :disable="pumpState(pump.id).occupied"
+              :pump-up-direction-reversed="reversed"
+            />
+            <c-pump-turn-on-off-button
+              v-bind="actionBtnProps"
+              :label="$t('component.pump_turn_on_btn.' + (pumpState(pump.id).occupied ? 'tooltip_off' : 'tooltip_on'))"
+              :pump="pump"
+              :running="pumpState(pump.id).occupied"
+            />
+          </div>
+        </div>
+      </section>
+    </div>
+  </q-expansion-item>
 </template>
 
 <script>
@@ -191,10 +126,10 @@ import CIngredientSelector from '@/components/CIngredientSelector.vue'
 import CPumpUpButton from '@/components/CPumpUpButton.vue'
 import CPumpTurnOnOffButton from '@/components/CPumpTurnOnOffButton.vue'
 import CPumpedUpIconButton from '@/components/CPumpedUpIconButton.vue'
-import WebsocketService from '@/services/websocket.service.js'
-import { mdiProgressClock, mdiPump, mdiPipeValve } from '@mdi/js'
+import { mdiAlertCircle, mdiCheckCircle, mdiPipeValve, mdiPump } from '@mdi/js'
 import { stepperMotor } from '@/services/svg.service.js'
 
+/** The pumps, editable by pump ingredient editors: ingredient, filling level, pumped up, pump up and run. */
 export default {
   name: 'CMakeCocktailDialogPumpEditor',
   components: { CPumpedUpIconButton, CPumpTurnOnOffButton, CPumpUpButton, CIngredientSelector },
@@ -202,168 +137,87 @@ export default {
     neededIngredients: {
       type: Array,
       required: true
+    },
+    runningStateByPumpId: {
+      type: Map,
+      required: true
+    },
+    dark: {
+      type: Boolean,
+      default: false
+    },
+    simple: {
+      type: Boolean,
+      default: false
+    }
+  },
+  setup () {
+    return {
+      mdiAlertCircle,
+      mdiCheckCircle,
+      mdiPipeValve,
+      mdiPump,
+      stepperMotor,
+      actionBtnProps: { unelevated: true, noCaps: true, padding: '4px 12px', style: 'border-radius: 8px; min-height: 36px' }
     }
   },
   data () {
     return {
-      columns: [
-        {
-          name: 'id',
-          label: this.$t('component.make_cocktail_pump_editor.pump_table.columns.nr'),
-          field: 'id',
-          align: 'left'
-        },
-        {
-          name: 'currentIngredient',
-          label: this.$t('component.make_cocktail_pump_editor.pump_table.columns.ingredient'),
-          field: 'currentIngredient',
-          align: 'center'
-        },
-        {
-          name: 'fillingLevelInMl',
-          label: this.$t('component.make_cocktail_pump_editor.pump_table.columns.filling_level'),
-          field: 'fillingLevelInMl',
-          align: 'center'
-        },
-        {
-          name: 'pumpedUp',
-          label: this.$t('component.make_cocktail_pump_editor.pump_table.columns.pumped_up'),
-          field: 'pumpedUp',
-          align: 'center'
-        },
-        {
-          name: 'state',
-          label: this.$t('component.make_cocktail_pump_editor.pump_table.columns.state'),
-          align: 'center'
-        },
-        {
-          name: 'actions',
-          label: this.$t('component.make_cocktail_pump_editor.pump_table.columns.actions'),
-          field: '',
-          align: 'center'
-        }
-      ],
-      pumpEditorExpanded: false,
-      loadingPumpIdsCurrentIngredient: [],
-      loadingPumpIdsFillingLevel: [],
-      attrState: {
-        currentIngredient: new Set(),
-        fillingLevelInMl: new Set(),
-        fillingLevelInMlRefill: new Set()
-      },
-      runningStateByPumpId: new Map()
-    }
-  },
-  created () {
-    this.mdiPump = mdiPump
-    this.mdiProgressClock = mdiProgressClock
-    this.mdiPipeValve = mdiPipeValve
-    this.stepperMotor = stepperMotor
-  },
-  unmounted () {
-    for (const id of this.allPumpIds) {
-      WebsocketService.unsubscribe(this, '/user/topic/pump/runningstate/' + String(id))
+      // pump id + changed attribute ('refill' for the refill button) of the running requests
+      loading: new Set()
     }
   },
   methods: {
-    markPump (pump) {
-      if (!pump.currentIngredient || !this.isIngredientNeeded(pump.currentIngredient.id)) {
-        return false
-      }
-      return this.getPumpLayout.find(x => {
-        return !!x.currentIngredient &&
-          pump.currentIngredient.id === x.currentIngredient.id && x.state === 'READY'
-      }) === pump
+    pumpName (pump) {
+      return pump.name ? pump.printName : ('#' + String(pump.id))
     },
-    isIngredientNeeded (ingredientId) {
-      return this.neededIngredients.some(x => x.id === ingredientId)
-    },
-    setPumpAttr (attr, pumpId, pumpType, newValue, loadingSet, remove = false) {
-      const patch = {
-        type: pumpType,
-        removeFields: []
-      }
-      if (remove) {
-        patch.removeFields.push(attr)
-      } else {
-        patch[attr] = newValue
-      }
-      loadingSet.add(pumpId)
-      PumpService.patchPump(pumpId, pumpDtoMapper.toPumpPatchDto(patch), false)
+    // value null removes the attribute
+    patchPump (pump, attr, value, loadingKey = attr) {
+      const patch = value === null
+        ? { type: pump.type, removeFields: [attr] }
+        : { type: pump.type, removeFields: [], [attr]: value }
+      this.loading.add(pump.id + loadingKey)
+      PumpService.patchPump(pump.id, pumpDtoMapper.toPumpPatchDto(patch), false)
         .finally(() => {
-          loadingSet.delete(pumpId)
+          this.loading.delete(pump.id + loadingKey)
         })
     },
-    printPumpState (state) {
-      if (state === 'READY') {
-        return this.$t('component.make_cocktail_pump_editor.pump_table.state_ok')
-      }
-      return this.$t('component.make_cocktail_pump_editor.pump_table.state_incomplete')
-    },
-    getPumpState (id) {
-      const abortState = {
-        occupied: false,
-        forward: false,
-        inPumpUp: false
-      }
-      if (!this.runningStateByPumpId.has(id)) {
-        return abortState
-      }
-      const state = this.runningStateByPumpId.get(id)
+    pumpState (id) {
+      const state = this.runningStateByPumpId.get(id)?.runningState
       return {
-        occupied: !!state.runningState,
-        forward: !!state.runningState?.forward,
-        inPumpUp: (state.runningState) ? !state.runningState.runInfinity : false
-      }
-    }
-  },
-  watch: {
-    allPumpIds: {
-      immediate: true,
-      handler (newVal, oldVal) {
-        if (!oldVal) {
-          oldVal = []
-        }
-        const oldValSet = new Set(oldVal)
-        const intersectSet = new Set(newVal.filter(x => oldValSet.has(x)))
-        const toUnsubscribe = oldVal.filter(x => !intersectSet.has(x))
-        const toSubscribe = newVal.filter(x => !intersectSet.has(x))
-
-        for (const id of toUnsubscribe) {
-          WebsocketService.unsubscribe(this, '/user/topic/pump/runningstate/' + String(id))
-          this.runningStateByPumpId.delete(id)
-        }
-        for (const id of toSubscribe) {
-          WebsocketService.subscribe(this, '/user/topic/pump/runningstate/' + String(id), (data) => {
-            this.runningStateByPumpId.set(id, JSON.parse(data.body))
-          }, true)
-        }
+        occupied: !!state,
+        forward: !!state?.forward,
+        inPumpUp: !!state && !state.runInfinity
       }
     }
   },
   computed: {
     ...mapGetters({
       getPumpLayout: 'pumpLayout/getLayout',
-      getReadyPumpIngredients: 'pumpLayout/getReadyPumpIngredients',
-      isAllowReversePumping: 'common/isAllowReversePumping',
-      color: 'appearance/getNormalColors'
+      getReadyPumpIngredients: 'pumpLayout/getReadyPumpIngredients'
     }),
-    allPumpIds () {
-      return this.getPumpLayout.map(x => x.id)
-    },
-    unassignedIngredients () {
-      return this.neededIngredients.filter(x => !this.getReadyPumpIngredients.some(y => x.id === y.id))
+    // per needed ingredient the first ready pump with it, the one the cocktail uses
+    usedPumps () {
+      return this.neededIngredients
+        .map(ingredient => this.getPumpLayout.find(x => x.currentIngredient?.id === ingredient.id && x.state === 'READY'))
+        .filter(x => x)
     },
     missingAutomaticIngredients () {
-      return this.unassignedIngredients.filter(x => x.type === 'automated')
+      return this.neededIngredients
+        .filter(x => x.type === 'automated' && !this.getReadyPumpIngredients.some(y => x.id === y.id))
     }
   }
 }
 </script>
 
 <style scoped>
-.filling-level-input {
-  flex: 0 0 auto;
-  width: 125px;
+.od-pump {
+  border: 1px solid rgba(127, 127, 127, 0.55);
+  border-radius: 10px;
+  padding: 10px 12px 6px;
+}
+.od-pump--needed {
+  border-left: 5px solid var(--q-positive);
+  padding-left: 8px;
 }
 </style>
