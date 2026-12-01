@@ -8,6 +8,7 @@ import net.alex9849.cocktailpi.payload.dto.system.I2cAddressDto;
 import net.alex9849.cocktailpi.payload.dto.system.settings.AppearanceSettingsDto;
 import net.alex9849.cocktailpi.payload.dto.system.settings.DefaultFilterDto;
 import net.alex9849.cocktailpi.payload.dto.system.settings.I2cSettingsDto;
+import net.alex9849.cocktailpi.service.EventModeService;
 import net.alex9849.cocktailpi.service.SystemService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +23,9 @@ public class SystemEndpoint {
 
     @Autowired
     private SystemService systemService;
+
+    @Autowired
+    private EventModeService eventModeService;
 
     @PreAuthorize("hasAuthority('SUPER_ADMIN')")
     @RequestMapping(value = "/pythonlibraries", method = RequestMethod.GET)
@@ -107,6 +111,14 @@ public class SystemEndpoint {
         DefaultFilterSettings dfs = systemService.fromDto(filter);
         dfs = systemService.setDefaultFilterSettings(dfs);
         return ResponseEntity.ok(new DefaultFilterDto.Duplex.Detailed(dfs));
+    }
+
+    /** Body: the id of the event collection, null turns the event mode off */
+    @PreAuthorize("hasAuthority('ADMIN')")
+    @RequestMapping(value = "settings/eventmode", method = RequestMethod.PUT)
+    public ResponseEntity<?> setEventMode(@RequestBody(required = false) Long collectionId) {
+        eventModeService.setCollection(collectionId);
+        return ResponseEntity.ok().build();
     }
 
     @RequestMapping(value = "version", method = RequestMethod.GET)

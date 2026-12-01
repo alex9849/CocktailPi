@@ -26,6 +26,9 @@ public class CollectionService {
     @Autowired
     private RecipeService recipeService;
 
+    @Autowired
+    private EventModeService eventModeService;
+
     public Collection createCollection(Collection collection) {
         Set<Long> idsWithName = collectionRepository.findIdsByName(collection.getName());
         if(!idsWithName.isEmpty()) {
@@ -55,6 +58,7 @@ public class CollectionService {
     }
 
     public boolean deleteCollection(long id) {
+        eventModeService.onCollectionDeleted(id);
         return collectionRepository.delete(id);
     }
 

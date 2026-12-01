@@ -16,7 +16,9 @@ export default {
       switch_user_btn_label: 'Benutzer wechseln',
       logback_btn_label: 'Zurückwechseln',
       logout_btn_label: 'Abmelden'
-    }
+    },
+    event_mode_chip: 'Event-Modus: {name}',
+    event_mode_tooltip: 'Event-Modus „{name}“: Nur Admins sehen alle Rezepte. Klicken zum Ändern.'
   },
   simple_header: {
     machine_name: 'CocktailPi',
@@ -398,6 +400,17 @@ export default {
       },
       appearance: {
         headline: 'Darstellung'
+      },
+      event_mode: {
+        headline: 'Event-Modus',
+        description: 'Die gewählte Sammlung wird zur Karte: Alle außer Admins sehen und bestellen nur ihre Rezepte. Sammlungen und einzelne Zutaten sind ausgeblendet, neue Rezepte landen in der Sammlung.',
+        enable_btn_label: 'Event-Modus aktivieren',
+        collection_label: 'Karte (Sammlung)',
+        no_collections: 'Noch keine Sammlungen',
+        save_btn_label: 'Speichern',
+        notifications: {
+          settings_updated: 'Einstellungen aktualisiert!'
+        }
       }
     },
     load_cell_mgmt: {

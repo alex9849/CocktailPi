@@ -68,6 +68,15 @@ public class WebSocketService {
         }
     }
 
+    /** The clients reload the global settings (e.g. the event mode changed) and their recipes. */
+    public synchronized void invalidateGlobalSettings() {
+        List<String> subscribers = simpUserRegistry.getUsers().stream()
+                .map(SimpUser::getName).toList();
+        for(String username : subscribers) {
+            simpMessagingTemplate.convertAndSendToUser(username, WS_UI_STATE_INFOS, "INVALIDATE_GLOBAL_SETTINGS");
+        }
+    }
+
     public synchronized void broadcastPumpLayout(List<Pump> pumps) {
         List<PumpDto.Response.Detailed> pumpDtos = pumps.stream().map(PumpDto.Response.Detailed::toDto).collect(Collectors.toList());
         List<String> subscribers = simpUserRegistry.getUsers().stream()

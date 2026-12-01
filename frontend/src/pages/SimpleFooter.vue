@@ -87,7 +87,8 @@ export default {
     ...mapGetters({
       color: 'appearance/getSvColors',
       isHideDonationButton: 'common/isHideDonationButton',
-      isUser: 'auth/isUser'
+      isUser: 'auth/isUser',
+      isEventModeRestricted: 'common/isEventModeRestricted'
     }),
     footerLinks () {
       const links = [{
@@ -104,7 +105,9 @@ export default {
           to: { name: 'simpleingredientrecipes' }
         })
       }
-      return links
+      const permitted = links.filter(x => !this.isEventModeRestricted || !this.$router.resolve(x.to).meta.eventModeRedirect)
+      // a single button has nothing to switch to (event mode: only the recipes)
+      return permitted.length > 1 ? permitted : []
     },
     donateBtnTextColor () {
       if (this.color.headerDark) {
