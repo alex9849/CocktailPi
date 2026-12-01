@@ -55,13 +55,16 @@
             />
           </q-td>
         </template>
-        <template v-slot:body-cell-defaultUser="props">
+        <template
+          v-for="column in ['defaultUserLocal', 'defaultUserRemote']"
+          :key="column"
+          v-slot:[`body-cell-${column}`]="props"
+        >
           <q-td :props="props"
-                key="defaultUser"
-                :data-test="props.row.defaultUser ? 'default-user-marked' : 'default-user-unmarked'"
+                :data-test="props.row[column] ? 'default-user-marked' : 'default-user-unmarked'"
           >
             <q-icon
-              v-if="props.row.defaultUser"
+              v-if="props.row[column]"
               size="sm"
               :name="mdiCheckCircle"
             />
@@ -168,7 +171,8 @@ export default {
         { name: 'username', label: this.$t('page.user_mgmt.user_table.columns.username'), field: 'username', align: 'center' },
         { name: 'nonLocked', label: this.$t('page.user_mgmt.user_table.columns.active'), field: 'nonLocked', align: 'center' },
         { name: 'role', label: this.$t('page.user_mgmt.user_table.columns.role'), field: 'role', align: 'center' },
-        { name: 'defaultUser', label: this.$t('page.user_mgmt.user_table.columns.default_user'), field: 'defaultUser', align: 'center' },
+        { name: 'defaultUserLocal', label: this.$t('page.user_mgmt.user_table.columns.default_user_local'), field: 'defaultUserLocal', align: 'center' },
+        { name: 'defaultUserRemote', label: this.$t('page.user_mgmt.user_table.columns.default_user_remote'), field: 'defaultUserRemote', align: 'center' },
         { name: 'actions', label: this.$t('page.user_mgmt.user_table.columns.actions'), field: '', align: 'center' }
       ]
     }
@@ -193,7 +197,7 @@ export default {
     },
     // list entry in the delete dialog: deleting the default user turns auto-login off
     deleteListLabel (user) {
-      if (!user.defaultUser) {
+      if (!user.defaultUserLocal && !user.defaultUserRemote) {
         return user.username
       }
       const note = this.$t('page.user_mgmt.default_user_off_note')

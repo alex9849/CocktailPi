@@ -103,11 +103,12 @@ public class UserCli {
     }
 
     private int list() {
-        String format = "%-20s  %-22s  %-6s  %s%n";
-        System.out.printf(format, "USERNAME", "ROLE", "LOCKED", "DEFAULT USER");
+        String format = "%-20s  %-22s  %-6s  %-13s  %s%n";
+        System.out.printf(format, "USERNAME", "ROLE", "LOCKED", "DEFAULT LOCAL", "DEFAULT REMOTE");
         for (User user : userService.getUsers()) {
             System.out.printf(format, user.getUsername(), user.getAuthority().getAuthority(),
-                    yesNo(!user.isAccountNonLocked()), yesNo(userService.isDefaultUser(user)));
+                    yesNo(!user.isAccountNonLocked()), yesNo(userService.isDefaultUser(user, DefaultUserService.Origin.LOCAL)),
+                    yesNo(userService.isDefaultUser(user, DefaultUserService.Origin.REMOTE)));
         }
         return 0;
     }

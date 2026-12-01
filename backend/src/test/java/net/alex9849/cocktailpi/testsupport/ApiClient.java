@@ -23,6 +23,8 @@ public class ApiClient {
 
     private final String baseUrl;
     private final String token;
+    /** X-Forwarded-For header (null: none) */
+    private final String forwardedFor;
 
     public record Response(int status, JsonNode body, String location) {
         public long id() {
@@ -36,13 +38,19 @@ public class ApiClient {
         }
     }
 
-    private ApiClient(String baseUrl, String token) {
+    private ApiClient(String baseUrl, String token, String forwardedFor) {
         this.baseUrl = baseUrl;
         this.token = token;
+        this.forwardedFor = forwardedFor;
     }
 
     public static ApiClient anonymous(int port) {
-        return new ApiClient("http://localhost:" + port, null);
+        return new ApiClient("http://localhost:" + port, null, null);
+    }
+
+    /** Client without token that claims to be the given client (like a reverse proxy would). */
+    public static ApiClient forwardedFor(int port, String forwardedFor) {
+        return new ApiClient("http://localhost:" + port, null, forwardedFor);
     }
 
     public static ApiClient login(int port, String username, String password) {
@@ -51,12 +59,12 @@ public class ApiClient {
         if (response.status() != 200) {
             throw new IllegalStateException("Login of " + username + " failed: " + response);
         }
-        return new ApiClient("http://localhost:" + port, response.body().get("accessToken").asString());
+        return new ApiClient("http://localhost:" + port, response.body().get("accessToken").asString(), null);
     }
 
     /** Client that sends the given JWT (e.g. an invalid one). */
     public static ApiClient withToken(int port, String token) {
-        return new ApiClient("http://localhost:" + port, token);
+        return new ApiClient("http://localhost:" + port, token, null);
     }
 
     public static String json(Object value) {
@@ -112,6 +120,9 @@ public class ApiClient {
         }
         if (token != null) {
             builder.header("Authorization", "Bearer " + token);
+        }
+        if (forwardedFor != null) {
+            builder.header("X-Forwarded-For", forwardedFor);
         }
         try {
             HttpResponse<String> response = HTTP.send(builder.build(), HttpResponse.BodyHandlers.ofString());

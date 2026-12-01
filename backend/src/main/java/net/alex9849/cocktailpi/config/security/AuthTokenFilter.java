@@ -47,7 +47,7 @@ public class AuthTokenFilter extends OncePerRequestFilter {
             // Not the websocket handshake: browsers can't send a header there. It stays anonymous and the STOMP CONNECT
             // decides (WebSocketAuthenticationConfig), otherwise an invalid token would end up as the default user.
             if (!StringUtils.hasText(header) && !request.getServletPath().startsWith("/websocket/")) {
-                authentication = defaultUserAuthentication(defaultUserService);
+                authentication = defaultUserAuthentication(defaultUserService, defaultUserService.originOf(request));
             } else if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
                 long userId = jwtUtils.getUserIdFromJwtToken(jwt);
 
@@ -67,9 +67,10 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    /** @return a password-less session of the active default user or null if there is none */
-    public static UsernamePasswordAuthenticationToken defaultUserAuthentication(DefaultUserService defaultUserService) {
-        return defaultUserService.getActiveDefaultUser().map(user -> {
+    /** @return a password-less session of the active default user of the origin or null if there is none */
+    public static UsernamePasswordAuthenticationToken defaultUserAuthentication(DefaultUserService defaultUserService,
+                                                                                DefaultUserService.Origin origin) {
+        return defaultUserService.getActiveDefaultUser(origin).map(user -> {
             List<GrantedAuthority> authorities = new ArrayList<>(user.getAuthorities());
             authorities.add(new SimpleGrantedAuthority(DEFAULT_USER_SESSION));
             return new UsernamePasswordAuthenticationToken(user, null, authorities);
