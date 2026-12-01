@@ -39,6 +39,8 @@ public class CocktailFactory {
     private RelativeLoadCellReader relativeLoadCellReader;
 
     private CocktailProgress.State previousState = null;
+    // a continue that arrived during the pause before a manual step, applied once that step has started
+    private boolean continueRequested = false;
     private CocktailProgress.State state = null;
 
     public CocktailFactory(FeasibleRecipe feasibleRecipe, User user, Set<Pump> pumps, Integer powerLimit, Consumer<Set<Pump>> onRequestPumpPersist) {
@@ -93,7 +95,13 @@ public class CocktailFactory {
                     // cancelled during the pause between the steps
                     return;
                 }
-                nextWorker.start();
+                synchronized (this) {
+                    nextWorker.start();
+                    if (this.continueRequested) {
+                        this.continueRequested = false;
+                        ((ManualFinishable) nextWorker).continueProduction();
+                    }
+                }
             });
             currentWorker = nextWorker;
         }
@@ -286,10 +294,23 @@ public class CocktailFactory {
     }
 
     public void continueProduction() {
-        if(!(this.currentProductionStepWorker instanceof ManualFinishable)) {
-            throw new IllegalStateException("No manual interaction required!");
+        ManualFinishable worker;
+        // only the check under the lock: finishing a step runs the pause before the next one
+        synchronized (this) {
+            if(!(this.currentProductionStepWorker instanceof ManualFinishable manualWorker)) {
+                throw new IllegalStateException("No manual interaction required!");
+            }
+            if(this.state == CocktailProgress.State.READY_TO_START) {
+                return;
+            }
+            if(!this.currentProductionStepWorker.isStarted()) {
+                // between two steps: the next step is already current, but starts only after the pause
+                this.continueRequested = true;
+                return;
+            }
+            worker = manualWorker;
         }
-        ((ManualFinishable) this.currentProductionStepWorker).continueProduction();
+        worker.continueProduction();
     }
 
     private void shutDown() {
