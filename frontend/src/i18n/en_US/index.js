@@ -847,9 +847,30 @@ export default {
     make_cocktail_dialog: {
       previous_cocktail_finishing_msg: 'The previous cocktail is still finishing. Please try again in a few seconds.',
       headline: 'Order Cocktail',
-      order_btn_label: 'MAKE COCKTAIL ({nr} ml)',
-      price_value: 'Production costs: {price}',
-      price_unavailable: 'Production costs: unavailable'
+      order_btn_label: 'Make cocktail · {nr} ml',
+      price_value: 'Costs: {price}',
+      close_btn_label: 'Close',
+      ingredients_headline: 'Ingredients',
+      refill_btn_label: 'Refill',
+      ingredient: {
+        missing: '{nr} {unit} missing',
+        choose: 'Choose {name}',
+        change: 'Change {name}',
+        by_hand: 'Add by hand',
+        by_hand_not_in_bar: 'Add by hand · not in the bar'
+      },
+      group_option: {
+        on_pump: 'Automatically addable',
+        in_bar: 'in bar',
+        not_in_bar: 'not in bar'
+      },
+      blocked: {
+        cocktail_running: 'A cocktail is being made right now',
+        pumps_running: 'Pumps are running (cleaning or pumping up)',
+        choose_ingredient: 'Choose the marked ingredient',
+        not_enough_liquid: 'Not enough liquid left in a pump',
+        no_glass: 'Place a glass in the dispensing area'
+      }
     },
     make_cocktail_amount_to_produce: {
       glass_selector_label: 'Glass',
@@ -857,20 +878,6 @@ export default {
       badge_recipe_default: 'Recipe default',
       badge_global_default: 'Global default',
       amount_to_produce_label: 'Amount to produce'
-    },
-    make_cocktail_group_replacements: {
-      fulfilled_msg: 'All ingredient-groups have been replaced with concrete ingredients!',
-      not_fulfilled_msg: 'The following ingredient-groups have to get real existing ingredients assigned:',
-      card: {
-        prod_step_label: 'Production step',
-        ingredient_group_label: 'Ingredient group',
-        replacement_label: 'Replacement',
-        tags: {
-          in_bar: 'in bar',
-          not_in_bar: 'not in bar',
-          automatically_addable: 'Automatically addable'
-        }
-      }
     },
     pump_status: {
       headline: 'Status',
@@ -914,53 +921,27 @@ export default {
         limit_value: '{limit} mW'
       }
     },
-    make_cocktail_occupied: {
-      fulfilled_msg: 'Machine is not occupied!',
-      occupied_cocktail_msg: 'Machine occupied! A cocktail is being prepared right now!',
-      occupied_pumps_msg: 'Machine occupied! One or more pumps are getting cleaned/pumping up currently!'
-    },
-    make_cocktail_insufficient_ingredients: {
-      fulfilled_msg: 'The following ingredients will be consumed:',
-      insufficient_filling_level: 'Can\'t make cocktail! Some pumps don\'t have enough liquid left:',
-      unassigned_ingredients: 'Some ingredients have to get added manually. ' +
-        'You will be asked to add them during the production progress:',
-      tags: {
-        in_bar: 'in bar / add manually',
-        not_in_bar: 'not in bar / add manually'
-      }
-    },
-    make_cocktail_no_glass: {
-      not_fulfilled_msg: 'No glass placed at the dispensing area.'
-    },
     make_cocktail_customizer: {
-      headline: 'Order customizer',
-      headline_boosting: 'Boosting:',
-      boosting_desc: 'Increases (or decreases) the ml of reported boostable ingredients in the base recipe. ' +
-        '(Usually spirits) Non-boostable ingredients are decreased (or increased). The amount of liquid ' +
-        'dispensed remains the same!',
-      headline_additional_ingredients: 'Additional ingredients:',
-      additional_ingredients_desc: 'Ingredients will be added as last production-step. The dispensed amount of ' +
-        'liquid will be increased by the amount of ordered additional ingredients.',
+      headline: 'Adjust',
+      boost_label: 'Strength',
+      boost_hint: 'More or less spirits, same amount in the glass',
+      recipe_not_boostable: 'Recipe not boostable!',
+      extra_label: 'Extra',
+      extra_hint: 'Added at the end, on top of the amount',
       add_new_ingredient_btn_label: 'Add new ingredient',
-      add_new_ingredient_headline: 'Add ingredient',
-      recipe_not_boostable: 'Recipe not boostable!'
+      add_new_ingredient_headline: 'Add ingredient'
     },
     make_cocktail_pump_editor: {
-      headline: 'Pump-Layout',
-      pump_table: {
-        required_ingredient: 'Required ingredient',
-        columns: {
-          nr: 'Nr',
-          ingredient: 'Current Ingredient',
-          filling_level: 'Remaining filling level',
-          pumped_up: 'Pumped Up',
-          state: 'State',
-          actions: 'Actions'
-        },
-        refill_btn_label: 'Fill',
-        state_ok: 'OK',
-        state_incomplete: 'Incomplete'
-      }
+      headline: 'Pumps',
+      summary: '{ready} of {total} ready',
+      needed_for_cocktail: 'Used for this cocktail',
+      required_ingredient: 'Required ingredient',
+      ingredient: 'Current Ingredient',
+      filling_level: 'Level',
+      pumped_up: 'Pumped Up',
+      refill_btn_label: 'Fill',
+      state_ready: 'Ready',
+      state_incomplete: 'Incomplete'
     },
     pump_up_btn: {
       tooltip_up: 'Pump up',

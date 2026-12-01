@@ -645,71 +645,56 @@ export default {
     make_cocktail_dialog: {
       previous_cocktail_finishing_msg: 'Den forrige cocktail er ved at blive afsluttet. Prøv igen om et par sekunder.',
       headline: 'Bestil Cocktail',
-      order_btn_label: 'LAV COCKTAIL ({nr} ml)',
+      order_btn_label: 'Lav cocktail · {nr} ml',
       price_value: 'Pris: {price}',
-      price_unavailable: 'Pris: utilgængelig'
+      close_btn_label: 'Luk',
+      ingredients_headline: 'Ingredienser',
+      refill_btn_label: 'Fyld op',
+      ingredient: {
+        missing: '{nr} {unit} mangler',
+        choose: 'Vælg {name}',
+        change: 'Skift {name}',
+        by_hand: 'Tilføj manuelt',
+        by_hand_not_in_bar: 'Tilføj manuelt · ikke i baren'
+      },
+      group_option: {
+        on_pump: 'Automatisk tilføjelig',
+        in_bar: 'i baren',
+        not_in_bar: 'ikke i baren'
+      },
+      blocked: {
+        cocktail_running: 'Der laves en cocktail lige nu',
+        pumps_running: 'Pumperne kører (rengøring eller priming)',
+        choose_ingredient: 'Vælg den markerede ingrediens',
+        not_enough_liquid: 'For lidt væske tilbage i en pumpe',
+        no_glass: 'Stil et glas i udleveringsområdet'
+      }
     },
     make_cocktail_amount_to_produce: {
       glass_selector_label: 'Glas',
       amount_to_produce_label: 'Mængde der skal produceres'
     },
-    make_cocktail_group_replacements: {
-      fulfilled_msg: 'Alle ingrediensgrupper er erstattet med konkrete ingredienser!',
-      not_fulfilled_msg: 'Følgende ingrediensgrupper skal have tildelt rigtige eksisterende ingredienser:',
-      card: {
-        prod_step_label: 'Produktionstrin',
-        ingredient_group_label: 'Ingrediensgruppe',
-        replacement_label: 'Erstatning',
-        tags: {
-          in_bar: 'i baren',
-          not_in_bar: 'ikke i baren',
-          automatically_addable: 'Automatisk tilføjelig'
-        }
-      }
-    },
-    make_cocktail_occupied: {
-      fulfilled_msg: 'Maskinen er klar!',
-      occupied_cocktail_msg: 'Maskinen er optaget! En cocktail bliver tilberedt i øjeblikket!',
-      occupied_pumps_msg: 'Maskinen optaget! En eller flere pumper bliver rengjort/primet i øjeblikket!'
-    },
-    make_cocktail_insufficient_ingredients: {
-      fulfilled_msg: 'Følgende ingredienser vil blive forbrugt:',
-      insufficient_filling_level: 'Kan ikke lave cocktail! Nogle pumper har ikke nok væske tilbage:',
-      unassigned_ingredients: 'Nogle ingredienser skal tilføjes manuelt. Du vil blive bedt om at tilføje dem undervejs i produktionen:',
-      tags: {
-        in_bar: 'tilføj i bar / manuelt',
-        not_in_bar: 'ikke i Bar / tilføj manuelt'
-      }
-    },
-    make_cocktail_no_glass: {
-      not_fulfilled_msg: 'Intet glas placeret i udleveringsområdet.'
-    },
     make_cocktail_customizer: {
-      headline: 'Tilpas din bestilling',
-      headline_boosting: 'Justering af styrke:',
-      boosting_desc: 'Øger eller mindsker mængden af alkohol (og andre justerbare ingredienser) i den grundlæggende opskrift. Ingredienser, der ikke kan justeres, vil blive mindsket eller øget modsat. Den samlede mængde af væske forbliver uændret!',
-      headline_additional_ingredients: 'Ekstra ingredienser:',
-      additional_ingredients_desc: 'Ekstra ingredienser tilføjes som det sidste trin i produktionen. Den samlede mængde af væske i din drink vil øges med mængden af de tilføjede ekstra ingredienser.',
+      headline: 'Tilpas',
+      boost_label: 'Styrke',
+      boost_hint: 'Mere eller mindre spiritus, samme mængde i glasset',
+      recipe_not_boostable: 'Denne opskrift kan ikke boostes!',
+      extra_label: 'Ekstra',
+      extra_hint: 'Tilføjes til sidst, oven i mængden',
       add_new_ingredient_btn_label: 'Tilføj ny ingrediens',
-      add_new_ingredient_headline: 'Tilføj ingrediens',
-      recipe_not_boostable: 'Denne opskrift kan ikke boostes!'
+      add_new_ingredient_headline: 'Tilføj ingrediens'
     },
     make_cocktail_pump_editor: {
-      headline: 'Pumpe-Layout',
-      pump_table: {
-        required_ingredient: 'Krævet ingrediens',
-        columns: {
-          nr: 'Nr',
-          ingredient: 'Nuværende Ingrediens',
-          filling_level: 'Resterende fyldningsniveau',
-          pumped_up: 'Primet',
-          state: 'Tilstand',
-          actions: 'Handlinger'
-        },
-        refill_btn_label: 'Fyld',
-        state_ok: 'OK',
-        state_incomplete: 'Ukomplet'
-      }
+      headline: 'Pumper',
+      summary: '{ready} af {total} klar',
+      needed_for_cocktail: 'Bruges til denne cocktail',
+      required_ingredient: 'Krævet ingrediens',
+      ingredient: 'Nuværende Ingrediens',
+      filling_level: 'Niveau',
+      pumped_up: 'Primet',
+      refill_btn_label: 'Fyld',
+      state_ready: 'Klar',
+      state_incomplete: 'Ukomplet'
     },
     pump_up_btn: {
       tooltip_up: 'Prime',
