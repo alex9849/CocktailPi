@@ -196,7 +196,8 @@ export default {
       colors: 'appearance/getNormalColors',
       isHideDonationButton: 'common/isHideDonationButton',
       isHideProjectLinks: 'common/isHideProjectLinks',
-      getProjectName: 'common/getProjectName'
+      getProjectName: 'common/getProjectName',
+      isEventModeRestricted: 'common/isEventModeRestricted'
     }),
     sidebarStyle () {
       return {
@@ -215,6 +216,7 @@ export default {
             ...item,
             subSections: item.subSections
               .filter(x => x.reqLevel <= this.getAdminLevel)
+              .filter(x => !this.isEventModeRestricted || !this.$router.resolve(x.to).meta.eventModeRedirect)
           })
         }
       }
@@ -235,7 +237,7 @@ export default {
             }, {
               reqLevel: Role.CATALOG,
               label: this.$t('layout.full_layout.sidebar.me.simple_view'),
-              to: { name: 'simplecollections' },
+              to: { name: this.isEventModeRestricted ? 'simplerecipes' : 'simplecollections' },
               exact: false
             }, {
               reqLevel: Role.USER,

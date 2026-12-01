@@ -66,6 +66,22 @@ public class CategoryRepository extends JdbcDaoSupport {
         });
     }
 
+    public List<Category> findInCollection(long collectionId) {
+        return getJdbcTemplate().execute((ConnectionCallback<List<Category>>) con -> {
+            PreparedStatement pstmt = con.prepareStatement("SELECT DISTINCT c.* FROM categories c " +
+                    "JOIN recipe_categories rc ON c.id = rc.categories_id " +
+                    "JOIN collection_recipes cr ON cr.recipe_id = rc.recipe_id " +
+                    "WHERE cr.collection_id = ? ORDER BY c.name ASC");
+            pstmt.setLong(1, collectionId);
+            ResultSet rs = pstmt.executeQuery();
+            List<Category> result = new ArrayList<>();
+            while (rs.next()) {
+                result.add(parseRs(rs));
+            }
+            return result;
+        });
+    }
+
     public List<Category> findByRecipeId(long recipeId) {
         return getJdbcTemplate().execute((ConnectionCallback<List<Category>>) con -> {
             PreparedStatement pstmt = con.prepareStatement("SELECT c.* FROM categories c " +

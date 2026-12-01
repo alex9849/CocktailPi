@@ -11,11 +11,19 @@ public class GlobalSettings {
     private boolean isDisableUpdater;
     private boolean isHideProjectLinks;
     private boolean isHideDonationButton;
+    /** null: event mode off */
+    private EventMode eventMode;
 
     @Getter @Setter
     public static class Donation {
         private boolean donated;
         private boolean showDisclaimer;
         private Integer disclaimerDelay;
+    }
+
+    @Getter @Setter
+    public static class EventMode {
+        private long collectionId;
+        private String collectionName;
     }
 }

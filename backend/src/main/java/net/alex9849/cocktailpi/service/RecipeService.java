@@ -55,12 +55,16 @@ public class RecipeService {
     @Autowired
     GlassService glassService;
 
+    @Autowired
+    EventModeService eventModeService;
+
 
     public Recipe createRecipe(Recipe recipe) {
         if(userService.getUser(recipe.getOwner().getId()) == null) {
             throw new IllegalArgumentException("User doesn't exist!");
         }
         Recipe newRecipe = recipeRepository.create(recipe);
+        eventModeService.onRecipeCreated(newRecipe.getId());
         webSocketService.invalidateRecipeScrollCaches();
         return newRecipe;
     }
@@ -71,6 +75,10 @@ public class RecipeService {
                                            int pageSize, Sort sort) {
         long offset = (long) pageNumber * pageSize;
         List<Set<Long>> idsToFindSetList = new ArrayList<>();
+        Set<Long> visibleIds = eventModeService.getVisibleRecipeIds();
+        if(visibleIds != null) {
+            idsToFindSetList.add(visibleIds);
+        }
 
         if(inCategory != null) {
             idsToFindSetList.add(recipeRepository.getIdsInCategory(inCategory));
@@ -118,6 +126,9 @@ public class RecipeService {
     }
 
     public List<IngredientRecipe> getCurrentIngredientRecipes() {
+        if(eventModeService.isRestricted()) {
+            return List.of();
+        }
         List<Ingredient> ingredients = ingredientService.getIngredientByFilter(null, true, false,
                 true, null, false, true, false, false);
         List<Pump> pumps = pumpService.getAllPumps();
@@ -130,7 +141,7 @@ public class RecipeService {
 
     public IngredientRecipe getIngredientRecipe(long ingredientId) {
         Ingredient ingredient = ingredientService.getIngredient(ingredientId);
-        if(ingredient == null) {
+        if(ingredient == null || eventModeService.isRestricted()) {
             return null;
         }
         return genIngredientRecipe(ingredient);
@@ -170,7 +181,12 @@ public class RecipeService {
         return recipe;
     }
 
+    /** @return null also if the recipe is locked by the event mode */
     public Recipe getById(long id) {
+        Set<Long> visibleIds = eventModeService.getVisibleRecipeIds();
+        if(visibleIds != null && !visibleIds.contains(id)) {
+            return null;
+        }
         return recipeRepository.findById(id).orElse(null);
     }
 

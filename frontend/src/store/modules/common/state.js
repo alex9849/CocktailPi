@@ -17,7 +17,8 @@ export default function () {
       projectName: 'CocktailPi',
       hideProjectLinks: false,
       hideDonationButton: false,
-      disableUpdater: false
+      disableUpdater: false,
+      eventMode: null
     },
     defaultFilter: {
       enable: false,

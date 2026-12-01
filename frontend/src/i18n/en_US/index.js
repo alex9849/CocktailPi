@@ -16,7 +16,9 @@ export default {
       switch_user_btn_label: 'Switch User',
       logback_btn_label: 'Logback',
       logout_btn_label: 'Logout'
-    }
+    },
+    event_mode_chip: 'Event mode: {name}',
+    event_mode_tooltip: 'Event mode "{name}": only admins see all recipes. Click to change.'
   },
   simple_header: {
     machine_name: 'CocktailPi',
@@ -399,6 +401,17 @@ export default {
       },
       appearance: {
         headline: 'Appearance'
+      },
+      event_mode: {
+        headline: 'Event mode',
+        description: 'The selected collection becomes the menu: everyone except admins only sees and orders its recipes. Collections and single ingredients are hidden, new recipes are added to the collection.',
+        enable_btn_label: 'Enable event mode',
+        collection_label: 'Menu (collection)',
+        no_collections: 'No collections yet',
+        save_btn_label: 'Save',
+        notifications: {
+          settings_updated: 'Settings updated!'
+        }
       }
     },
     load_cell_mgmt: {

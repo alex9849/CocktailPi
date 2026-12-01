@@ -5,6 +5,9 @@ export const isHideProjectLinks = state => state.globalSettings.hideProjectLinks
 export const isHideDonationButton = state => state.globalSettings.hideDonationButton
 export const isDisableUpdater = state => state.globalSettings.disableUpdater
 export const getProjectName = state => state.globalSettings.projectName
+export const getEventMode = state => state.globalSettings.eventMode
+// Admins are exempt from the event mode
+export const isEventModeRestricted = (state, getters, rootState, rootGetters) => !!state.globalSettings.eventMode && !rootGetters['auth/isAdmin']
 export const isShowDonateDialog = state => state.showDonateDialog
 export const showExternalLinksAsQrCode = state => state.externalLink.asQrCode
 export const getExternalLink = state => state.externalLink.destination

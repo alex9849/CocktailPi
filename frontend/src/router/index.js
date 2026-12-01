@@ -29,10 +29,17 @@ export default defineRouter(function (/* { ssrContext } */) {
 
   // Role-based access: routes declare the required admin level in meta.reqLevel (see routes.js).
   // Not logged in users are redirected to the login by the beforeEnter guard of the logged-in layout.
-  Router.beforeEach((to) => {
+  Router.beforeEach(async (to) => {
     const reqLevel = Math.max(0, ...to.matched.map(record => record.meta?.reqLevel ?? 0))
     if (reqLevel > 0 && store.getters['auth/isLoggedIn'] && store.getters['auth/getAdminLevel'] < reqLevel) {
       return { name: 'accessdenied' }
+    }
+    if (to.meta.eventModeRedirect && store.getters['auth/isLoggedIn'] && !store.getters['auth/isAdmin']) {
+      // the global settings may not be loaded yet (first navigation)
+      await store.dispatch('common/fetchGlobalSettings')
+      if (store.getters['common/isEventModeRestricted']) {
+        return { name: to.meta.eventModeRedirect }
+      }
     }
     return true
   })

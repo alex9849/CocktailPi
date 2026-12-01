@@ -21,22 +21,22 @@
       </template>
       <template v-slot:option="{ opt, itemProps }">
         <q-item v-bind="itemProps">
-          <q-item-section>
-            <q-item-label>{{ opt.name }} · {{ opt.size }} ml</q-item-label>
-            <q-item-label v-if="glassBadges(opt)" caption>{{ glassBadges(opt) }}</q-item-label>
+          <q-item-section>{{ opt.name }} · {{ opt.size }} ml</q-item-section>
+          <!-- on the same line: every glass gets the same height -->
+          <q-item-section v-if="glassBadges(opt)" side class="text-caption" style="color: inherit; opacity: 0.7">
+            {{ glassBadges(opt) }}
           </q-item-section>
         </q-item>
       </template>
     </q-select>
     <q-input
       v-else
-      class="col"
+      class="col od-amount"
       type="number"
       outlined
       hide-bottom-space
       input-class="text-center text-h6"
       debounce="500"
-      suffix="ml"
       :dark="dark"
       :model-value="modelValue"
       @update:model-value="emitAmount(Number($event))"
@@ -48,10 +48,12 @@
       ]"
     >
       <template v-slot:prepend>
-        <q-btn flat round :icon="mdiMinus" aria-label="-10 ml" :disable="modelValue < 20" @click="emitAmount(modelValue - 10)" />
+        <q-btn flat round dense :icon="mdiMinusThick" aria-label="-50 ml" :disable="modelValue < 60" @click="emitAmount(modelValue - 50)" />
+        <q-btn flat round dense :icon="mdiMinus" aria-label="-10 ml" :disable="modelValue < 20" @click="emitAmount(modelValue - 10)" />
       </template>
       <template v-slot:append>
-        <q-btn flat round :icon="mdiPlus" aria-label="+10 ml" :disable="modelValue > 4990" @click="emitAmount(modelValue + 10)" />
+        <q-btn flat round dense :icon="mdiPlus" aria-label="+10 ml" :disable="modelValue > 4990" @click="emitAmount(modelValue + 10)" />
+        <q-btn flat round dense :icon="mdiPlusThick" aria-label="+50 ml" :disable="modelValue > 4950" @click="emitAmount(modelValue + 50)" />
       </template>
     </q-input>
     <q-btn-toggle
@@ -75,7 +77,7 @@
 <script>
 import GlassService from '@/services/glass.service.js'
 import WebsocketService from '@/services/websocket.service.js'
-import { mdiGlassCocktail, mdiMinus, mdiPlus } from '@mdi/js'
+import { mdiGlassCocktail, mdiMinus, mdiMinusThick, mdiPlus, mdiPlusThick } from '@mdi/js'
 
 const DEFAULT_AMOUNT_NO_GLASS = 250
 
@@ -110,7 +112,7 @@ export default {
     }
   },
   setup () {
-    return { mdiGlassCocktail, mdiMinus, mdiPlus }
+    return { mdiGlassCocktail, mdiMinus, mdiMinusThick, mdiPlus, mdiPlusThick }
   },
   created () {
     GlassService.getAllGlasses()
@@ -182,3 +184,15 @@ export default {
   }
 }
 </script>
+
+<style>
+/* the ±10 / ±50 ml buttons replace the browser's spinner: it only takes space from the number */
+.od-amount input::-webkit-inner-spin-button,
+.od-amount input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.od-amount input {
+  -moz-appearance: textfield;
+}
+</style>
