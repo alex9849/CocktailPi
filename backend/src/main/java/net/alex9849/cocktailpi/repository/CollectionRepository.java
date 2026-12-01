@@ -97,6 +97,15 @@ public class CollectionRepository extends JdbcDaoSupport {
         });
     }
 
+    public Set<Long> findIdsContainingRecipe(long recipeId) {
+        return getJdbcTemplate().execute((ConnectionCallback<Set<Long>>) con -> {
+            PreparedStatement pstmt = con.prepareStatement("SELECT collection_id as id FROM collection_recipes " +
+                    "WHERE recipe_id = ?");
+            pstmt.setLong(1, recipeId);
+            return DbUtils.executeGetIdsPstmt(pstmt);
+        });
+    }
+
     public Set<Long> findAllIds() {
         return getJdbcTemplate().execute((ConnectionCallback<Set<Long>>) con -> {
             PreparedStatement pstmt = con.prepareStatement("SELECT id as id FROM collections");

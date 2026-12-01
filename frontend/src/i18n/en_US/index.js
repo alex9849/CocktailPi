@@ -472,7 +472,6 @@ export default {
       edit_btn_label: 'Edit',
       produce_btn_label: 'Make cocktail',
       delete_btn_label: 'Delete',
-      no_glass_label: 'No glass',
       glass_label: '({ml}ml) {glass}',
       no_alc_label: 'No alcohol',
       alc_label: '{val}% vol.',
@@ -482,9 +481,17 @@ export default {
       alcohol_headline: 'Alcohol content',
       ingredients_headline: 'Ingredients',
       category_headline: 'Categories',
-      property_last_change: 'Last change:',
-      property_recipe_owner: 'Recipe owner:',
-      property_id: 'ID:',
+      more_btn_label: 'More actions',
+      recipe_id: 'Recipe ID {id}',
+      owner: 'by {name} · updated {date}',
+      collections_headline: 'Collections',
+      status_on_pump: 'Ready',
+      status_by_hand: 'Add {n} by hand',
+      status_not_available: 'Can\'t be made right now',
+      status_missing: 'Missing: {names}',
+      ingredient_by_hand: 'Add by hand',
+      ingredient_not_available: 'Not available',
+      not_in_bar: 'not in the bar',
       notifications: {
         recipe_deleted: 'Recipe deleted successfully'
       },
@@ -739,6 +746,11 @@ export default {
     }
   },
   component: {
+    recipe_collections_btn: {
+      save: 'Save',
+      saved: 'Saved',
+      new_collection: 'New collection'
+    },
     show_img_dialog: {
       close_btn_label: 'Close'
     },

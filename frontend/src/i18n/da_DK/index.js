@@ -395,6 +395,17 @@ export default {
       description_headline: 'Beskrivelse:',
       glass_headline: 'Glas',
       alcohol_headline: 'Alkoholindhold',
+      more_btn_label: 'Flere handlinger',
+      recipe_id: 'Opskrift-ID {id}',
+      owner: 'af {name} · opdateret {date}',
+      collections_headline: 'Samlinger',
+      status_on_pump: 'Klar',
+      status_by_hand: '{n} tilsættes manuelt',
+      status_not_available: 'Kan ikke laves lige nu',
+      status_missing: 'Mangler: {names}',
+      ingredient_by_hand: 'Tilsættes manuelt',
+      ingredient_not_available: 'Ikke tilgængelig',
+      not_in_bar: 'ikke i baren',
       notifications: {
         recipe_deleted: 'Opskrift slettet succesfuldt'
       },
@@ -541,6 +552,11 @@ export default {
     }
   },
   component: {
+    recipe_collections_btn: {
+      save: 'Gem',
+      saved: 'Gemt',
+      new_collection: 'Ny samling'
+    },
     show_img_dialog: {
       close_btn_label: 'Luk'
     },

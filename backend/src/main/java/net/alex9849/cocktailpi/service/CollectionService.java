@@ -92,6 +92,14 @@ public class CollectionService {
         return collectionRepository.findByIds(ids.toArray(new Long[1]));
     }
 
+    public List<Collection> getCollectionsContainingRecipe(long recipeId) {
+        Set<Long> ids = collectionRepository.findIdsContainingRecipe(recipeId);
+        if(ids.isEmpty()) {
+            return new ArrayList<>();
+        }
+        return collectionRepository.findByIds(ids.toArray(new Long[0]));
+    }
+
     public Collection fromDto(CollectionDto.Request.Create collectionDto, long ownerId) {
         if(collectionDto == null) {
             return null;
