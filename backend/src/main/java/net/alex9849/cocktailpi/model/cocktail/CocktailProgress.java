@@ -19,6 +19,7 @@ public class CocktailProgress {
     private String writtenInstruction;
     private long loadCellValue;
     private boolean isShowLoadCellValue;
+    private List<CocktailProgressStep> steps;
 
 
     public void setCurrentWrittenInstruction(String message) {

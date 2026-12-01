@@ -104,12 +104,16 @@
 
     <q-page-container class="justify-center bg-background text-background">
       <router-view/>
+      <c-cocktail-progress-toast />
     </q-page-container>
+    <c-cocktail-progress-dialog />
   </q-layout>
 </template>
 
 <script>
 import AppHeader from '../components/AppHeader.vue'
+import CCocktailProgressToast from '@/components/CCocktailProgressToast.vue'
+import CCocktailProgressDialog from '@/components/CCocktailProgressDialog.vue'
 import {
   mdiAccount,
   mdiChevronRight,
@@ -126,7 +130,7 @@ import { mapGetters, mapMutations } from 'vuex'
 export default {
   name: 'FullLayout',
 
-  components: { AppHeader },
+  components: { AppHeader, CCocktailProgressToast, CCocktailProgressDialog },
 
   data () {
     return {

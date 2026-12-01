@@ -464,10 +464,8 @@ export default {
       no_data_msg: 'No recipes found!'
     },
     simple_cocktail_progress: {
-      headline: 'Current order',
-      producing: 'Producing:',
       no_cocktail_in_progress: 'No cocktail is being prepared currently!',
-      go_back_btn_label: '<< Go back',
+      back_btn_label: 'Back',
       cancel_btn_label: 'Cancel order'
     },
     recipe_details: {
@@ -835,6 +833,7 @@ export default {
       alc_content_range: '{min} - {max}% alcohol content'
     },
     make_cocktail_dialog: {
+      previous_cocktail_finishing_msg: 'The previous cocktail is still finishing. Please try again in a few seconds.',
       headline: 'Order Cocktail',
       order_btn_label: 'MAKE COCKTAIL ({nr} ml)',
       price_value: 'Production costs: {price}',
@@ -905,7 +904,7 @@ export default {
     },
     make_cocktail_occupied: {
       fulfilled_msg: 'Machine is not occupied!',
-      occupied_cocktail_msg: 'Machine occupied! A cocktail ist getting prepared currently!',
+      occupied_cocktail_msg: 'Machine occupied! A cocktail is being prepared right now!',
       occupied_pumps_msg: 'Machine occupied! One or more pumps are getting cleaned/pumping up currently!'
     },
     make_cocktail_insufficient_ingredients: {
@@ -1285,16 +1284,38 @@ export default {
         }
       }
     },
-    circular_cocktail_progress: {
-      headline: 'Currently fabricated cocktail',
-      no_cocktail_msg: 'Currently, no cocktail gets fabricated!<br>' +
-        'Go to "My recipes" or "Public recipes" to put one in order.',
-      close_btn_label: 'Close'
+    cocktail_progress_toast: {
+      region_label: 'Cocktail progress',
+      show_details_label: 'Show details',
+      minimize_btn_label: 'Minimize',
+      expand_btn_label: 'Show progress',
+      close_btn_label: 'Close',
+      state: {
+        running: 'Cocktail is being produced',
+        manual_ingredient_add: 'Add by hand',
+        manual_action_required: 'Action needed',
+        finished: 'Cocktail is ready',
+        cancelled: 'Production cancelled',
+        error: 'Production failed'
+      },
+      cta_btn_label: 'Show'
     },
-    cocktail_production_manual_step_card: {
+    cocktail_progress_dialog: {
+      headline: 'Currently fabricated cocktail',
+      close_btn_label: 'Close',
+      show_recipe_btn_label: 'Show recipe',
+      cancel_btn_label: 'Cancel',
       continue_btn_label: 'Continue',
-      add_ingredient_headline: 'Please manually add the following ingredients and click "continue":',
-      tare_btn_label: 'Tare'
+      tare_btn_label: 'Tare',
+      automatic_label: 'Added automatically',
+      manual_label: 'Add by hand',
+      instruction_label: 'Instruction',
+      scale_label: 'Scale',
+      error_hint: 'Check the pumps and ingredients, then try again.',
+      scale_over: '{over} g too much',
+      steps_done: '{n} step completed | {n} steps completed',
+      steps_more: '{n} more step | {n} more steps',
+      scale_target: 'of {target} g'
     },
     donation_disclaimer: {
       headline: 'Your support is needed!',

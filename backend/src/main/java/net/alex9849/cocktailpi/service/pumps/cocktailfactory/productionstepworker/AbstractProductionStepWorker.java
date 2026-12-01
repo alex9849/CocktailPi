@@ -1,5 +1,6 @@
 package net.alex9849.cocktailpi.service.pumps.cocktailfactory.productionstepworker;
 
+import net.alex9849.cocktailpi.model.recipe.productionstep.ProductionStep;
 import net.alex9849.cocktailpi.service.pumps.cocktailfactory.CocktailFactory;
 
 import java.util.ArrayList;
@@ -8,14 +9,21 @@ import java.util.function.Consumer;
 
 public abstract class AbstractProductionStepWorker {
     private final CocktailFactory cocktailFactory;
+    /** The production step this worker executes (null for pumping up). */
+    private final ProductionStep productionStep;
     private final List<Consumer<StepProgress>> subscribers = new ArrayList<>();
     private boolean finished = false;
     private boolean started = false;
     private boolean cancelled = false;
     private Runnable onFinish = null;
 
-    public AbstractProductionStepWorker(CocktailFactory cocktailFactory) {
+    public AbstractProductionStepWorker(CocktailFactory cocktailFactory, ProductionStep productionStep) {
         this.cocktailFactory = cocktailFactory;
+        this.productionStep = productionStep;
+    }
+
+    public ProductionStep getProductionStep() {
+        return productionStep;
     }
 
     public AbstractProductionStepWorker subscribeToProgress(Consumer<StepProgress> progressInPercentConsumer) {

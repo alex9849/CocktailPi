@@ -13,7 +13,7 @@ test('all main routes render without uncaught errors or failed API calls', async
   test.setTimeout(120_000)
   const suffix = uid()
   const collectionId = Api.idOf(await api.post('/api/collection/', { name: `Smoke ${suffix}`, description: 'smoke' }))
-  const pumpId = await api.createDcPump(`Smoke pump ${suffix}`, { pinNr: 5 })
+  const pumpId = await api.createDcPump(`Smoke pump ${suffix}`, { pinNr: 23 })
 
   const routes = [
     // [path, a text/heading that proves the page rendered its content]

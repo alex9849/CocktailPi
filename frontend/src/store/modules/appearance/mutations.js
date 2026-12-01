@@ -63,6 +63,7 @@ export const setAppearanceSettings = (state, payload) => {
   style.setProperty('--q-sv-sidebar', settings.colors.simpleView.sidebar)
   style.setProperty('--q-sv-sidebar-text', settings.colors.simpleView.sidebarText)
   style.setProperty('--q-sv-cocktailprogress', settings.colors.simpleView.cocktailProgress)
+  style.setProperty('--q-sv-cocktailprogress-text', settings.colors.simpleView.cocktailProgressText)
   style.setProperty('--q-sv-card-primary', settings.colors.simpleView.cardPrimary)
   style.setProperty('--q-sv-card-primary-text', settings.colors.simpleView.cardPrimaryText)
   state.appearance = settings
