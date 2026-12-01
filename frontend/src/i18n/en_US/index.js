@@ -160,7 +160,8 @@ export default {
           username: 'Username',
           active: 'Active',
           role: 'Role',
-          default_user: 'Default user',
+          default_user_local: 'Default user (this device)',
+          default_user_remote: 'Default user (remote)',
           actions: 'Actions'
         }
       },
@@ -373,6 +374,8 @@ export default {
       system: {
         headline: 'System Management',
         shutdown_btn_label: 'Shutdown system',
+        reverse_proxy_label: 'Behind a reverse proxy',
+        reverse_proxy_hint: 'Takes the client address from the X-Forwarded-For header to tell this device from remote devices (default users). Only turn on if remote devices can reach CocktailPi through the proxy only.',
         shutdown_dialog: {
           headline: 'Shut down?',
           reboot_btn_label: 'Reboot',
@@ -528,7 +531,8 @@ export default {
           locked: 'Locked'
         },
         default_user: {
-          checkbox: 'Default user',
+          checkbox_local: 'Default user (this device)',
+          checkbox_remote: 'Default user (remote)',
           idle_timeout_label: 'Back to {username} after inactivity',
           idle_timeout_off: 'Off',
           idle_timeout_minutes: '{minutes} min',

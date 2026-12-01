@@ -59,28 +59,31 @@ public class UserService {
 
     /**
      * Creates the user and applies the default user values of the request in the same transaction.
-     * @param defaultUser null: unchanged
+     * @param defaultUserLocal null: unchanged
+     * @param defaultUserRemote null: unchanged
      * @param idleTimeoutSeconds idle timeout of the automatic login, null: unchanged
      */
-    public User createUser(User user, Boolean defaultUser, Integer idleTimeoutSeconds) {
+    public User createUser(User user, Boolean defaultUserLocal, Boolean defaultUserRemote, Integer idleTimeoutSeconds) {
         User created = createUser(user);
-        defaultUserService.applyUserSettings(created.getId(), defaultUser, idleTimeoutSeconds);
+        defaultUserService.applyUserSettings(created.getId(), defaultUserLocal, defaultUserRemote, idleTimeoutSeconds);
         return created;
     }
 
     /**
      * Updates the user and applies the default user values of the request in the same transaction.
-     * @param defaultUser null: unchanged
+     * @param defaultUserLocal null: unchanged
+     * @param defaultUserRemote null: unchanged
      * @param idleTimeoutSeconds idle timeout of the automatic login, null: unchanged
      */
-    public User updateUser(User user, boolean encodePassword, Boolean defaultUser, Integer idleTimeoutSeconds) {
+    public User updateUser(User user, boolean encodePassword, Boolean defaultUserLocal, Boolean defaultUserRemote,
+                           Integer idleTimeoutSeconds) {
         User updated = updateUser(user, encodePassword);
-        defaultUserService.applyUserSettings(updated.getId(), defaultUser, idleTimeoutSeconds);
+        defaultUserService.applyUserSettings(updated.getId(), defaultUserLocal, defaultUserRemote, idleTimeoutSeconds);
         return updated;
     }
 
-    public boolean isDefaultUser(User user) {
-        return defaultUserService.isConfiguredDefaultUser(user.getId());
+    public boolean isDefaultUser(User user, DefaultUserService.Origin origin) {
+        return defaultUserService.isConfiguredDefaultUser(origin, user.getId());
     }
 
     /**

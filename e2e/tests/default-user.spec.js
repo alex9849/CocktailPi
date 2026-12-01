@@ -1,7 +1,7 @@
 import { test, expect, ADMIN, Role, uid, loginViaForm, Api } from './helpers.js'
 
-// The optional default user: requests without token are this user, so a browser without a stored token is logged in
-// automatically (without password).
+// The optional default users: requests without token are the default user of their origin (this machine or remote),
+// so a browser without a stored token is logged in automatically (without password). The tests run on this machine.
 // Every test configures the default user itself; afterEach always switches it off again, because all tests share
 // one backend.
 
@@ -16,16 +16,17 @@ async function createUser (api, prefix, adminLevel) {
 /**
  * Saves the user unchanged except for the default user values, like the user editor does (the default user is a
  * flag of the user, like the default glass).
+ * @param flags e.g. { defaultUserLocal: true }
  * @param idleTimeoutSeconds undefined: not sent (unchanged)
  */
-async function saveDefaultFlag (api, userId, defaultUser, idleTimeoutSeconds) {
+async function saveDefaultFlag (api, userId, flags, idleTimeoutSeconds) {
   const user = (await api.get(`/api/user/${userId}`)).body
   const userDto = {
     username: user.username,
     password: 'unchanged',
     adminLevel: user.adminLevel,
     accountNonLocked: user.accountNonLocked,
-    defaultUser
+    ...flags
   }
   if (idleTimeoutSeconds !== undefined) {
     userDto.defaultUserIdleTimeoutSeconds = idleTimeoutSeconds
@@ -33,15 +34,15 @@ async function saveDefaultFlag (api, userId, defaultUser, idleTimeoutSeconds) {
   return api.put(`/api/user/${userId}`, { updatePassword: false, userDto })
 }
 
-/** @param userId null: unmark the current default user (automatic login off) */
+/** Sets the local default user. @param userId null: unmark the current one (automatic login off) */
 async function setDefaultUser (api, userId, idleTimeoutSeconds) {
   if (userId !== null) {
-    return saveDefaultFlag(api, userId, true, idleTimeoutSeconds)
+    return saveDefaultFlag(api, userId, { defaultUserLocal: true }, idleTimeoutSeconds)
   }
-  const current = (await api.get('/api/user/')).body.find(u => u.defaultUser)
+  const current = (await api.get('/api/user/')).body.find(u => u.defaultUserLocal)
   // the idle timeout is a setting of the automatic login: it can be saved with any user
   const id = current ? current.id : (await api.get('/api/user/current')).body.id
-  return saveDefaultFlag(api, id, false, idleTimeoutSeconds)
+  return saveDefaultFlag(api, id, { defaultUserLocal: false }, idleTimeoutSeconds)
 }
 
 const header = page => page.getByRole('banner')
@@ -92,6 +93,22 @@ test('a fresh browser is the default user, also for deep links and reloads', asy
   await expect(userMenuItem(page, 'Switch User')).toBeVisible()
   await expect(userMenuItem(page, 'Logout')).toHaveCount(0)
   await expect(userMenuItem(page, 'Profile')).toHaveCount(0)
+})
+
+test('the remote default user doesn\'t apply to this machine', async ({ page, api }) => {
+  const remote = await createUser(api, 'rem', Role.CATALOG)
+  await saveDefaultFlag(api, remote.id, { defaultUserRemote: true })
+  try {
+    await page.goto('/recipe/public')
+    await expect(page).toHaveURL(/\/login/)
+
+    const local = await createUser(api, 'loc', Role.USER)
+    await setDefaultUser(api, local.id)
+    await page.goto('/recipe/public')
+    await expect(header(page)).toContainText(local.username)
+  } finally {
+    await api.delete(`/api/user/${remote.id}`) // also removes it as default user
+  }
 })
 
 test('switch user logs in with password, logback and logout return to the default user', async ({ page, api }) => {
@@ -163,7 +180,7 @@ test('switching off the own default user ends the session without password', asy
   await setDefaultUser(api, admin.id)
   await page.goto(`/admin/user/${admin.id}/edit`)
   await expect(page.getByLabel('Username')).toHaveValue(admin.username)
-  await page.getByRole('checkbox', { name: 'Default user' }).click()
+  await page.getByRole('checkbox', { name: 'Default user (this device)' }).click()
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page).toHaveURL(/\/login$/)
 })
@@ -171,7 +188,7 @@ test('switching off the own default user ends the session without password', asy
 test.describe('user management', () => {
   test.use({ loginAs: ADMIN })
 
-  const checkbox = page => page.getByRole('checkbox', { name: 'Default user' })
+  const checkbox = page => page.getByRole('checkbox', { name: 'Default user (this device)' })
   const editUser = (page, user) => page.goto(`/admin/user/${user.id}/edit`)
   const row = (page, user) => page.getByRole('row').filter({ hasText: user.username })
   const marked = '[data-test="default-user-marked"]'

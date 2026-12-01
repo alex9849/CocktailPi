@@ -2,6 +2,7 @@ package net.alex9849.cocktailpi.endpoints;
 
 import net.alex9849.cocktailpi.repository.OptionsRepository;
 import net.alex9849.cocktailpi.service.DefaultUserService;
+import net.alex9849.cocktailpi.service.DefaultUserService.Origin;
 import net.alex9849.cocktailpi.model.user.ERole;
 import net.alex9849.cocktailpi.testsupport.ApiClient;
 import net.alex9849.cocktailpi.testsupport.ApiClient.Response;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.messaging.converter.JacksonJsonMessageConverter;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.messaging.simp.stomp.ConnectionLostException;
 import org.springframework.messaging.simp.stomp.StompHeaders;
 import org.springframework.messaging.simp.stomp.StompSession;
@@ -63,8 +65,11 @@ class DefaultUserTest {
     /** All integration tests share one database: never leave a default user behind. */
     @AfterEach
     void tearDown() {
-        optionsRepository.delOption(DefaultUserService.REPO_KEY_DEFAULT_USER_ID, false);
+        for (Origin origin : Origin.values()) {
+            optionsRepository.delOption(origin.repoKey, false);
+        }
         optionsRepository.delOption(DefaultUserService.REPO_KEY_IDLE_TIMEOUT, false);
+        optionsRepository.delOption(DefaultUserService.REPO_KEY_BEHIND_REVERSE_PROXY, false);
     }
 
     private static Map<String, Object> map(Object... keyValues) {
@@ -92,23 +97,32 @@ class DefaultUserTest {
                         "accountNonLocked", nonLocked)));
     }
 
-    /** Saves the user unchanged except for the default user flag, like the user editor does. */
+    /** Saves the user unchanged except for the default user flag of the local requests, like the user editor does. */
     private Response saveDefaultUser(long id, boolean defaultUser) {
+        return saveDefaultUser(id, "defaultUserLocal", defaultUser);
+    }
+
+    /** @param flag defaultUserLocal or defaultUserRemote */
+    private Response saveDefaultUser(long id, String flag, boolean defaultUser) {
         Response current = superAdmin.get("/api/user/" + id);
         assertThat(current.status()).isEqualTo(200);
         return superAdmin.put("/api/user/" + id, map("updatePassword", false, "userDto", map(
                 "username", current.body().get("username").asString(), "password", "ignored",
                 "adminLevel", current.body().get("adminLevel").asInt(),
-                "accountNonLocked", current.body().get("accountNonLocked").asBoolean(), "defaultUser", defaultUser)));
+                "accountNonLocked", current.body().get("accountNonLocked").asBoolean(), flag, defaultUser)));
     }
 
     private void setDefaultUser(long userId) {
         assertThat(saveDefaultUser(userId, true).status()).isEqualTo(200);
     }
 
-    /** @return the id of the user a request without token is authenticated as, null if it is unauthenticated */
     private Long withoutToken() {
-        Response current = anonymous.get("/api/user/current");
+        return withoutToken(anonymous);
+    }
+
+    /** @return the id of the user a request without token is authenticated as, null if it is unauthenticated */
+    private Long withoutToken(ApiClient client) {
+        Response current = client.get("/api/user/current");
         if (current.status() == 401) {
             return null;
         }
@@ -165,7 +179,7 @@ class DefaultUserTest {
         long other = createUser("lc2", ERole.ROLE_USER);
         assertThat(superAdmin.put("/api/user/" + other, map("updatePassword", false, "userDto", map(
                 "username", username("lc2"), "password", "ignored", "adminLevel", ERole.ROLE_USER.getLevel(), "accountNonLocked", false,
-                "defaultUser", true))).status()).isEqualTo(200);
+                "defaultUserLocal", true))).status()).isEqualTo(200);
         assertThat(withoutToken()).isNull();
     }
 
@@ -190,6 +204,53 @@ class DefaultUserTest {
         assertThat(saveProfile(anonymous, "adm", ERole.ROLE_ADMIN).status()).isEqualTo(200);
     }
 
+    private Origin originOf(String remoteAddress) {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRemoteAddr(remoteAddress);
+        return defaultUserService.originOf(request);
+    }
+
+    /** Remote guests may get another (e.g. read-only) default user than the machine itself. */
+    @Test
+    void requestsFromThisMachineAndFromOtherDevicesHaveTheirOwnDefaultUser() {
+        long local = createUser("loc", ERole.ROLE_USER);
+        setDefaultUser(local);
+        assertThat(originOf("192.168.1.20")).isEqualTo(Origin.REMOTE);
+        assertThat(defaultUserService.getActiveDefaultUser(Origin.REMOTE)).isEmpty();
+
+        long remote = createUser("rem", ERole.ROLE_CATALOG);
+        assertThat(saveDefaultUser(remote, "defaultUserRemote", true).status()).isEqualTo(200);
+        assertThat(defaultUserService.getActiveDefaultUser(originOf("192.168.1.20")).orElseThrow().getId())
+                .isEqualTo(remote);
+        assertThat(originOf("127.0.0.1")).isEqualTo(Origin.LOCAL);
+        assertThat(originOf("0:0:0:0:0:0:0:1")).isEqualTo(Origin.LOCAL);
+        // the test client runs on this machine
+        assertThat(withoutToken()).isEqualTo(local);
+        assertThat(anonymous.get("/api/auth/defaultuser").body().get("username").asString()).isEqualTo(username("loc"));
+        assertThat(superAdmin.get("/api/user/" + remote).body().get("defaultUserRemote").asBoolean()).isTrue();
+        assertThat(superAdmin.get("/api/user/" + remote).body().get("defaultUserLocal").asBoolean()).isFalse();
+    }
+
+    /** Behind a reverse proxy every request comes from the proxy: then the forwarded client address counts. */
+    @Test
+    void behindAReverseProxyTheForwardedAddressCounts() {
+        long local = createUser("lop", ERole.ROLE_USER);
+        long remote = createUser("rep", ERole.ROLE_CATALOG);
+        setDefaultUser(local);
+        assertThat(saveDefaultUser(remote, "defaultUserRemote", true).status()).isEqualTo(200);
+        ApiClient guest = ApiClient.forwardedFor(port, "203.0.113.7, 127.0.0.1");
+
+        // without the setting the header is ignored, otherwise anyone could claim to be local
+        assertThat(withoutToken(guest)).isEqualTo(local);
+
+        assertThat(superAdmin.put("/api/auth/reverseproxy", true).status()).isEqualTo(200);
+        assertThat(withoutToken(guest)).isEqualTo(remote);
+        assertThat(guest.get("/api/auth/defaultuser").body().get("username").asString()).isEqualTo(username("rep"));
+        assertThat(withoutToken(ApiClient.forwardedFor(port, "127.0.0.1"))).isEqualTo(local);
+        // requests to the machine itself that don't pass the proxy
+        assertThat(withoutToken()).isEqualTo(local);
+    }
+
     // ---- websocket ----
 
     private WebSocketStompClient stompClient() {
@@ -202,6 +263,10 @@ class DefaultUserTest {
 
     /** @return the username of the STOMP session (CONNECTED frame), null if the connection is refused */
     private String stompUser(String token) throws Exception {
+        return stompUser(token, new WebSocketHttpHeaders());
+    }
+
+    private String stompUser(String token, WebSocketHttpHeaders handshakeHeaders) throws Exception {
         StompHeaders connectHeaders = new StompHeaders();
         if (token != null) {
             connectHeaders.add("Authorization", "Bearer " + token);
@@ -210,7 +275,7 @@ class DefaultUserTest {
         StompSession session;
         try {
             session = stompClient().connectAsync("http://localhost:" + port + "/websocket",
-                    new WebSocketHttpHeaders(), connectHeaders, new StompSessionHandlerAdapter() {
+                    handshakeHeaders, connectHeaders, new StompSessionHandlerAdapter() {
                         @Override
                         public void afterConnected(StompSession session, StompHeaders connectedHeaders) {
                             user.add(connectedHeaders.getFirst("user-name"));
@@ -235,5 +300,12 @@ class DefaultUserTest {
         setDefaultUser(createUser("wsu", ERole.ROLE_USER));
         assertThat(stompUser(null)).isEqualTo(username("wsu"));
         assertThat(stompUser("garbage")).isNull();
+
+        assertThat(saveDefaultUser(createUser("wsr", ERole.ROLE_CATALOG), "defaultUserRemote", true).status())
+                .isEqualTo(200);
+        assertThat(superAdmin.put("/api/auth/reverseproxy", true).status()).isEqualTo(200);
+        WebSocketHttpHeaders remote = new WebSocketHttpHeaders();
+        remote.add("X-Forwarded-For", "203.0.113.7");
+        assertThat(stompUser(null, remote)).isEqualTo(username("wsr"));
     }
 }

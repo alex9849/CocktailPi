@@ -69,11 +69,17 @@
                 <template v-if="!isProfile">
                   <q-checkbox
                     :dark="color.cardItemGroupDark"
-                    v-model:model-value="editUser.defaultUser"
+                    v-model:model-value="editUser.defaultUserLocal"
                     :disable="form.loading || form.disable"
-                    :label="$t('page.user_editor.form.default_user.checkbox')"
+                    :label="$t('page.user_editor.form.default_user.checkbox_local')"
                   />
-                  <template v-if="editUser.defaultUser">
+                  <q-checkbox
+                    :dark="color.cardItemGroupDark"
+                    v-model:model-value="editUser.defaultUserRemote"
+                    :disable="form.loading || form.disable"
+                    :label="$t('page.user_editor.form.default_user.checkbox_remote')"
+                  />
+                  <template v-if="isDefaultUser">
                     <q-banner
                       v-if="editUser.adminLevel >= Role.ADMIN"
                       class="q-my-sm bg-warning text-black"
@@ -165,7 +171,8 @@ export default {
         password: '',
         adminLevel: '',
         accountNonLocked: true,
-        defaultUser: false
+        defaultUserLocal: false,
+        defaultUserRemote: false
       },
       // setting of the automatic login, saved together with the default user
       idleTimeoutSeconds: this.$store.getters['auth/getDefaultUser']?.idleTimeoutSeconds ?? 300,
@@ -223,6 +230,9 @@ export default {
         .filter(([, level]) => level < Role.SUPER_ADMIN || this.isSuperAdmin)
         .map(([name, level]) => ({ value: level, label: this.$t('page.user_editor.form.roles.' + name.toLowerCase()) }))
     },
+    isDefaultUser () {
+      return this.editUser.defaultUserLocal || this.editUser.defaultUserRemote
+    },
     isNewUser () {
       return this.$route.name === 'usercreator'
     },
@@ -269,7 +279,7 @@ export default {
       this.loading = true
       const updateUser = Object.assign({}, this.editUser)
       if (!this.isProfile) {
-        updateUser.defaultUserIdleTimeoutSeconds = updateUser.defaultUser ? this.idleTimeoutSeconds : null
+        updateUser.defaultUserIdleTimeoutSeconds = this.isDefaultUser ? this.idleTimeoutSeconds : null
       }
       const updatePassword = !!this.editUser.password || this.editUser.password !== ''
       if (!updatePassword) {
