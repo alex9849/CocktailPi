@@ -1,6 +1,7 @@
 package net.alex9849.cocktailpi.service.pumps.cocktailfactory;
 
 import net.alex9849.cocktailpi.model.cocktail.CocktailProgress;
+import net.alex9849.cocktailpi.model.cocktail.CocktailProgressStep;
 import net.alex9849.cocktailpi.model.pump.DcPump;
 import net.alex9849.cocktailpi.model.pump.Pump;
 import net.alex9849.cocktailpi.model.pump.StepperPump;
@@ -89,6 +90,34 @@ class CocktailFactoryTest {
                 ManualProductionStepWorker.class);
         assertThat(factory.getCocktailprogress().getState()).isEqualTo(CocktailProgress.State.READY_TO_START);
         assertThat(factory.getCocktailprogress().getProgress()).isZero();
+    }
+
+    @Test
+    void progressListsTheStepsWithAutomaticAndManualIngredients() {
+        AutomatedIngredient vodka = automated("Vodka");
+        AutomatedIngredient notOnPump = automated("Grenadine");
+        DcPump pump = dcPump(vodka, 500, 1000);
+        pump.setPumpedUp(false);
+
+        CocktailFactory factory = new CocktailFactory(feasible(
+                step(stepIngredient(vodka, 40), stepIngredient(notOnPump, 10)),
+                instruction("Shake it"),
+                step(stepIngredient(vodka, 0))),  // nothing to do -> not listed
+                null, Set.of(pump), null);
+
+        List<CocktailProgressStep> steps = factory.getCocktailprogress().getSteps();
+        assertThat(steps).extracting(CocktailProgressStep::getType).containsExactly(
+                CocktailProgressStep.Type.ADD_INGREDIENTS, CocktailProgressStep.Type.WRITTEN_INSTRUCTION);
+        assertThat(steps.get(0).getAutomaticIngredients()).extracting(x -> x.getIngredient().getName()).containsExactly("Vodka");
+        assertThat(steps.get(0).getManualIngredients()).extracting(x -> x.getIngredient().getName()).containsExactly("Grenadine");
+        assertThat(steps.get(1).getMessage()).isEqualTo("Shake it");
+        // the pump up worker is current and belongs to no step
+        assertThat(steps).extracting(CocktailProgressStep::getState).containsOnly(CocktailProgressStep.State.UPCOMING);
+
+        // the manual worker of the first step becomes current
+        ReflectionTestUtils.setField(factory, "currentProductionStepWorker", workers(factory).get(1));
+        assertThat(factory.getCocktailprogress().getSteps()).extracting(CocktailProgressStep::getState).containsExactly(
+                CocktailProgressStep.State.CURRENT, CocktailProgressStep.State.UPCOMING);
     }
 
     @Test

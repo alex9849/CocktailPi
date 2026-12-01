@@ -15,7 +15,6 @@
       </q-toolbar-title>
 
       <div>
-        <circular-cocktail-progress />
         <q-btn-dropdown
           size="md"
           flat
@@ -98,13 +97,12 @@
 <script>
 import { mapGetters, mapMutations } from 'vuex'
 import { mdiAccountBox, mdiReload, mdiAlert, mdiPower, mdiGlassCocktail, mdiAccountSwitchOutline } from '@mdi/js'
-import CircularCocktailProgress from './Circular-Cocktail-Progress.vue'
 import CLoginCard from '@/components/CLoginCard.vue'
 import { logback } from '@/mixins/logback.js'
 
 export default {
   name: 'AppHeader',
-  components: { CLoginCard, CircularCocktailProgress },
+  components: { CLoginCard },
   mixins: [logback],
   data: () => {
     return {
