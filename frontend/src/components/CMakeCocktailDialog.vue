@@ -1,110 +1,123 @@
 <template>
   <q-dialog
     :model-value="show"
-    ref="mcDialog"
-    maximized
     persistent
-    :transition-duration="400"
+    maximized
     transition-show="slide-up"
     transition-hide="slide-down"
     @update:model-value="$emit('update:show', $event)"
   >
     <q-card
-      class="text-center q-pb-lg bg-background text-background"
+      class="column no-wrap od-surface"
+      :class="[surface.class, { 'od-wide': twoColumns }]"
+      :dark="surface.dark"
     >
-      <q-card-section class="q-gutter-md">
-        <q-toolbar>
-          <q-toolbar-title>
-            <div class="text-weight-medium">{{ $t('component.make_cocktail_dialog.headline') }}</div>
-            <div class="text-weight-light">{{ recipe.name }}</div>
-          </q-toolbar-title>
-          <q-btn flat
-                 round
-                 size="lg"
-                 dense
-                 icon="close"
-                 v-close-popup
-          />
-        </q-toolbar>
-        <q-separator
-          :dark="color.backgroundDark"
-        />
-      </q-card-section>
-      <q-card-section class="page-content">
-        <c-make-cocktail-dialog-amount-to-produce
-          :class="{ 'disabled no-pointer-events': ordering }"
-          v-model:model-value="v.amountToProduce.$model"
-          :recipe-default-glass="recipe.defaultGlass"
-          :default-value-no-glass="250"
-        />
-        <div class="q-gutter-y-sm">
-          <q-btn
-            class="q-mt-md"
-            color="positive"
-            size="lg"
-            no-caps
-            @click="onMakeCocktail()"
-            :disable="!cocktailOrderable"
-            :loading="ordering"
-          >
-            {{ $t('component.make_cocktail_dialog.order_btn_label', {nr: feasibilityReport.totalAmountInMl}) }}
-          </q-btn>
-          <div
-            v-if="feasibilityReportValid"
-            class="text-subtitle2"
-          >
-            {{ totalPriceLabel }}
-          </div>
-          <c-make-cocktail-dialog-ingredient-group-replacements
-            :class="{ 'disabled no-pointer-events': ordering }"
-            v-if="feasibilityReportValid"
-            :ingredient-group-replacements="feasibilityReport.ingredientGroupReplacements"
-            :all-ingredient-groups-replaced="feasibilityReport.allIngredientGroupsReplaced"
-            @ReplacementUpdate="onReplacementUpdate($event.toReplaceId, $event.replacement)"
-          />
-          <c-make-cocktail-dialog-pumps-in-use
-            :pumps-occupied="anyPumpOccupied"
-          />
-          <c-make-cocktail-dialog-no-glass-error
-            v-if="feasibilityReport.failNoGlass"
-          />
-          <c-make-cocktail-dialog-insufficient-ingredients
-            v-if="feasibilityReportValid"
-            :required-ingredients="feasibilityReport.requiredIngredients"
-          />
-          <c-make-cocktail-dialog-recipe-customiser
-            :class="{ 'disabled no-pointer-events': ordering }"
-            :customisations="customisations"
-            :disable-boosting="!recipe.boostable"
-            @update:customisations="onCustomisationsUpdate($event)"
-          />
-          <c-make-cocktail-dialog-pump-editor
-            :class="{ 'disabled no-pointer-events': ordering }"
-            v-if="isUserPumpIngredientEditor"
-            :needed-ingredients="feasibilityReport.requiredIngredients.map(x => x.ingredient)"
-          />
-        </div>
-      </q-card-section>
-      <q-card-actions
-        align="center"
+      <div
+        class="row no-wrap items-center"
+        :class="{ 'absolute-top-right': twoColumns }"
+        :style="{ gap: '12px', zIndex: 1, padding: twoColumns ? '8px' : '10px 8px 10px 16px' }"
       >
+        <template v-if="!twoColumns">
+          <q-img :src="imageUrl" :ratio="1" no-spinner class="rounded-borders" style="width: 44px" />
+          <div class="col" style="min-width: 0">
+            <div class="text-caption" style="line-height: 1.2">{{ $t('component.make_cocktail_dialog.headline') }}</div>
+            <div class="text-h6 ellipsis" style="line-height: 1.3">{{ recipe.name }}</div>
+          </div>
+        </template>
         <q-btn
-          color="positive"
-          size="lg"
-          no-caps
-          @click="onMakeCocktail()"
-          :disable="!cocktailOrderable"
-          :loading="ordering"
-        >
-          {{ $t('component.make_cocktail_dialog.order_btn_label', {nr: feasibilityReport.totalAmountInMl}) }}
-        </q-btn>
-        <div
-          v-if="feasibilityReportValid"
-          class="text-subtitle2 full-width text-center"
-        >
-          {{ totalPriceLabel }}
+          flat
+          round
+          :icon="mdiClose"
+          :size="large ? 'lg' : 'md'"
+          :aria-label="$t('component.make_cocktail_dialog.close_btn_label')"
+          :disable="ordering"
+          v-close-popup
+        />
+      </div>
+      <div class="col scroll">
+        <!-- phones: one column, the order button sticks to the bottom; wide screens: picture, amount and order button
+             on the left (sticky), the details on the right -->
+        <div class="od-layout" :style="layoutStyle">
+          <div class="od-left" :style="twoColumns && { width: leftWidth + 'px' }">
+            <q-img v-if="twoColumns" :src="imageUrl" :ratio="16/9" no-spinner class="rounded-borders" />
+            <c-make-cocktail-dialog-amount-to-produce
+              v-model="v.amountToProduce.$model"
+              :class="{ 'disabled no-pointer-events': ordering }"
+              :recipe-default-glass="recipe.defaultGlass"
+              :dark="surface.dark"
+              :simple="simple"
+            />
+            <div class="od-order" :class="surface.class">
+              <div
+                v-if="blockedHint"
+                class="row no-wrap items-center q-mb-sm"
+                :class="large ? 'text-body1' : 'text-body2'"
+              >
+                <q-icon :name="mdiAlertCircle" size="22px" class="q-mr-sm text-warning" />
+                {{ blockedHint }}
+              </div>
+              <q-btn
+                class="full-width"
+                unelevated
+                no-caps
+                color="positive"
+                text-color="black"
+                :size="large ? 'xl' : 'lg'"
+                :icon="mdiPlay"
+                :style="{ borderRadius: '8px', minHeight: large ? '64px' : '52px' }"
+                :label="$t('component.make_cocktail_dialog.order_btn_label', { nr: feasibilityReport.totalAmountInMl })"
+                :disable="!cocktailOrderable"
+                :loading="ordering"
+                @click="onMakeCocktail"
+              />
+              <div
+                v-if="feasibilityReportValid && feasibilityReport.totalPrice != null"
+                class="text-center q-mt-xs"
+                :class="large ? 'text-body2' : 'text-caption'"
+              >
+                {{ $t('component.make_cocktail_dialog.price_value', { price: feasibilityReport.totalPrice.toFixed(2) }) }}
+              </div>
+            </div>
+          </div>
+          <div class="col" style="min-width: 0">
+            <div v-if="twoColumns" style="margin-bottom: 12px">
+              <div :class="large ? 'text-subtitle1' : 'text-caption'" style="line-height: 1.2">{{ $t('component.make_cocktail_dialog.headline') }}</div>
+              <div :class="large ? 'text-h4' : 'text-h5'" style="line-height: 1.25; overflow-wrap: anywhere">{{ recipe.name }}</div>
+            </div>
+            <div :class="{ 'disabled no-pointer-events': ordering }">
+              <div class="q-mb-xs" :class="large ? 'text-subtitle1' : 'text-subtitle2'">
+                {{ $t('component.make_cocktail_dialog.ingredients_headline') }}
+              </div>
+              <c-make-cocktail-dialog-ingredients
+                v-if="feasibilityReportValid"
+                v-bind="box"
+                :required-ingredients="feasibilityReport.requiredIngredients"
+                :ingredient-group-replacements="feasibilityReport.ingredientGroupReplacements"
+                :simple="simple"
+                :large="large"
+                @replacement-update="onReplacementUpdate"
+              />
+              <q-skeleton v-else type="rect" height="160px" :dark="surface.dark" />
+              <c-make-cocktail-dialog-recipe-customiser
+                v-bind="box"
+                class="q-mt-md"
+                :customisations="customisations"
+                :disable-boosting="!recipe.boostable"
+                :simple="simple"
+                @update:customisations="onCustomisationsUpdate"
+              />
+              <c-make-cocktail-dialog-pump-editor
+                v-if="isUserPumpIngredientEditor"
+                v-bind="box"
+                class="q-mt-sm"
+                :needed-ingredients="feasibilityReport.requiredIngredients.map(x => x.ingredient)"
+                :running-state-by-pump-id="runningStateByPumpId"
+                :simple="simple"
+              />
+            </div>
+          </div>
         </div>
-      </q-card-actions>
+      </div>
     </q-card>
   </q-dialog>
 </template>
@@ -112,28 +125,24 @@
 <script>
 import CocktailService from '../services/cocktail.service.js'
 import { mapGetters } from 'vuex'
-import { mdiAlertOutline, mdiPlay, mdiPlusThick, mdiPlus, mdiMinusThick, mdiMinus, mdiClose } from '@mdi/js'
+import { mdiAlertCircle, mdiClose, mdiPlay } from '@mdi/js'
 import { maxValue, minValue, required } from '@vuelidate/validators'
 import useVuelidate from '@vuelidate/core'
-import CMakeCocktailDialogInsufficientIngredients from '@/components/CMakeCocktailDialogInsufficientIngredients.vue'
-import CMakeCocktailDialogPumpEditor from '@/components/CMakeCocktailDialogPumpEditor.vue'
-import CMakeCocktailDialogIngredientGroupReplacements from '@/components/CMakeCocktailDialogIngredientGroupReplacements.vue'
-import CMakeCocktailDialogPumpsInUse from '@/components/CMakeCocktailDialogPumpsInUse.vue'
-import CMakeCocktailDialogRecipeCustomiser from '@/components/CMakeCocktailDialogRecipeCustomiser.vue'
+import cocktailPlaceholder from '@/assets/cocktail-solid.png'
 import WebsocketService from '@/services/websocket.service.js'
 import CMakeCocktailDialogAmountToProduce from '@/components/CMakeCocktailDialogAmountToProduce.vue'
-import CMakeCocktailDialogNoGlassError from '@/components/CMakeCocktailDialogNoGlassError.vue'
+import CMakeCocktailDialogIngredients from '@/components/CMakeCocktailDialogIngredients.vue'
+import CMakeCocktailDialogRecipeCustomiser from '@/components/CMakeCocktailDialogRecipeCustomiser.vue'
+import CMakeCocktailDialogPumpEditor from '@/components/CMakeCocktailDialogPumpEditor.vue'
 
+/** `simple`: opened from the simple view (kiosk), uses its colours. */
 export default {
   name: 'CMakeCocktailDialog',
   components: {
-    CMakeCocktailDialogNoGlassError,
     CMakeCocktailDialogAmountToProduce,
+    CMakeCocktailDialogIngredients,
     CMakeCocktailDialogRecipeCustomiser,
-    CMakeCocktailDialogPumpsInUse,
-    CMakeCocktailDialogIngredientGroupReplacements,
-    CMakeCocktailDialogPumpEditor,
-    CMakeCocktailDialogInsufficientIngredients
+    CMakeCocktailDialogPumpEditor
   },
   props: {
     show: {
@@ -143,6 +152,10 @@ export default {
     recipe: {
       type: Object,
       required: true
+    },
+    simple: {
+      type: Boolean,
+      default: false
     }
   },
   emits: ['update:show', 'postOrder'],
@@ -159,9 +172,7 @@ export default {
         totalPrice: null
       },
       checkingFeasibility: true,
-      // the order is being sent: loading order buttons, the order options are locked
       ordering: false,
-      pumpEditorExpanded: false,
       customisations: {
         boost: 100,
         additionalIngredients: []
@@ -172,20 +183,14 @@ export default {
   setup () {
     return {
       v: useVuelidate(),
-      mdiPlay,
-      mdiPlusThick,
-      mdiPlus,
-      mdiMinusThick,
-      mdiMinus,
-      mdiAlertOutline,
-      mdiClose
+      mdiAlertCircle,
+      mdiClose,
+      mdiPlay
     }
   },
   mounted () {
-    this.detectedGlassValid = false
     WebsocketService.subscribe(this, '/user/topic/dispensingarea', glass => {
-      const state = JSON.parse(glass.body)
-      this.dispensingAreaEmpty = state.areaEmpty
+      this.dispensingAreaEmpty = JSON.parse(glass.body).areaEmpty
     }, true)
   },
   unmounted () {
@@ -197,46 +202,28 @@ export default {
   watch: {
     recipe: {
       immediate: true,
-      handler (newValue) {
-        if (!newValue) {
-          return
-        }
-        this.customisations.boost = 100
-        this.customisations.additionalIngredients.slice(0, this.customisations.additionalIngredients.length)
+      handler () {
+        this.customisations = { boost: 100, additionalIngredients: [] }
         this.tryCheckFeasibility()
       }
     },
-    amountToProduce: {
-      handler () {
-        this.tryCheckFeasibility()
-      }
+    amountToProduce () {
+      this.tryCheckFeasibility()
     },
-    getPumpLayout: {
-      handler () {
-        this.tryCheckFeasibility()
-      }
+    getPumpLayout () {
+      this.tryCheckFeasibility()
     },
-    dispensingAreaEmpty: {
-      handler () {
-        this.tryCheckFeasibility()
-      }
+    dispensingAreaEmpty () {
+      this.tryCheckFeasibility()
     },
     allPumpIds: {
       immediate: true,
-      handler (newVal, oldVal) {
-        if (!oldVal) {
-          oldVal = []
-        }
-        const oldValSet = new Set(oldVal)
-        const intersectSet = new Set(newVal.filter(x => oldValSet.has(x)))
-        const toUnsubscribe = oldVal.filter(x => !intersectSet.has(x))
-        const toSubscribe = newVal.filter(x => !intersectSet.has(x))
-
-        for (const id of toUnsubscribe) {
+      handler (newVal, oldVal = []) {
+        for (const id of oldVal.filter(x => !newVal.includes(x))) {
           WebsocketService.unsubscribe(this, '/user/topic/pump/runningstate/' + String(id))
           this.runningStateByPumpId.delete(id)
         }
-        for (const id of toSubscribe) {
+        for (const id of newVal.filter(x => !oldVal.includes(x))) {
           WebsocketService.subscribe(this, '/user/topic/pump/runningstate/' + String(id), (data) => {
             this.runningStateByPumpId.set(id, JSON.parse(data.body))
           }, true)
@@ -246,81 +233,50 @@ export default {
   },
   methods: {
     tryCheckFeasibility (orderConfig = this.getCurrentOrderConfigurationDto()) {
-      if (!this.recipe || !this.getPumpLayout || !this.amountToProduce) {
+      if (!this.amountToProduce) {
         return
       }
-      this.checkFeasibility(orderConfig)
-    },
-    onCustomisationsUpdate (customisations) {
-      this.customisations = customisations
-      this.tryCheckFeasibility()
-    },
-    onReplacementUpdate (toReplaceId, replacement) {
-      const config = this.getCurrentOrderConfigurationDto()
-      for (const ingredientGroupReplacement of config.ingredientGroupReplacements) {
-        if (ingredientGroupReplacement.ingredientGroupId === toReplaceId) {
-          ingredientGroupReplacement.replacementId = replacement?.id
-        }
-      }
-      this.checkFeasibility(config)
-    },
-    getCurrentOrderConfigurationDto () {
-      const config = {
-        amountOrderedInMl: this.amountToProduce,
-        customisations: {
-          boost: this.customisations.boost,
-          additionalIngredients: []
-        }
-      }
-      const newReplacements = []
-      for (const ingredientGroupReplacement of this.feasibilityReport.ingredientGroupReplacements) {
-        newReplacements.push({
-          ingredientGroupId: ingredientGroupReplacement.ingredientGroup.id,
-          replacementId: ingredientGroupReplacement?.selectedReplacement?.id
-        })
-      }
-      for (const additionalIngredient of this.customisations.additionalIngredients) {
-        if (additionalIngredient.amount > 0) {
-          config.customisations.additionalIngredients.push({
-            ingredientId: additionalIngredient.ingredient.id,
-            amount: additionalIngredient.amount
-          })
-        }
-      }
-      config.ingredientGroupReplacements = newReplacements
-      return config
-    },
-    checkFeasibility (orderConfig) {
       this.checkingFeasibility = true
       CocktailService.checkFeasibility(this.recipe.id, orderConfig, this.isIngredientRecipe)
         .then(report => {
           this.feasibilityReport = report
           this.feasibilityReportValid = true
-
-          const additionalIngredientIds = new Set()
-          this.customisations.additionalIngredients.forEach(x => additionalIngredientIds.add(x.ingredient.id))
-          for (const requiredIngredient of report.requiredIngredients) {
-            const ingredient = requiredIngredient.ingredient
-            if (ingredient.type !== 'automated') {
-              continue
-            }
-            if (additionalIngredientIds.has(ingredient.id)) {
-              additionalIngredientIds.delete(ingredient.id)
-              continue
-            }
-            if (ingredient.unit !== 'ml') {
-              continue
-            }
-            this.customisations.additionalIngredients.push({
-              ingredient,
-              amount: 0,
-              manualAdd: false
-            })
-          }
-          this.customisations.additionalIngredients = this.customisations.additionalIngredients.filter(x => !additionalIngredientIds.has(x.ingredient.id) || x.manualAdd)
+          // every automated ml ingredient of the recipe can get an extra amount, besides the ones added by the user
+          const additional = this.customisations.additionalIngredients
+          const required = report.requiredIngredients.map(x => x.ingredient)
+            .filter(x => x.type === 'automated' && x.unit === 'ml')
+          this.customisations.additionalIngredients = [
+            ...additional.filter(x => x.manualAdd || required.some(r => r.id === x.ingredient.id)),
+            ...required.filter(r => !additional.some(x => x.ingredient.id === r.id))
+              .map(ingredient => ({ ingredient, amount: 0, manualAdd: false }))
+          ]
         }).finally(() => {
           this.checkingFeasibility = false
         })
+    },
+    onCustomisationsUpdate (customisations) {
+      this.customisations = customisations
+      this.tryCheckFeasibility()
+    },
+    onReplacementUpdate (groupId, replacement) {
+      const config = this.getCurrentOrderConfigurationDto()
+      config.ingredientGroupReplacements.find(x => x.ingredientGroupId === groupId).replacementId = replacement?.id
+      this.tryCheckFeasibility(config)
+    },
+    getCurrentOrderConfigurationDto () {
+      return {
+        amountOrderedInMl: this.amountToProduce,
+        customisations: {
+          boost: this.customisations.boost,
+          additionalIngredients: this.customisations.additionalIngredients
+            .filter(x => x.amount > 0)
+            .map(x => ({ ingredientId: x.ingredient.id, amount: x.amount }))
+        },
+        ingredientGroupReplacements: this.feasibilityReport.ingredientGroupReplacements.map(x => ({
+          ingredientGroupId: x.ingredientGroup.id,
+          replacementId: x.selectedReplacement?.id
+        }))
+      }
     },
     onMakeCocktail () {
       this.ordering = true
@@ -350,38 +306,78 @@ export default {
       isUserPumpIngredientEditor: 'auth/isPumpIngredientEditor',
       hasCocktailProgress: 'cocktailProgress/hasCocktailProgress',
       getPumpLayout: 'pumpLayout/getLayout',
-      getPumpIngredients: 'pumpLayout/getPumpIngredients',
-      color: 'appearance/getNormalColors'
+      normalColors: 'appearance/getNormalColors',
+      svColors: 'appearance/getSvColors'
     }),
+    twoColumns () {
+      return this.$q.screen.width >= 700
+    },
+    large () {
+      return this.$q.screen.width >= 1200 && this.$q.screen.height >= 760
+    },
+    contentMaxWidth () {
+      return this.large ? 1320 : 1180
+    },
+    // the 16:9 picture as wide as possible while picture, amount and order button still fit the height
+    leftWidth () {
+      const byWidth = (Math.min(this.$q.screen.width, this.contentMaxWidth) - 56) * (this.large ? 0.5 : 0.45)
+      const byHeight = (this.$q.screen.height - 222) * 16 / 9
+      return Math.round(Math.max(260, Math.min(byWidth, byHeight, 820)))
+    },
+    // wide screens: the left column is centred vertically, the details start at the same height
+    layoutStyle () {
+      if (!this.twoColumns) {
+        return null
+      }
+      const leftHeight = this.leftWidth * 9 / 16 + (this.large ? 164 : 156)
+      const top = Math.max(16, Math.round((this.$q.screen.height - leftHeight) / 2))
+      return { maxWidth: this.contentMaxWidth + 'px', padding: top + 'px 64px 16px 16px' }
+    },
+    surface () {
+      return this.simple
+        ? { class: 'bg-sv-background text-sv-background', dark: this.svColors.backgroundDark }
+        : { class: 'bg-card-body text-card-body', dark: this.normalColors.cardBodyDark }
+    },
+    // the boxes of ingredients, customisation and pumps
+    box () {
+      return this.simple
+        ? { class: 'bg-sv-card-primary text-sv-card-primary', dark: this.svColors.cardPrimaryDark }
+        : { class: 'bg-card-item-group text-card-item-group', dark: this.normalColors.cardItemGroupDark }
+    },
+    imageUrl () {
+      if (!this.recipe.hasImage) {
+        return cocktailPlaceholder
+      }
+      const timestamp = this.recipe.lastUpdate instanceof Date ? this.recipe.lastUpdate.getTime() : ''
+      return this.$store.getters['auth/getFormattedServerAddress'] + '/api/recipe/' + this.recipe.id +
+        '/image?timestamp=' + timestamp + '&width=600' + (this.isIngredientRecipe ? '&isIngredient=true' : '')
+    },
     allPumpIds () {
       return this.getPumpLayout.map(x => x.id)
-    },
-    feasibilityOk () {
-      return this.feasibilityReport.feasible && !this.checkingFeasibility
     },
     isIngredientRecipe () {
       return this.recipe.type === 'ingredientrecipe'
     },
     anyPumpOccupied () {
-      let anyRunning = false
-      for (const state of this.runningStateByPumpId.values()) {
-        anyRunning ||= !!state.runningState
-      }
-      return anyRunning
+      return [...this.runningStateByPumpId.values()].some(x => !!x.runningState)
     },
     cocktailOrderable () {
-      return this.feasibilityOk &&
+      return this.feasibilityReport.feasible &&
+        !this.checkingFeasibility &&
         !this.anyPumpOccupied &&
         !this.hasCocktailProgress &&
         !this.v.amountToProduce.$invalid
     },
-    totalPriceLabel () {
-      if (this.feasibilityReport.totalPrice === null || this.feasibilityReport.totalPrice === undefined) {
-        return this.$t('component.make_cocktail_dialog.price_unavailable')
-      }
-      return this.$t('component.make_cocktail_dialog.price_value', {
-        price: Number(this.feasibilityReport.totalPrice).toFixed(2)
-      })
+    // why the order button is disabled, in one line; the fix is shown at the ingredient itself
+    blockedHint () {
+      const report = this.feasibilityReport
+      const reason = (this.hasCocktailProgress && 'cocktail_running') ||
+        (this.anyPumpOccupied && 'pumps_running') ||
+        (this.feasibilityReportValid && (
+          (!report.allIngredientGroupsReplaced && 'choose_ingredient') ||
+          (report.requiredIngredients.some(x => x.amountMissing > 0) && 'not_enough_liquid') ||
+          (report.failNoGlass && 'no_glass')))
+      return reason && this.$t('component.make_cocktail_dialog.blocked.' + reason)
     }
   },
   validations () {
@@ -395,3 +391,65 @@ export default {
   }
 }
 </script>
+
+<style>
+.od-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 100%;
+  padding: 4px 16px 0;
+}
+.od-left {
+  display: contents;
+}
+/* phones: last in the column, sticks to the bottom */
+.od-order {
+  order: 1;
+  position: sticky;
+  bottom: 0;
+  margin: auto -16px 0;
+  padding: 10px 16px max(10px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(127, 127, 127, 0.35);
+  z-index: 1;
+}
+.od-wide .od-layout {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 24px;
+  margin: 0 auto;
+}
+.od-wide .od-left {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  gap: 12px;
+  position: sticky;
+  top: 16px;
+}
+.od-wide .od-order {
+  position: static;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+/* fields in the text colour of the surface they are on, readable in every colour scheme */
+.od-surface .q-field--outlined :is(.q-field__label, .q-field__native, .q-field__input, .q-field__suffix, .q-field__marginal) {
+  color: inherit;
+}
+.od-surface .q-field--outlined:not(.q-field--error) .q-field__control {
+  color: inherit !important;
+}
+.od-surface .q-field--outlined .q-field__control:before {
+  border-color: currentColor;
+  opacity: 0.5;
+}
+/* an ingredient group still to be chosen */
+.od-surface .od-field-warn .q-field__control:before {
+  border: 2px solid var(--q-warning);
+  opacity: 1;
+}
+.od-surface .od-field-warn .q-field__label {
+  font-weight: 700;
+}
+</style>

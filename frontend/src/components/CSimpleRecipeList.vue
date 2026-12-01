@@ -4,6 +4,7 @@
       :recipe="orderDialog.recipe"
       v-if="!!orderDialog.recipe"
       v-model:show="orderDialog.show"
+      simple
       @postOrder="onPostOrder"
     />
     <div
