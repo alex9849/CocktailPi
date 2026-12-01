@@ -110,6 +110,23 @@ Afterwards open `http://<your-pi>/` and log in with **`admin`** / **`123456`**.
 
 To **update**, simply run the installer again.
 
+<details>
+<summary><b>Forgot your password?</b></summary>
+<br>
+
+Reset it on the Pi (as root, in the CocktailPi directory; the server may keep running):
+
+```bash
+cd /root/cocktailpi
+java -jar cocktailpi.jar user list                       # all users, their role and whether they are locked
+java -jar cocktailpi.jar user reset-password <username>  # asks for the new password
+java -jar cocktailpi.jar user unlock <username>
+```
+
+For scripts, `reset-password` also takes `--password <new password>`.
+
+</details>
+
 ➡️ Step-by-step guide, touchscreen resizing and pump setup: **[Installation docs](https://cocktailpi.org/guide/installation)**
 
 <details>
