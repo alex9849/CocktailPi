@@ -1,5 +1,7 @@
 import { test as base, expect } from '@playwright/test'
 
+export { Role } from '../../frontend/src/models/Role.js'
+
 export const ADMIN = { username: 'admin', password: '123456' }
 
 /** Short random suffix, so that tests sharing one database don't collide (ingredient names are limited to 30 chars). */

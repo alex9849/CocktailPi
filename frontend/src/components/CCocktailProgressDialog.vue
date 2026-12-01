@@ -88,8 +88,9 @@
           :disable="continuing"
           @click="onCancel"
         />
+        <!-- catalog users can't take part in a production -->
         <q-btn
-          v-if="isManual || isEnded"
+          v-if="(isManual && isUser) || isEnded"
           unelevated
           no-caps
           size="lg"
@@ -188,6 +189,7 @@ export default {
     ...mapGetters({
       currentProgress: 'cocktailProgress/getCurrentProgress',
       currentUser: 'auth/getUser',
+      isUser: 'auth/isUser',
       isAdmin: 'auth/isAdmin',
       colors: 'appearance/getNormalColors'
     }),

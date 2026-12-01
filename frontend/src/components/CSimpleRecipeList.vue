@@ -20,9 +20,8 @@
           :is-ingredient-recipe="isIngredientRecipe"
           :dense="dense"
           :loading="orderDialog.loadingId === recipe.id"
-          :class="{'disabled': orderDialog.loadingId !== null}"
-          class="clickable"
-          @click="openOrderDialog(recipe)"
+          :class="{'disabled': orderDialog.loadingId !== null, 'clickable': isUser}"
+          @click="isUser && openOrderDialog(recipe)"
         />
       </div>
     </div>
@@ -33,6 +32,7 @@
 import CSimpleRecipeCard from '@/components/CSimpleRecipeCard.vue'
 import CMakeCocktailDialog from '@/components/CMakeCocktailDialog.vue'
 import RecipeService from '@/services/recipe.service.js'
+import { mapGetters } from 'vuex'
 export default {
   name: 'CSimpleRecipeList',
   components: { CMakeCocktailDialog, CSimpleRecipeCard },
@@ -58,6 +58,12 @@ export default {
         loadingId: null
       }
     }
+  },
+  computed: {
+    // catalog users can't order
+    ...mapGetters({
+      isUser: 'auth/isUser'
+    })
   },
   watch: {
     'orderDialog.show': {

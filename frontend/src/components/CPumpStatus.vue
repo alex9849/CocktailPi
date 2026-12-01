@@ -48,7 +48,7 @@
                 >
                   <table class="table-no-stripes">
                     <tbody>
-                    <tr v-if="getUser.adminLevel >= 4">
+                    <tr v-if="isSuperAdmin">
                       <td>{{ $t('component.pump_status.reverse_pumping.status') }}</td>
                       <td>
                         <q-badge
@@ -88,7 +88,7 @@
                   <table class="table-no-stripes">
                     <tbody>
                     <tr
-                      v-if="getUser.adminLevel >= 4"
+                      v-if="isSuperAdmin"
                     >
                       <td>{{ $t('component.pump_status.load_cell.status') }}</td>
                       <td>
@@ -210,7 +210,7 @@ export default {
     this.mdiPencilOutline = mdiPencilOutline
     this.fetchLoadCell()
     this.fetchReversePumpSettings()
-    if (this.getUser.adminLevel >= 4) {
+    if (this.isSuperAdmin) {
       this.fetchPowerLimitSettings()
     }
   },
@@ -237,7 +237,7 @@ export default {
   computed: {
     ...mapGetters({
       pumps: 'pumpLayout/getLayout',
-      getUser: 'auth/getUser'
+      isSuperAdmin: 'auth/isSuperAdmin'
     }),
     nrPumps () {
       return this.pumps.length
@@ -298,13 +298,13 @@ export default {
       return this.$t('component.pump_status.load_cell.match_glass_no')
     },
     showLoadCellStatus () {
-      return this.loadCellSettings?.enable || this.getUser.adminLevel >= 4
+      return this.loadCellSettings?.enable || this.isSuperAdmin
     },
     showReversePumpStatus () {
-      return this.reversePumpSettings?.enable || this.getUser.adminLevel >= 4
+      return this.reversePumpSettings?.enable || this.isSuperAdmin
     },
     showPowerLimitStatus () {
-      return this.getUser.adminLevel >= 4
+      return this.isSuperAdmin
     },
     statusCardsShown () {
       let count = 1

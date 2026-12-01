@@ -10,7 +10,7 @@
       </div>
       <div class="col-auto row no-wrap items-center q-gutter-sm">
         <c-recipe-collections-button
-          v-if="loaded"
+          v-if="loaded && isUserRole"
           v-model="collections"
           :recipe-id="recipe.id"
           :disable="deleting"
@@ -51,7 +51,7 @@
           </q-btn>
         </template>
         <q-btn
-          v-if="!isPhone"
+          v-if="!isPhone && isUserRole"
           no-caps
           color="primary"
           text-color="primary"
@@ -217,7 +217,7 @@
       {{ $t('page.recipe_details.owner', { name: recipe.ownerName, date: new Date(recipe.lastUpdate).toLocaleDateString() }) }}
     </div>
     <!-- phones: "Make cocktail" stays reachable at the bottom of the screen -->
-    <div v-if="isPhone" class="bg-background q-py-sm" style="position: sticky; bottom: 0">
+    <div v-if="isPhone && isUserRole" class="bg-background q-py-sm" style="position: sticky; bottom: 0">
       <q-btn
         no-caps
         size="lg"
@@ -354,6 +354,7 @@ export default {
   computed: {
     ...mapGetters({
       user: 'auth/getUser',
+      isUserRole: 'auth/isUser',
       isAdminRole: 'auth/isAdmin',
       isRecipeCreatorRole: 'auth/isRecipeCreator',
       lastRecipeListRoute: 'common/getLastRecipeListRoute',

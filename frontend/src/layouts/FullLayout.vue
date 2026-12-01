@@ -126,6 +126,7 @@ import {
   mdiGlassCocktail
 } from '@mdi/js'
 import { mapGetters, mapMutations } from 'vuex'
+import { Role } from '@/models/Role.js'
 
 export default {
   name: 'FullLayout',
@@ -224,31 +225,31 @@ export default {
         {
           label: this.$t('layout.full_layout.sidebar.me.label').toUpperCase(),
           icon: mdiAccount,
-          reqLevel: 0,
+          reqLevel: Role.CATALOG,
           subSections: [
             {
-              reqLevel: 0,
+              reqLevel: Role.CATALOG,
               label: this.$t('layout.full_layout.sidebar.me.dashboard'),
               to: { name: 'dashboard' },
               exact: false
             }, {
-              reqLevel: 0,
+              reqLevel: Role.CATALOG,
               label: this.$t('layout.full_layout.sidebar.me.simple_view'),
               to: { name: 'simplecollections' },
               exact: false
             }, {
-              reqLevel: 0,
+              reqLevel: Role.USER,
               label: this.$t('layout.full_layout.sidebar.me.bar'),
               to: { name: 'bar' },
               exact: false
             }, {
-              reqLevel: 0,
+              reqLevel: Role.CATALOG,
               label: this.$t('layout.full_layout.sidebar.me.collections'),
               to: { name: 'collections' },
               exact: false
             }, {
               label: this.$t('layout.full_layout.sidebar.me.my_recipes'),
-              reqLevel: 1,
+              reqLevel: Role.RECIPE_CREATOR,
               to: { name: 'myrecipes' },
               exact: false
             }
@@ -256,68 +257,68 @@ export default {
         }, {
           label: this.$t('layout.full_layout.sidebar.cocktails.label').toUpperCase(),
           icon: mdiEarth,
-          reqLevel: 0,
+          reqLevel: Role.CATALOG,
           subSections: [
             {
               label: this.$t('layout.full_layout.sidebar.cocktails.category_all'),
               to: { name: 'publicrecipes' },
               exact: true,
-              reqLevel: 0
+              reqLevel: Role.CATALOG
             }, {
               label: this.$t('layout.full_layout.sidebar.cocktails.ingredients'),
               to: { name: 'ingredientrecipes' },
               exact: true,
-              reqLevel: 0
+              reqLevel: Role.USER
             }
           ]
         }, {
           label: this.$t('layout.full_layout.sidebar.administration.label').toUpperCase(),
           icon: mdiCogs,
-          reqLevel: 3,
+          reqLevel: Role.ADMIN,
           subSections: [
             {
               label: this.$t('layout.full_layout.sidebar.administration.user_mgmt'),
-              reqLevel: 3,
+              reqLevel: Role.ADMIN,
               to: { name: 'usermanagement' },
               exact: false
             }, {
               label: this.$t('layout.full_layout.sidebar.administration.ingredient_mgmt'),
-              reqLevel: 3,
+              reqLevel: Role.ADMIN,
               to: { name: 'ingredientmanagement' },
               exact: false
             }, {
               label: this.$t('layout.full_layout.sidebar.administration.category_mgmt'),
-              reqLevel: 3,
+              reqLevel: Role.ADMIN,
               to: { name: 'categorymanagement' },
               exact: false
             }, {
               label: this.$t('layout.full_layout.sidebar.administration.gpio_mgmt'),
-              reqLevel: 4,
+              reqLevel: Role.SUPER_ADMIN,
               to: { name: 'gpiomanagement' },
               exact: false
             }, {
               label: this.$t('layout.full_layout.sidebar.administration.pump_mgmt'),
-              reqLevel: 3,
+              reqLevel: Role.ADMIN,
               to: { name: 'pumpmanagement' },
               exact: false
             }, {
               label: this.$t('layout.full_layout.sidebar.administration.glass_mgmt'),
-              reqLevel: 3,
+              reqLevel: Role.ADMIN,
               to: { name: 'glassmanagement' },
               exact: false
             }, {
               label: this.$t('layout.full_layout.sidebar.administration.event_mgmt'),
-              reqLevel: 4,
+              reqLevel: Role.SUPER_ADMIN,
               to: { name: 'eventmanagement' },
               exact: false
             }, {
               label: this.$t('layout.full_layout.sidebar.administration.system_mgmt'),
-              reqLevel: 3,
+              reqLevel: Role.ADMIN,
               to: { name: 'systemmanagement' },
               exact: false
             }, {
               label: this.$t('layout.full_layout.sidebar.administration.import_export'),
-              reqLevel: 3,
+              reqLevel: Role.ADMIN,
               to: { name: 'importexport' },
               exact: false
             }
@@ -330,13 +331,13 @@ export default {
           label: this.$t('layout.full_layout.sidebar.cocktails.category_all'),
           to: { name: 'publicrecipes' },
           exact: true,
-          reqLevel: 0
+          reqLevel: Role.CATALOG
         }
       ]
       for (const category of this.categories) {
         sidebarItems[1].subSections.push({
           label: category.name,
-          reqLevel: 0,
+          reqLevel: Role.CATALOG,
           to: { name: 'publiccategoryrecipes', params: { cid: category.id } },
           exact: true
         })
@@ -345,7 +346,7 @@ export default {
         label: this.$t('layout.full_layout.sidebar.cocktails.ingredients'),
         to: { name: 'ingredientrecipes' },
         exact: true,
-        reqLevel: 0
+        reqLevel: Role.USER
       })
 
       return sidebarItems

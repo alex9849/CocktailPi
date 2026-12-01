@@ -1,4 +1,5 @@
 import { Platform } from 'quasar'
+import { Role } from '@/models/Role.js'
 
 export const isLoggedIn = state => state.status.history.length > 0
 export const getUser = state => isLoggedIn(state) ? state.status.history[state.status.history.length - 1].user : null
@@ -24,23 +25,12 @@ export const getAdminLevel = state => {
   return getUser(state).adminLevel
 }
 
-export const isUser = state => {
-  if (!getUser(state)) { return false }
-  return getUser(state).adminLevel >= 1
-}
-
-export const isRecipeCreator = state => {
-  if (!getUser(state)) { return false }
-  return getUser(state).adminLevel >= 1
-}
-export const isPumpIngredientEditor = state => {
-  if (!getUser(state)) { return false }
-  return getUser(state).adminLevel >= 2
-}
-export const isAdmin = state => {
-  if (!getUser(state)) { return false }
-  return getUser(state).adminLevel >= 3
-}
+const hasRole = (state, role) => !!getUser(state) && getUser(state).adminLevel >= role
+export const isUser = state => hasRole(state, Role.USER)
+export const isRecipeCreator = state => hasRole(state, Role.RECIPE_CREATOR)
+export const isPumpIngredientEditor = state => hasRole(state, Role.PUMP_INGREDIENT_EDITOR)
+export const isAdmin = state => hasRole(state, Role.ADMIN)
+export const isSuperAdmin = state => hasRole(state, Role.SUPER_ADMIN)
 
 // A session without token is the default user: the backend treats requests without token as that user
 export const isDefaultUserSession = state => isLoggedIn(state) && !getAuthToken(state)

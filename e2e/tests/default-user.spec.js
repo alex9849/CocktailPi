@@ -1,4 +1,4 @@
-import { test, expect, ADMIN, uid, loginViaForm, Api } from './helpers.js'
+import { test, expect, ADMIN, Role, uid, loginViaForm, Api } from './helpers.js'
 
 // The optional default user: requests without token are this user, so a browser without a stored token is logged in
 // automatically (without password).
@@ -70,7 +70,7 @@ test.afterEach(async ({ api }) => {
 })
 
 test('a fresh browser is the default user, also for deep links and reloads', async ({ page, api }) => {
-  const guest = await createUser(api, 'guest', 0)
+  const guest = await createUser(api, 'guest', Role.USER)
   await setDefaultUser(api, guest.id)
 
   await page.goto('/recipe/public')
@@ -95,7 +95,7 @@ test('a fresh browser is the default user, also for deep links and reloads', asy
 })
 
 test('switch user logs in with password, logback and logout return to the default user', async ({ page, api }) => {
-  const guest = await createUser(api, 'guest', 0)
+  const guest = await createUser(api, 'guest', Role.USER)
   await setDefaultUser(api, guest.id)
 
   await page.goto('/dashboard')
@@ -123,7 +123,7 @@ test('switch user logs in with password, logback and logout return to the defaul
 })
 
 test('an invalid stored token continues as the default user', async ({ page, api }) => {
-  const guest = await createUser(api, 'guest', 0)
+  const guest = await createUser(api, 'guest', Role.USER)
   await setDefaultUser(api, guest.id)
   await page.goto('/login')
   await page.evaluate(() => {
@@ -138,7 +138,7 @@ test('an invalid stored token continues as the default user', async ({ page, api
 })
 
 test('a password session returns to the default user after the idle time', async ({ page, api }) => {
-  const guest = await createUser(api, 'guest', 0)
+  const guest = await createUser(api, 'guest', Role.USER)
   await setDefaultUser(api, guest.id, 120)
   await page.clock.install()
   await page.goto('/dashboard')
@@ -159,7 +159,7 @@ test('a password session returns to the default user after the idle time', async
 })
 
 test('switching off the own default user ends the session without password', async ({ page, api }) => {
-  const admin = await createUser(api, 'adm', 3)
+  const admin = await createUser(api, 'adm', Role.ADMIN)
   await setDefaultUser(api, admin.id)
   await page.goto(`/admin/user/${admin.id}/edit`)
   await expect(page.getByLabel('Username')).toHaveValue(admin.username)
@@ -182,8 +182,8 @@ test.describe('user management', () => {
   }
 
   test('the default user is marked in the user editor like the default glass', async ({ page, api }) => {
-    const guest = await createUser(api, 'guest', 0)
-    const other = await createUser(api, 'oth', 0)
+    const guest = await createUser(api, 'guest', Role.USER)
+    const other = await createUser(api, 'oth', Role.USER)
 
     await editUser(page, guest)
     await checkbox(page).click()

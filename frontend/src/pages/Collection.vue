@@ -286,10 +286,11 @@ export default {
   computed: {
     ...mapGetters({
       getUser: 'auth/getUser',
+      isAdmin: 'auth/isAdmin',
       color: 'appearance/getNormalColors'
     }),
     isCanEdit () {
-      return this.getUser.adminLevel >= 3 || this.getUser.id === this.collection.ownerId
+      return this.isAdmin || this.getUser.id === this.collection.ownerId
     }
   },
   methods: {
