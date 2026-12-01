@@ -2,7 +2,6 @@ package net.alex9849.cocktailpi.config.websocket;
 
 import net.alex9849.cocktailpi.config.JwtUtils;
 import net.alex9849.cocktailpi.config.security.AuthTokenFilter;
-import net.alex9849.cocktailpi.config.security.UserDetailsServiceImpl;
 import net.alex9849.cocktailpi.model.user.ERole;
 import net.alex9849.cocktailpi.model.user.User;
 import net.alex9849.cocktailpi.service.DefaultUserService;
@@ -42,9 +41,6 @@ public class WebSocketAuthenticationConfig implements WebSocketMessageBrokerConf
 
     @Autowired
     private JwtUtils jwtUtils;
-
-    @Autowired
-    private UserDetailsServiceImpl userDetailsService;
 
     @Autowired
     private DefaultUserService defaultUserService;
@@ -96,10 +92,10 @@ public class WebSocketAuthenticationConfig implements WebSocketMessageBrokerConf
                         return message;
                     }
                     String token = jwtUtils.parseJwt(authorization.get(0));
-                    if(token == null || !jwtUtils.validateJwtToken(token)) {
+                    User user = token == null ? null : jwtUtils.getUserFromJwtToken(token);
+                    if(user == null) {
                         return message;
                     }
-                    User user = userDetailsService.loadUserById(jwtUtils.getUserIdFromJwtToken(token));
                     Authentication authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
                     accessor.setUser(authentication);
                 }
