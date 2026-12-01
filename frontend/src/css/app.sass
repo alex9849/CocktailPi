@@ -100,6 +100,12 @@ p
 .clickable
   cursor: pointer
 
+// cocktail progress: percentages with digits of equal width
+.cp-percent
+  font-variant-numeric: tabular-nums
+  min-width: 3.5ch
+  text-align: right
+
 .dotted-overflow-1
   overflow: hidden
   text-overflow: ellipsis
@@ -212,6 +218,9 @@ p
 .bg-sv-cocktailprogress
   background: var(--q-sv-cocktailprogress) !important
 
+.text-sv-cocktailprogress
+  color: var(--q-sv-cocktailprogress-text) !important
+
 .bg-sv-card-primary
   background: var(--q-sv-card-primary) !important
 
@@ -250,5 +259,6 @@ p
   --q-sv-sidebar: #616161
   --q-sv-sidebar-text: #ffffff
   --q-sv-cocktailprogress: #1b5e20
+  --q-sv-cocktailprogress-text: #ffffff
   --q-sv-card-primary: #787878
   --q-sv-card-primary-text: #ffffff

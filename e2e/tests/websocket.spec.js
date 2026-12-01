@@ -17,7 +17,7 @@ test('the STOMP websocket connects after login and pushes live updates', async (
     predicate: f => String(f.payload).includes('/user/topic/pump/layout') && String(f.payload).includes(name),
     timeout: 15_000
   })
-  const pumpId = await api.createDcPump(name, { pinNr: 6 })
+  const pumpId = await api.createDcPump(name, { pinNr: 24 })
   try {
     await layoutPush
     await expect(page.getByRole('main').getByText(name)).toBeVisible()

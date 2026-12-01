@@ -1,5 +1,6 @@
 package net.alex9849.cocktailpi.service.pumps.cocktailfactory.productionstepworker;
 
+import net.alex9849.cocktailpi.model.recipe.productionstep.ProductionStep;
 import net.alex9849.cocktailpi.model.pump.Pump;
 import net.alex9849.cocktailpi.model.recipe.ingredient.AutomatedIngredient;
 import net.alex9849.cocktailpi.model.recipe.productionstep.ProductionStepIngredient;
@@ -11,8 +12,8 @@ import java.util.stream.Collectors;
 
 public class AutomaticProductionStepWorker extends AbstractPumpingProductionStepWorker {
 
-    public AutomaticProductionStepWorker(CocktailFactory cocktailFactory, PumpTimingStepCalculator calculator) {
-        super(cocktailFactory);
+    public AutomaticProductionStepWorker(CocktailFactory cocktailFactory, ProductionStep productionStep, PumpTimingStepCalculator calculator) {
+        super(cocktailFactory, productionStep);
         this.setDcPumpPhases(calculator.getPumpPhases());
         this.setSteppersToComplete(calculator.getSteppersToComplete());
         this.setValvesToRequestedGrams(calculator.getValvesToRequestedGrams());
