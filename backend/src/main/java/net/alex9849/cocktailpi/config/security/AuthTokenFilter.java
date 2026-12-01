@@ -30,9 +30,6 @@ public class AuthTokenFilter extends OncePerRequestFilter {
     private JwtUtils jwtUtils;
 
     @Autowired
-    private UserDetailsServiceImpl userDetailsService;
-
-    @Autowired
     private DefaultUserService defaultUserService;
 
     private static final Logger logger = LoggerFactory.getLogger(AuthTokenFilter.class);
@@ -48,12 +45,11 @@ public class AuthTokenFilter extends OncePerRequestFilter {
             // decides (WebSocketAuthenticationConfig), otherwise an invalid token would end up as the default user.
             if (!StringUtils.hasText(header) && !request.getServletPath().startsWith("/websocket/")) {
                 authentication = defaultUserAuthentication(defaultUserService, defaultUserService.originOf(request));
-            } else if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
-                long userId = jwtUtils.getUserIdFromJwtToken(jwt);
-
-                User user = userDetailsService.loadUserById(userId);
-                authentication = new UsernamePasswordAuthenticationToken(
-                        user, null, user.getAuthorities());
+            } else if (jwt != null) {
+                User user = jwtUtils.getUserFromJwtToken(jwt);
+                if (user != null) {
+                    authentication = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
+                }
             }
             if (authentication != null) {
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
