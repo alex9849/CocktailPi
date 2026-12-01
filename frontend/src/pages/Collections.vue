@@ -3,6 +3,7 @@
     <h5>{{ $t('page.collections.headline') }}</h5>
     <top-button-arranger>
       <q-btn
+        v-if="isUser"
         color="positive"
         :label="$t('page.collections.add_btn_label')"
         no-caps
@@ -109,7 +110,8 @@ export default {
   },
   computed: {
     ...mapGetters({
-      currentUser: 'auth/getUser'
+      currentUser: 'auth/getUser',
+      isUser: 'auth/isUser'
     })
   },
   methods: {

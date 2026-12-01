@@ -9,7 +9,7 @@
           @click="showAddDialog = true"
           :icon="mdiPlusCircleOutline"
           no-caps
-          v-if="getUser.adminLevel >= 4"
+          v-if="isSuperAdmin"
         />
         <q-btn
           color="positive"
@@ -27,7 +27,7 @@
         />
       </TopButtonArranger>
       <TopButtonArranger
-        v-if="getUser.adminLevel >= 4"
+        v-if="isSuperAdmin"
       >
         <q-btn
           color="info"
@@ -128,7 +128,7 @@ export default {
     ...mapGetters({
       pumps: 'pumpLayout/getLayout',
       isAllowReversePumping: 'common/isAllowReversePumping',
-      getUser: 'auth/getUser'
+      isSuperAdmin: 'auth/isSuperAdmin'
     })
   }
 }

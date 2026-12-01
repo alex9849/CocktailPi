@@ -1,3 +1,4 @@
+import { Role } from '@/models/Role.js'
 import store from '../store/index.js'
 
 async function redirectIfNotAuthenticated (to) {
@@ -30,7 +31,7 @@ function redirectIfAuthenticated (to) {
   return true
 }
 
-// meta.reqLevel: minimum admin level (0 user, 1 recipe creator, 2 pump ingredient editor, 3 admin, 4 super admin).
+// meta.reqLevel: minimum admin level (see models/Role.js).
 // Keep in sync with the menu in layouts/FullLayout.vue. Checked in router/index.js.
 const routes = [
   {
@@ -54,7 +55,8 @@ const routes = [
           }, {
             path: 'bar',
             component: () => import('@/pages/Bar.vue'),
-            name: 'bar'
+            name: 'bar',
+            meta: { reqLevel: Role.USER }
           }, {
             path: 'collection/own',
             component: () => import('@/pages/Collections.vue'),
@@ -71,12 +73,12 @@ const routes = [
             path: 'recipe/add',
             component: () => import('@/pages/RecipeEdit.vue'),
             name: 'recipeadd',
-            meta: { reqLevel: 1 }
+            meta: { reqLevel: Role.RECIPE_CREATOR }
           }, {
             path: 'recipe/own',
             component: () => import('@/pages/RecipesOwn.vue'),
             name: 'myrecipes',
-            meta: { reqLevel: 1 }
+            meta: { reqLevel: Role.RECIPE_CREATOR }
           }, {
             path: 'recipe/public',
             component: () => import('@/pages/RecipesPublic.vue'),
@@ -84,7 +86,8 @@ const routes = [
           }, {
             path: 'recipe/ingredients',
             component: () => import('@/pages/IngredientRecipes.vue'),
-            name: 'ingredientrecipes'
+            name: 'ingredientrecipes',
+            meta: { reqLevel: Role.USER }
           }, {
             path: 'recipe/public/category/:cid',
             component: () => import('@/pages/RecipesPublic.vue'),
@@ -96,102 +99,103 @@ const routes = [
           }, {
             path: 'recipe/:id/order',
             component: () => import('@/pages/RecipeDetails.vue'),
-            name: 'recipeorder'
+            name: 'recipeorder',
+            meta: { reqLevel: Role.USER }
           }, {
             path: 'recipe/:id/edit',
             component: () => import('@/pages/RecipeEdit.vue'),
             name: 'recipeedit',
-            meta: { reqLevel: 1 }
+            meta: { reqLevel: Role.RECIPE_CREATOR }
           }, {
             path: 'admin/ingredient',
             component: () => import('@/pages/IngredientManagement.vue'),
             name: 'ingredientmanagement',
-            meta: { reqLevel: 3 }
+            meta: { reqLevel: Role.ADMIN }
           }, {
             path: 'admin/user',
             component: () => import('@/pages/UserManagement.vue'),
             name: 'usermanagement',
-            meta: { reqLevel: 3 }
+            meta: { reqLevel: Role.ADMIN }
           }, {
             path: 'admin/user/create',
             component: () => import('@/pages/UserEditor.vue'),
             name: 'usercreator',
-            meta: { reqLevel: 3 }
+            meta: { reqLevel: Role.ADMIN }
           }, {
             path: 'admin/user/:userId/edit',
             component: () => import('@/pages/UserEditor.vue'),
             name: 'usereditor',
-            meta: { reqLevel: 3 }
+            meta: { reqLevel: Role.ADMIN }
           }, {
             path: 'admin/pump',
             component: () => import('@/pages/PumpManagement.vue'),
             name: 'pumpmanagement',
-            meta: { reqLevel: 3 }
+            meta: { reqLevel: Role.ADMIN }
           }, {
             path: 'admin/pump/settings/reversepumping',
             component: () => import('@/pages/ReversePumpSettings.vue'),
             name: 'reversepumpsettings',
-            meta: { reqLevel: 3 }
+            meta: { reqLevel: Role.ADMIN }
           }, {
             path: 'admin/pump/settings/loadcell',
             component: () => import('@/pages/LoadCellSettings.vue'),
             name: 'loadcellsettings',
-            meta: { reqLevel: 3 }
+            meta: { reqLevel: Role.ADMIN }
           }, {
             path: 'admin/pump/settings/powerlimit',
             component: () => import('@/pages/PowerLimitSettings.vue'),
             name: 'powerlimitsettings',
-            meta: { reqLevel: 3 }
+            meta: { reqLevel: Role.ADMIN }
           }, {
             path: 'admin/pump/:pumpId/edit',
             component: () => import('@/pages/SetupPump.vue'),
             name: 'editpump',
-            meta: { reqLevel: 3 }
+            meta: { reqLevel: Role.ADMIN }
           }, {
             path: 'admin/category',
             component: () => import('@/pages/CategoryManagement.vue'),
             name: 'categorymanagement',
-            meta: { reqLevel: 3 }
+            meta: { reqLevel: Role.ADMIN }
           }, {
             path: 'admin/event',
             component: () => import('@/pages/EventManagement.vue'),
             name: 'eventmanagement',
-            meta: { reqLevel: 4 }
+            meta: { reqLevel: Role.SUPER_ADMIN }
           }, {
             path: 'admin/gpio',
             component: () => import('@/pages/GpioManagement.vue'),
             name: 'gpiomanagement',
-            meta: { reqLevel: 4 }
+            meta: { reqLevel: Role.SUPER_ADMIN }
           }, {
             path: 'admin/gpio/i2c',
             component: () => import('@/pages/I2CManagement.vue'),
             name: 'i2cmanagement',
-            meta: { reqLevel: 4 }
+            meta: { reqLevel: Role.SUPER_ADMIN }
           }, {
             path: 'admin/gpio/expander/new',
             component: () => import('@/pages/GpioExpanderEdit.vue'),
             name: 'gpioexpanderadd',
-            meta: { reqLevel: 4 }
+            meta: { reqLevel: Role.SUPER_ADMIN }
           }, {
             path: 'admin/gpio/expander/:id/edit',
             component: () => import('@/pages/GpioExpanderEdit.vue'),
             name: 'gpioexpandereditor',
-            meta: { reqLevel: 4 }
+            meta: { reqLevel: Role.SUPER_ADMIN }
           }, {
             path: 'admin/system',
             component: () => import('@/pages/SystemManagement.vue'),
             name: 'systemmanagement',
-            meta: { reqLevel: 3 }
+            meta: { reqLevel: Role.ADMIN }
           }, {
             path: 'admin/glass',
             component: () => import('@/pages/GlassManagement.vue'),
             name: 'glassmanagement',
-            meta: { reqLevel: 3 }
+            meta: { reqLevel: Role.ADMIN }
           }, {
             path: 'admin/transfer',
             component: () => import('@/pages/ImportExport.vue'),
             name: 'importexport',
-            meta: { reqLevel: 3 },
+            meta: { reqLevel: Role.ADMIN },
             children: [
               {
                 path: 'import',
@@ -223,11 +227,13 @@ const routes = [
           }, {
             path: 'recipe/ingredients',
             component: () => import('@/pages/SimpleIngredientRecipes.vue'),
-            name: 'simpleingredientrecipes'
+            name: 'simpleingredientrecipes',
+            meta: { reqLevel: Role.USER }
           }, {
             path: 'orderprogress',
             component: () => import('@/pages/SimpleOrderProgress.vue'),
-            name: 'simpleorderprogress'
+            name: 'simpleorderprogress',
+            meta: { reqLevel: Role.USER }
           }]
         }]
       }, {

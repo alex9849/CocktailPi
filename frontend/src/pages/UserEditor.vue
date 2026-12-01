@@ -75,12 +75,12 @@
                   />
                   <template v-if="editUser.defaultUser">
                     <q-banner
-                      v-if="editUser.adminLevel >= 3"
+                      v-if="editUser.adminLevel >= Role.ADMIN"
                       class="q-my-sm bg-warning text-black"
                       rounded
                       dense
                     >
-                      {{ editUser.adminLevel >= 4
+                      {{ editUser.adminLevel >= Role.SUPER_ADMIN
                         ? $t('page.user_editor.form.default_user.super_admin_warning')
                         : $t('page.user_editor.form.default_user.admin_warning') }}
                     </q-banner>
@@ -147,6 +147,7 @@ import { mapActions, mapGetters } from 'vuex'
 import useVuelidate from '@vuelidate/core'
 import { mdiEye, mdiEyeOff } from '@mdi/js'
 import { maxLength, minLength, required } from '@vuelidate/validators'
+import { Role } from '@/models/Role.js'
 
 export default {
   name: 'UserEditor',
@@ -206,6 +207,7 @@ export default {
   setup () {
     return {
       v: useVuelidate(),
+      Role,
       mdiEye,
       mdiEyeOff
     }
@@ -213,31 +215,13 @@ export default {
   computed: {
     ...mapGetters({
       getUser: 'auth/getUser',
+      isSuperAdmin: 'auth/isSuperAdmin',
       color: 'appearance/getNormalColors'
     }),
     availableRoles () {
-      const roles = [
-        {
-          value: 0,
-          label: this.$t('page.user_editor.form.roles.user')
-        }, {
-          value: 1,
-          label: this.$t('page.user_editor.form.roles.recipe_creator')
-        }, {
-          value: 2,
-          label: this.$t('page.user_editor.form.roles.pump_ingredient_editor')
-        }, {
-          value: 3,
-          label: this.$t('page.user_editor.form.roles.admin')
-        }
-      ]
-      if (this.getUser.adminLevel >= 4) {
-        roles.push({
-          value: 4,
-          label: this.$t('page.user_editor.form.roles.super_admin')
-        })
-      }
-      return roles
+      return Object.entries(Role)
+        .filter(([, level]) => level < Role.SUPER_ADMIN || this.isSuperAdmin)
+        .map(([name, level]) => ({ value: level, label: this.$t('page.user_editor.form.roles.' + name.toLowerCase()) }))
     },
     isNewUser () {
       return this.$route.name === 'usercreator'

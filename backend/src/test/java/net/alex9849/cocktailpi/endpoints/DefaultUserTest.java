@@ -2,6 +2,7 @@ package net.alex9849.cocktailpi.endpoints;
 
 import net.alex9849.cocktailpi.repository.OptionsRepository;
 import net.alex9849.cocktailpi.service.DefaultUserService;
+import net.alex9849.cocktailpi.model.user.ERole;
 import net.alex9849.cocktailpi.testsupport.ApiClient;
 import net.alex9849.cocktailpi.testsupport.ApiClient.Response;
 import net.alex9849.cocktailpi.testsupport.IntegrationTest;
@@ -78,16 +79,16 @@ class DefaultUserTest {
         return prefix + suffix;
     }
 
-    private long createUser(String prefix, int adminLevel) {
+    private long createUser(String prefix, ERole role) {
         Response response = superAdmin.post("/api/user/", map("username", username(prefix), "password", PASSWORD,
-                "adminLevel", adminLevel, "accountNonLocked", true));
+                "adminLevel", role.getLevel(), "accountNonLocked", true));
         assertThat(response.status()).as("create user " + prefix).isEqualTo(201);
         return response.id();
     }
 
-    private Response updateUser(long id, String prefix, int adminLevel, boolean nonLocked) {
+    private Response updateUser(long id, String prefix, ERole role, boolean nonLocked) {
         return superAdmin.put("/api/user/" + id, map("updatePassword", false, "userDto",
-                map("username", username(prefix), "password", "ignored", "adminLevel", adminLevel,
+                map("username", username(prefix), "password", "ignored", "adminLevel", role.getLevel(),
                         "accountNonLocked", nonLocked)));
     }
 
@@ -115,9 +116,9 @@ class DefaultUserTest {
         return current.body().get("id").asLong();
     }
 
-    private Response saveProfile(ApiClient client, String prefix, int adminLevel) {
+    private Response saveProfile(ApiClient client, String prefix, ERole role) {
         return client.put("/api/user/current", map("updatePassword", true, "userDto",
-                map("username", username(prefix), "password", "changed123", "adminLevel", adminLevel,
+                map("username", username(prefix), "password", "changed123", "adminLevel", role.getLevel(),
                         "accountNonLocked", true)));
     }
 
@@ -125,7 +126,7 @@ class DefaultUserTest {
     void aRequestWithoutTokenIsTheDefaultUser() {
         assertThat(withoutToken()).isNull();
 
-        long id = createUser("guest", 0);
+        long id = createUser("guest", ERole.ROLE_USER);
         setDefaultUser(id);
         assertThat(withoutToken()).isEqualTo(id);
         // an invalid token is not treated as "no token"
@@ -135,14 +136,14 @@ class DefaultUserTest {
     /** Like the default glass: marking a user replaces the previous one, unmarking turns the automatic login off. */
     @Test
     void markingAnotherUserReplacesTheDefaultUser() {
-        long first = createUser("fst", 0);
-        long second = createUser("snd", 0);
+        long first = createUser("fst", ERole.ROLE_USER);
+        long second = createUser("snd", ERole.ROLE_USER);
         setDefaultUser(first);
 
         assertThat(saveDefaultUser(second, true).status()).isEqualTo(200);
         assertThat(withoutToken()).isEqualTo(second);
         // a save without the flag keeps it
-        assertThat(updateUser(second, "snd", 1, true).status()).isEqualTo(200);
+        assertThat(updateUser(second, "snd", ERole.ROLE_RECIPE_CREATOR, true).status()).isEqualTo(200);
         assertThat(withoutToken()).isEqualTo(second);
 
         assertThat(saveDefaultUser(second, false).status()).isEqualTo(200);
@@ -151,19 +152,19 @@ class DefaultUserTest {
 
     @Test
     void aLockedDefaultUserIsInactive() {
-        long id = createUser("lck", 0);
+        long id = createUser("lck", ERole.ROLE_USER);
         setDefaultUser(id);
 
-        assertThat(updateUser(id, "lck", 0, false).status()).isEqualTo(200);
+        assertThat(updateUser(id, "lck", ERole.ROLE_USER, false).status()).isEqualTo(200);
         assertThat(withoutToken()).isNull();
 
-        assertThat(updateUser(id, "lck", 0, true).status()).isEqualTo(200);
+        assertThat(updateUser(id, "lck", ERole.ROLE_USER, true).status()).isEqualTo(200);
         assertThat(withoutToken()).isEqualTo(id);
 
         // the same in one save: marked and locked
-        long other = createUser("lc2", 0);
+        long other = createUser("lc2", ERole.ROLE_USER);
         assertThat(superAdmin.put("/api/user/" + other, map("updatePassword", false, "userDto", map(
-                "username", username("lc2"), "password", "ignored", "adminLevel", 0, "accountNonLocked", false,
+                "username", username("lc2"), "password", "ignored", "adminLevel", ERole.ROLE_USER.getLevel(), "accountNonLocked", false,
                 "defaultUser", true))).status()).isEqualTo(200);
         assertThat(withoutToken()).isNull();
     }
@@ -171,22 +172,22 @@ class DefaultUserTest {
     /** SQLite may hand out the id again: the next user must not become the default user. */
     @Test
     void deletingTheDefaultUserRemovesTheSetting() {
-        long id = createUser("del", 0);
+        long id = createUser("del", ERole.ROLE_USER);
         setDefaultUser(id);
 
         assertThat(superAdmin.delete("/api/user/" + id).status()).isEqualTo(204);
-        createUser("nxt", 0);
+        createUser("nxt", ERole.ROLE_USER);
         assertThat(withoutToken()).isNull();
     }
 
     /** The only restriction without password: users that can't manage users can't edit their own profile. */
     @Test
     void withoutPasswordOnlyAdminsCanEditTheirProfile() {
-        setDefaultUser(createUser("bar", 2));
-        assertThat(saveProfile(anonymous, "bar", 2).status()).isEqualTo(403);
+        setDefaultUser(createUser("bar", ERole.ROLE_PUMP_INGREDIENT_EDITOR));
+        assertThat(saveProfile(anonymous, "bar", ERole.ROLE_PUMP_INGREDIENT_EDITOR).status()).isEqualTo(403);
 
-        setDefaultUser(createUser("adm", 3));
-        assertThat(saveProfile(anonymous, "adm", 3).status()).isEqualTo(200);
+        setDefaultUser(createUser("adm", ERole.ROLE_ADMIN));
+        assertThat(saveProfile(anonymous, "adm", ERole.ROLE_ADMIN).status()).isEqualTo(200);
     }
 
     // ---- websocket ----
@@ -231,7 +232,7 @@ class DefaultUserTest {
     void aWebsocketConnectWithoutTokenIsTheDefaultUser() throws Exception {
         assertThat(stompUser(null)).isNull();
 
-        setDefaultUser(createUser("wsu", 0));
+        setDefaultUser(createUser("wsu", ERole.ROLE_USER));
         assertThat(stompUser(null)).isEqualTo(username("wsu"));
         assertThat(stompUser("garbage")).isNull();
     }

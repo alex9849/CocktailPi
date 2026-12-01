@@ -6,7 +6,7 @@
         color="negative"
         class="col-auto"
         @click="deleteDialog.show = true"
-        v-if="getUser.adminLevel >= 4"
+        v-if="isSuperAdmin"
       >
         {{ $t('page.pump_setup.delete_btn_label') }}
       </q-btn>
@@ -67,7 +67,7 @@
         </div>
       </q-step>
       <q-step
-        v-if="getUser.adminLevel >= 4"
+        v-if="isSuperAdmin"
         :caption="hardwarePinsComplete ? $t('page.pump_setup.caption_complete') : null"
         :title="$t('page.pump_setup.hw_pins.handle')"
         :name="1"
@@ -220,7 +220,7 @@
             v-if="pump.type !== 'valve'"
           />
           <c-assistant-container
-            v-if="pump.type !== 'valve' && getUser.adminLevel >= 4"
+            v-if="pump.type !== 'valve' && isSuperAdmin"
           >
             <template v-slot:explanations>
               {{ $t('page.pump_setup.calibration.tube_capacity_desc') }}
@@ -247,10 +247,10 @@
           <q-separator
             class="q-my-md"
             :dark="color.cardBodyDark"
-            v-if="getUser.adminLevel >= 4"
+            v-if="isSuperAdmin"
           />
           <c-assistant-container
-            v-if="getUser.adminLevel >= 4"
+            v-if="isSuperAdmin"
           >
             <template v-slot:explanations>
               <p>{{ $t('page.pump_setup.calibration.power_consumption_desc') }}</p>
@@ -596,7 +596,7 @@ export default {
     }
     return vm => {
       vm.pump = pump
-      if (vm.getUser.adminLevel < 4 && stepper === 1) {
+      if (!vm.isSuperAdmin && stepper === 1) {
         stepper = 2
       }
       vm.stepper = stepper
@@ -622,7 +622,7 @@ export default {
       this.modifyStep(-1)
     },
     modifyStep (delta) {
-      if ((this.stepper + delta) === 1 && this.getUser.adminLevel < 4) {
+      if ((this.stepper + delta) === 1 && !this.isSuperAdmin) {
         if (delta > 0) {
           delta += 1
         } else {
@@ -691,7 +691,7 @@ export default {
   computed: {
     ...mapGetters({
       color: 'appearance/getNormalColors',
-      getUser: 'auth/getUser'
+      isSuperAdmin: 'auth/isSuperAdmin'
     }),
     pumpName () {
       if (this.pump.name) {
