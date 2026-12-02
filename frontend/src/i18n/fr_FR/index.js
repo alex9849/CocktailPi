@@ -857,6 +857,37 @@ export default {
       breadcrumb: 'Collections'
     },
     transfer: {
+      backup_btn_label: 'Sauvegarde',
+      backup: {
+        download: {
+          headline: 'Télécharger une sauvegarde',
+          text: 'Une copie complète de cette machine : recettes, ingrédients, pompes, réglages et utilisateurs (mots de passe uniquement chiffrés). Conservez-la pour revenir plus tard à cet état ou pour installer CocktailPi sur une nouvelle carte SD.',
+          btn_label: 'Télécharger'
+        },
+        restore: {
+          headline: 'Restaurer une sauvegarde',
+          text: 'Remplace la base de données actuelle par la sauvegarde, utilisateurs compris. CocktailPi redémarre ensuite et vous vous connectez avec un compte de la sauvegarde.',
+          btn_label: 'Choisir le fichier de sauvegarde',
+          uploading: 'Envoi… {percent} %',
+          last_restore_failed: 'La dernière restauration ({date}) a échoué. Les données précédentes ont été conservées.'
+        },
+        restored_notification: 'Sauvegarde restaurée. Connectez-vous avec un compte de la sauvegarde.',
+        restore_dialog: {
+          headline: 'Restaurer la sauvegarde ?',
+          created: 'Créée le {date}',
+          recipes: '{n} recette | {n} recettes',
+          ingredients: '{n} ingrédient | {n} ingrédients',
+          pumps: '{n} pompe | {n} pompes',
+          users: '{n} utilisateur | {n} utilisateurs',
+          warning: 'Remplace toutes les données de cette machine, utilisateurs compris. Vous devrez vous reconnecter.',
+          abort_btn_label: 'Annuler',
+          restore_btn_label: 'Restaurer'
+        },
+        restarting: {
+          headline: 'Restauration…',
+          text: 'CocktailPi redémarre. Cela prend environ une minute.'
+        }
+      },
       headline: 'Transfert',
       export_btn_label: 'Exporter',
       import_btn_label: 'Importer',

@@ -227,6 +227,11 @@ const routes = [
                 path: 'export',
                 component: () => import('@/pages/transfer/Export.vue'),
                 name: 'export'
+              }, {
+                path: 'backup',
+                component: () => import('@/pages/transfer/Backup.vue'),
+                name: 'backup',
+                meta: { reqLevel: Role.SUPER_ADMIN }
               }
             ]
           }
