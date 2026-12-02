@@ -36,6 +36,7 @@ public class CocktailFactory {
     private final FeasibleRecipe feasibleRecipe;
     private final User user;
     private final Integer powerLimit;
+    private final Map<Long, Integer> pumpedAmountByIngredientId = new HashMap<>();
     private RelativeLoadCellReader relativeLoadCellReader;
 
     private CocktailProgress.State previousState = null;
@@ -152,6 +153,7 @@ public class CocktailFactory {
             } else if (psi.getIngredient() instanceof AutomatedIngredient) {
                 if(pumpsByIngredientId.containsKey(psi.getIngredient().getId())) {
                     automaticProductionSteps.add(psi);
+                    pumpedAmountByIngredientId.merge(psi.getIngredient().getId(), psi.getAmount(), Integer::sum);
                 } else {
                     manualProductionSteps.add(psi);
                 }
@@ -194,6 +196,25 @@ public class CocktailFactory {
                 .filter(x -> x instanceof AbstractPumpingProductionStepWorker)
                 .flatMap(x -> ((AbstractPumpingProductionStepWorker) x).getNotUsedLiquid().entrySet().stream())
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, Integer::sum));
+    }
+
+    /**
+     * What has really been dispensed so far, by ingredient id: the pumped amounts minus what cancelled
+     * pumping steps didn't pump (as given back to the filling levels) plus the finished manual steps.
+     */
+    public Map<Long, Integer> getDispensedAmountByIngredientId() {
+        Map<Long, Integer> dispensed = new HashMap<>(pumpedAmountByIngredientId);
+        for (AbstractProductionStepWorker worker : this.productionStepWorkers) {
+            if (worker instanceof AutomaticProductionStepWorker automaticWorker) {
+                automaticWorker.getNotUsedLiquid().forEach((pump, notUsed) ->
+                        dispensed.merge(pump.getCurrentIngredientId(), -notUsed, Integer::sum));
+            } else if (worker instanceof ManualProductionStepWorker manualWorker && manualWorker.isFinished()) {
+                manualWorker.getIngredients().forEach(psi ->
+                        dispensed.merge(psi.getIngredient().getId(), psi.getAmount(), Integer::sum));
+            }
+        }
+        dispensed.values().removeIf(amount -> amount <= 0);
+        return dispensed;
     }
 
     private void onSubscriptionChange(StepProgress stepProgress) {

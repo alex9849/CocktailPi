@@ -71,8 +71,17 @@ export default {
     }
   },
   page: {
+    order_statistics: {
+      headline: 'Statistik',
+      last_days: '{nr} dage',
+      custom_range: 'Periode',
+      dispensed_headline: 'Udskænkede ingredienser',
+      top_recipes_headline: 'Mest bestilt',
+      no_orders: 'Ingen ordrer i denne periode'
+    },
     order_history: {
       headline: 'Ordrehistorik',
+      tab_history: 'Historik',
       count: '{n} ordre | {n} ordrer',
       refresh_btn_label: 'Opdater',
       repeat_btn_label: 'Gentag',

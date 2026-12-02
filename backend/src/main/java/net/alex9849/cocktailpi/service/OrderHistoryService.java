@@ -3,6 +3,7 @@ package net.alex9849.cocktailpi.service;
 import net.alex9849.cocktailpi.model.FeasibilityReport;
 import net.alex9849.cocktailpi.model.cocktail.CocktailProgress;
 import net.alex9849.cocktailpi.model.cocktail.OrderHistoryEntry;
+import net.alex9849.cocktailpi.model.cocktail.OrderStatistics;
 import net.alex9849.cocktailpi.model.recipe.CocktailOrderConfiguration;
 import net.alex9849.cocktailpi.model.recipe.IngredientRecipe;
 import net.alex9849.cocktailpi.model.recipe.Recipe;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Transactional
@@ -30,7 +32,7 @@ public class OrderHistoryService {
     private EventModeService eventModeService;
 
     public void record(User user, Recipe recipe, CocktailOrderConfiguration orderConfig, FeasibilityReport report,
-                       CocktailProgress.State state, long orderedAt) {
+                       CocktailProgress.State state, long orderedAt, Map<Long, Integer> dispensedAmountByIngredientId) {
         CocktailOrderConfiguration.Customisations customisations = orderConfig.getCustomisations();
         OrderHistoryEntry.OrderConfiguration configuration = new OrderHistoryEntry.OrderConfiguration(
                 orderConfig.getAmountOrderedInMl(), customisations.getBoost(),
@@ -51,7 +53,14 @@ public class OrderHistoryService {
         entry.setOrderConfiguration(configuration);
         entry.setState(state);
         entry.setOrderedAt(orderedAt);
-        orderHistoryRepository.create(entry);
+        orderHistoryRepository.create(entry, dispensedAmountByIngredientId);
+    }
+
+    /** During the event mode only of the orders of recipes on the menu, like the history */
+    public OrderStatistics getStatistics(long from, long to) {
+        Long menuCollectionId = menuCollectionId();
+        return new OrderStatistics(orderHistoryRepository.findDispensedIngredients(menuCollectionId, from, to),
+                orderHistoryRepository.findMostOrderedRecipes(menuCollectionId, from, to, 10));
     }
 
     private static OrderHistoryEntry.Ref ref(Ingredient ingredient) {

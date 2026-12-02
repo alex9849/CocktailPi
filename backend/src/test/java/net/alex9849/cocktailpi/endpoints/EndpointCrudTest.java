@@ -369,8 +369,7 @@ class EndpointCrudTest {
                 "customisations", map("boost", 100, "additionalIngredients", List.of(map("ingredientId", syrupId, "amount", 15))),
                 "ingredientGroupReplacements", List.of(map("ingredientGroupId", groupId, "replacementId", rumId)));
         try {
-            // the machine may still be blocked for a few seconds by an order of another test
-            await().atMost(10, TimeUnit.SECONDS).until(() -> user.put("/api/cocktail/" + recipeId, order).status() == 202);
+            orderWhenMachineIsFree(user, recipeId, order);
             await().atMost(10, TimeUnit.SECONDS).until(() -> !historyOf(user, name("History")).isEmpty()
                     && historyOf(user, name("History")).get(0).get("state").asString().equals("FINISHED"));
 
@@ -419,5 +418,48 @@ class EndpointCrudTest {
     private List<JsonNode> historyOf(ApiClient client, String recipeName) {
         return client.get("/api/cocktail/history").body().get("content").valueStream()
                 .filter(x -> x.get("recipeName").asString().equals(recipeName)).toList();
+    }
+
+    @Test
+    void statisticsSumUpWhatWasReallyDispensedAndCountFinishedOrders() throws InterruptedException {
+        long from = System.currentTimeMillis();
+        long ingredientId = createIngredient(name("Tonic"));
+        long pumpId = superAdmin.post("/api/pump/", map("type", "dc")).id();
+        superAdmin.patch("/api/pump/" + pumpId, map("type", "dc", "name", name("StatsPump"), "timePerClInMs", 1000,
+                "tubeCapacityInMl", 5, "isPowerStateHigh", true, "pin", map("boardId", 1, "nr", 24),
+                "currentIngredientId", ingredientId, "fillingLevelInMl", 1000, "isPumpedUp", true));
+        long recipeId = creator.multipart("POST", "/api/recipe/", "recipe", recipeJson(name("Stats"), ingredientId, 100)).id();
+        try {
+            orderWhenMachineIsFree(user, recipeId, map("amountOrderedInMl", 10,
+                    "customisations", map("boost", 100, "additionalIngredients", List.of()), "ingredientGroupReplacements", List.of()));
+            await().atMost(10, TimeUnit.SECONDS).until(() -> !historyOf(user, name("Stats")).isEmpty());
+            // the second order is cancelled while it is pumping
+            orderWhenMachineIsFree(user, recipeId, map("amountOrderedInMl", 250,
+                    "customisations", map("boost", 100, "additionalIngredients", List.of()), "ingredientGroupReplacements", List.of()));
+            Thread.sleep(1500); // ~15 of 250 ml
+            assertThat(user.delete("/api/cocktail/").status()).isEqualTo(200);
+            await().atMost(10, TimeUnit.SECONDS).until(() -> historyOf(user, name("Stats")).size() == 2);
+
+            String path = "/api/cocktail/statistics?from=" + from + "&to=" + System.currentTimeMillis();
+            JsonNode statistics = editor.get(path).body();
+            // the finished 10 ml plus the part of the cancelled order, which is what the filling level went down by
+            int pumped = 1000 - user.get("/api/pump/" + pumpId).body().get("fillingLevelInMl").asInt();
+            assertThat(pumped).isBetween(11, 259);
+            assertThat(statistics.get("ingredients").valueStream().filter(x -> x.get("name").asString().equals(name("Tonic"))))
+                    .singleElement().satisfies(x -> {
+                        assertThat(x.get("amount").asInt()).isEqualTo(pumped);
+                        assertThat(x.get("unit").asString()).isEqualTo("ml");
+                    });
+            assertThat(statistics.get("recipes").valueStream().filter(x -> x.get("recipeName").asString().equals(name("Stats"))))
+                    .singleElement().satisfies(x -> assertThat(x.get("count").asInt()).isEqualTo(1));
+        } finally {
+            superAdmin.put("/api/pump/stop", null);
+            superAdmin.delete("/api/pump/" + pumpId);
+        }
+    }
+
+    /** The machine may still be blocked for a few seconds by the previous order. */
+    private void orderWhenMachineIsFree(ApiClient client, long recipeId, Map<String, Object> order) {
+        await().atMost(15, TimeUnit.SECONDS).until(() -> client.put("/api/cocktail/" + recipeId, order).status() == 202);
     }
 }
