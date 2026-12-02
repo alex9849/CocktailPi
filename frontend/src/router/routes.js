@@ -70,9 +70,18 @@ const routes = [
             meta: { eventModeRedirect: 'publicrecipes' }
           }, {
             path: 'history',
-            component: () => import('@/pages/OrderHistory.vue'),
-            name: 'orderhistory',
-            meta: { reqLevel: Role.USER }
+            component: () => import('@/pages/OrderHistoryLayout.vue'),
+            meta: { reqLevel: Role.USER },
+            children: [{
+              path: '',
+              component: () => import('@/pages/OrderHistory.vue'),
+              name: 'orderhistory'
+            }, {
+              path: 'statistics',
+              component: () => import('@/pages/OrderStatistics.vue'),
+              name: 'orderstatistics',
+              meta: { reqLevel: Role.PUMP_INGREDIENT_EDITOR }
+            }]
           }, {
             path: 'user/profile',
             component: () => import('@/pages/UserEditor.vue'),

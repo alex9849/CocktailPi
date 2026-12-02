@@ -73,8 +73,17 @@ export default {
     }
   },
   page: {
+    order_statistics: {
+      headline: 'Statistik',
+      last_days: '{nr} Tage',
+      custom_range: 'Zeitraum',
+      dispensed_headline: 'Ausgeschenkte Zutaten',
+      top_recipes_headline: 'Am häufigsten bestellt',
+      no_orders: 'Keine Bestellungen in diesem Zeitraum'
+    },
     order_history: {
       headline: 'Bestellverlauf',
+      tab_history: 'Verlauf',
       count: '{n} Bestellung | {n} Bestellungen',
       refresh_btn_label: 'Aktualisieren',
       repeat_btn_label: 'Wiederholen',

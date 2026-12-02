@@ -66,6 +66,12 @@ public class CocktailEndpoint {
         return ResponseEntity.accepted().build();
     }
 
+    @PreAuthorize("hasAuthority('PUMP_INGREDIENT_EDITOR')")
+    @RequestMapping(value = "statistics", method = RequestMethod.GET)
+    public ResponseEntity<?> getOrderStatistics(@RequestParam("from") long from, @RequestParam("to") long to) {
+        return ResponseEntity.ok(orderHistoryService.getStatistics(from, to));
+    }
+
     @RequestMapping(value = "tare", method = RequestMethod.PUT)
     public ResponseEntity<?> tareLoadCell() {
         if(!cocktailOrderService.tareLoadCellValue()) {
