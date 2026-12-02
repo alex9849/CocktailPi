@@ -1,7 +1,10 @@
 package net.alex9849.cocktailpi.endpoints;
 
+import net.alex9849.cocktailpi.model.cocktail.CocktailProgress;
+import net.alex9849.cocktailpi.model.cocktail.OrderHistoryEntry;
 import net.alex9849.cocktailpi.repository.OptionsRepository;
 import net.alex9849.cocktailpi.model.user.ERole;
+import net.alex9849.cocktailpi.repository.OrderHistoryRepository;
 import net.alex9849.cocktailpi.service.EventModeService;
 import net.alex9849.cocktailpi.testsupport.ApiClient;
 import net.alex9849.cocktailpi.testsupport.ApiClient.Response;
@@ -29,6 +32,9 @@ class EventModeTest {
 
     @Autowired
     private OptionsRepository optionsRepository;
+
+    @Autowired
+    private OrderHistoryRepository orderHistoryRepository;
 
     private ApiClient superAdmin;
     private ApiClient admin;
@@ -160,5 +166,28 @@ class EventModeTest {
         assertThat(admin.delete("/api/collection/" + collectionId).status()).isEqualTo(200);
         assertThat(eventMode().isNull() || eventMode().isMissingNode()).isTrue();
         assertThat(listedIds(user)).containsExactlyInAnyOrder(inMenu, notInMenu);
+    }
+
+    @Test
+    void restrictedUsersOnlySeeTheOrdersOfTheMenu() {
+        for (long recipeId : List.of(inMenu, notInMenu)) {
+            OrderHistoryEntry entry = new OrderHistoryEntry();
+            entry.setRecipeId(recipeId);
+            entry.setRecipeName("Ordered " + suffix);
+            entry.setOrderConfiguration(new OrderHistoryEntry.OrderConfiguration(100, 100, List.of(), List.of()));
+            entry.setState(CocktailProgress.State.FINISHED);
+            entry.setOrderedAt(System.currentTimeMillis());
+            orderHistoryRepository.create(entry);
+        }
+        setEventMode(collectionId);
+
+        assertThat(orderedRecipeIds(user)).containsExactly(inMenu);
+        assertThat(orderedRecipeIds(admin)).containsExactlyInAnyOrder(inMenu, notInMenu);
+    }
+
+    private List<Long> orderedRecipeIds(ApiClient client) {
+        return client.get("/api/cocktail/history").body().get("content").valueStream()
+                .filter(x -> x.get("recipeName").asString().equals("Ordered " + suffix))
+                .map(x -> x.get("recipeId").asLong()).toList();
     }
 }

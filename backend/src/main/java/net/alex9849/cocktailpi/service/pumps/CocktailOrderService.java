@@ -1,6 +1,7 @@
 package net.alex9849.cocktailpi.service.pumps;
 
 import net.alex9849.cocktailpi.model.FeasibilityReport;
+import net.alex9849.cocktailpi.model.Glass;
 import net.alex9849.cocktailpi.model.cocktail.CocktailProgress;
 import net.alex9849.cocktailpi.model.eventaction.EventTrigger;
 import net.alex9849.cocktailpi.model.pump.Pump;
@@ -15,7 +16,9 @@ import net.alex9849.cocktailpi.payload.dto.cocktail.CocktailOrderConfigurationDt
 import net.alex9849.cocktailpi.payload.dto.cocktail.FeasibilityReportDto;
 import net.alex9849.cocktailpi.payload.dto.system.settings.PowerLimitSettingsDto;
 import net.alex9849.cocktailpi.service.EventService;
+import net.alex9849.cocktailpi.service.GlassService;
 import net.alex9849.cocktailpi.service.IngredientService;
+import net.alex9849.cocktailpi.service.OrderHistoryService;
 import net.alex9849.cocktailpi.service.PowerLimitService;
 import net.alex9849.cocktailpi.service.WebSocketService;
 import net.alex9849.cocktailpi.service.pumps.cocktailfactory.CocktailFactory;
@@ -55,6 +58,12 @@ public class CocktailOrderService {
     @Autowired
     private EventService eventService;
 
+    @Autowired
+    private GlassService glassService;
+
+    @Autowired
+    private OrderHistoryService orderHistoryService;
+
 
     public synchronized void orderCocktail(User user, Recipe recipe, CocktailOrderConfiguration orderConfiguration, Runnable onFinishCallback) {
         if(this.cocktailFactory != null) {
@@ -73,12 +82,16 @@ public class CocktailOrderService {
         if(powerLimitSettings.isEnable()) {
             powerLimit = powerLimitSettings.getLimit();
         }
+        long orderedAt = System.currentTimeMillis();
         CocktailFactory cocktailFactory = new CocktailFactory(feasibilityFactory.getFeasibleRecipe(), user,
                 new HashSet<>(pumpDataService.getAllCompletedPumps()), powerLimit, this::onRequestPumpPersist)
                 .subscribeProgress(this::onCocktailProgressSubscriptionChange)
                 .subscribeProgress(progess -> {
                     switch (progess.getState()) {
-                        case FINISHED, CANCELLED, ERROR -> onFinishCallback.run();
+                        case FINISHED, CANCELLED, ERROR -> {
+                            onFinishCallback.run();
+                            orderHistoryService.record(user, recipe, orderConfiguration, report, progess.getState(), orderedAt);
+                        }
                     }
                 });
         this.cocktailFactory = cocktailFactory;
@@ -193,6 +206,14 @@ public class CocktailOrderService {
                 addableIngredientReplacement = (AddableIngredient) replacement;
             }
             replacements.put(toReplace.getId(), addableIngredientReplacement);
+        }
+
+        if(orderConfigDto.getGlassId() != null) {
+            Glass glass = glassService.getById(orderConfigDto.getGlassId());
+            if(glass == null) {
+                throw new IllegalArgumentException("Glass with id \"" + orderConfigDto.getGlassId() + "\" not found!");
+            }
+            orderConfig.setGlass(glass);
         }
 
         CocktailOrderConfigurationDto.CustomisationsDto.Request.Create customisationsDto = orderConfigDto.getCustomisations();

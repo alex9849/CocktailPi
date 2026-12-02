@@ -1,5 +1,6 @@
 package net.alex9849.cocktailpi.model.recipe;
 
+import net.alex9849.cocktailpi.model.Glass;
 import net.alex9849.cocktailpi.model.recipe.ingredient.AddableIngredient;
 
 import java.util.HashMap;
@@ -11,6 +12,7 @@ public class CocktailOrderConfiguration {
     private Map<Long, AddableIngredient> productionStepReplacements = new HashMap<>();
     private Integer amountOrderedInMl;
     private Customisations customisations;
+    private Glass glass;
 
     public Map<Long, AddableIngredient> getProductionStepReplacements() {
         return productionStepReplacements;
@@ -39,6 +41,14 @@ public class CocktailOrderConfiguration {
 
     public void setCustomisations(Customisations customisations) {
         this.customisations = customisations;
+    }
+
+    public Glass getGlass() {
+        return glass;
+    }
+
+    public void setGlass(Glass glass) {
+        this.glass = glass;
     }
 
     public static class Customisations {

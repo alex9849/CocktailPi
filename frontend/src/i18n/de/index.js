@@ -49,7 +49,8 @@ export default {
           simple_view: 'Touchansicht',
           bar: 'Bar',
           collections: 'Listen',
-          my_recipes: 'Meine Rezepte'
+          my_recipes: 'Meine Rezepte',
+          order_history: 'Bestellverlauf'
         },
         cocktails: {
           label: 'Cocktails',
@@ -72,6 +73,20 @@ export default {
     }
   },
   page: {
+    order_history: {
+      headline: 'Bestellverlauf',
+      count: '{n} Bestellung | {n} Bestellungen',
+      refresh_btn_label: 'Aktualisieren',
+      repeat_btn_label: 'Wiederholen',
+      no_orders: 'Noch keine Bestellungen',
+      deleted_user: 'Gelöschter Benutzer',
+      boost: 'Boost {nr}%',
+      state: {
+        finished: 'Fertig',
+        cancelled: 'Abgebrochen',
+        error: 'Fehlgeschlagen'
+      }
+    },
     login: {
       login_btn_label: 'Anmelden',
       headline: 'Login',

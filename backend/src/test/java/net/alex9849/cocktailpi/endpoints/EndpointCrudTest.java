@@ -352,4 +352,72 @@ class EndpointCrudTest {
             superAdmin.delete("/api/pump/" + pumpId);
         }
     }
+
+    @Test
+    void orderHistoryShowsAllOrdersToEveryone() {
+        // the recipe needs the group, which gets the rum as replacement; the syrup is added on top
+        long groupId = admin.multipart("POST", "/api/ingredient/", "ingredient", map("type", "group", "name", name("Grp"))).id();
+        long rumId = admin.multipart("POST", "/api/ingredient/", "ingredient", map("type", "automated", "name", name("Rum"),
+                "alcoholContent", 40, "bottleSize", 700, "pumpTimeMultiplier", 1, "unit", "ml", "parentGroupId", groupId)).id();
+        long syrupId = createIngredient(name("Syrup"));
+        long rumPumpId = createPump(name("HistoryPump"), 23, rumId);
+        long syrupPumpId = createPump(name("SyrupPump"), 25, syrupId);
+        long glassId = admin.post("/api/glass/", map("name", name("Gls"), "size", 200, "default", false,
+                "useForSingleIngredients", false)).id();
+        long recipeId = creator.multipart("POST", "/api/recipe/", "recipe", recipeJson(name("History"), groupId, 100)).id();
+        Map<String, Object> order = map("amountOrderedInMl", 200, "glassId", glassId,
+                "customisations", map("boost", 100, "additionalIngredients", List.of(map("ingredientId", syrupId, "amount", 15))),
+                "ingredientGroupReplacements", List.of(map("ingredientGroupId", groupId, "replacementId", rumId)));
+        try {
+            // the machine may still be blocked for a few seconds by an order of another test
+            await().atMost(10, TimeUnit.SECONDS).until(() -> user.put("/api/cocktail/" + recipeId, order).status() == 202);
+            await().atMost(10, TimeUnit.SECONDS).until(() -> !historyOf(user, name("History")).isEmpty()
+                    && historyOf(user, name("History")).get(0).get("state").asString().equals("FINISHED"));
+
+            JsonNode entry = historyOf(user, name("History")).get(0);
+            assertThat(entry.get("username").asString()).isEqualTo("usr" + suffix);
+            assertThat(entry.get("glassName").asString()).isEqualTo(name("Gls"));
+            JsonNode config = entry.get("orderConfiguration");
+            assertThat(config.get("amountOrderedInMl").asInt()).isEqualTo(200);
+            assertThat(config.get("boost").asInt()).isEqualTo(100);
+            assertThat(config.get("additionalIngredients")).hasSize(1);
+            JsonNode additional = config.get("additionalIngredients").get(0);
+            assertThat(additional.get("ingredient").get("id").asLong()).isEqualTo(syrupId);
+            assertThat(additional.get("ingredient").get("name").asString()).isEqualTo(name("Syrup"));
+            assertThat(additional.get("amount").asInt()).isEqualTo(15);
+            assertThat(config.get("ingredientGroupReplacements")).hasSize(1);
+            JsonNode replacement = config.get("ingredientGroupReplacements").get(0);
+            assertThat(replacement.get("ingredientGroup").get("id").asLong()).isEqualTo(groupId);
+            assertThat(replacement.get("ingredientGroup").get("name").asString()).isEqualTo(name("Grp"));
+            assertThat(replacement.get("selectedReplacement").get("id").asLong()).isEqualTo(rumId);
+            assertThat(replacement.get("selectedReplacement").get("name").asString()).isEqualTo(name("Rum"));
+            assertThat(historyOf(admin, name("History"))).hasSize(1);
+            assertThat(historyOf(otherCreator, name("History"))).hasSize(1);
+
+            // a deleted ingredient keeps its name
+            superAdmin.delete("/api/pump/" + syrupPumpId);
+            assertThat(admin.delete("/api/ingredient/" + syrupId).status()).isEqualTo(200);
+            JsonNode deleted = historyOf(user, name("History")).get(0).get("orderConfiguration")
+                    .get("additionalIngredients").get(0).get("ingredient");
+            assertThat(deleted.get("id").isNull()).isTrue();
+            assertThat(deleted.get("name").asString()).isEqualTo(name("Syrup"));
+        } finally {
+            superAdmin.put("/api/pump/stop", null);
+            superAdmin.delete("/api/pump/" + rumPumpId);
+            superAdmin.delete("/api/pump/" + syrupPumpId);
+        }
+    }
+
+    private long createPump(String name, int pin, long ingredientId) {
+        long pumpId = superAdmin.post("/api/pump/", map("type", "dc")).id();
+        superAdmin.patch("/api/pump/" + pumpId, map("type", "dc", "name", name, "timePerClInMs", 10,
+                "tubeCapacityInMl", 5, "isPowerStateHigh", true, "pin", map("boardId", 1, "nr", pin),
+                "currentIngredientId", ingredientId, "fillingLevelInMl", 1000, "isPumpedUp", true));
+        return pumpId;
+    }
+
+    private List<JsonNode> historyOf(ApiClient client, String recipeName) {
+        return client.get("/api/cocktail/history").body().get("content").valueStream()
+                .filter(x -> x.get("recipeName").asString().equals(recipeName)).toList();
+    }
 }

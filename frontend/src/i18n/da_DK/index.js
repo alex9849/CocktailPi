@@ -47,7 +47,8 @@ export default {
           simple_view: 'Simpel visning',
           bar: 'Bar',
           collections: 'Samlinger',
-          my_recipes: 'Mine opskrifter'
+          my_recipes: 'Mine opskrifter',
+          order_history: 'Ordrehistorik'
         },
         cocktails: {
           label: 'Cocktails',
@@ -70,6 +71,20 @@ export default {
     }
   },
   page: {
+    order_history: {
+      headline: 'Ordrehistorik',
+      count: '{n} ordre | {n} ordrer',
+      refresh_btn_label: 'Opdater',
+      repeat_btn_label: 'Gentag',
+      no_orders: 'Ingen ordrer endnu',
+      deleted_user: 'Slettet bruger',
+      boost: 'Boost {nr}%',
+      state: {
+        finished: 'Færdig',
+        cancelled: 'Annulleret',
+        error: 'Mislykkedes'
+      }
+    },
     login: {
       login_btn_label: 'Log ind',
       headline: 'Log ind',

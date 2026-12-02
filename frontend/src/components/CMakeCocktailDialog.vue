@@ -43,6 +43,7 @@
             <q-img v-if="twoColumns" :src="imageUrl" :ratio="16/9" no-spinner class="rounded-borders" />
             <c-make-cocktail-dialog-amount-to-produce
               v-model="v.amountToProduce.$model"
+              v-model:glass-id="glassId"
               :class="{ 'disabled no-pointer-events': ordering }"
               :recipe-default-glass="recipe.defaultGlass"
               :dark="surface.dark"
@@ -157,12 +158,19 @@ export default {
     simple: {
       type: Boolean,
       default: false
+    },
+    // pre-fills the dialog (order history): { amountOrderedInMl, glassId, boost, additionalIngredients, ingredientGroupReplacements }
+    initialOrder: {
+      type: Object,
+      required: false
     }
   },
   emits: ['update:show', 'postOrder'],
   data () {
     return {
-      amountToProduce: '',
+      amountToProduce: this.initialOrder?.amountOrderedInMl || '',
+      // undefined: preselect a glass, null: free amount
+      glassId: this.initialOrder?.glassId,
       leftHeight: 0,
       dispensingAreaEmpty: false,
       feasibilityReportValid: false,
@@ -205,7 +213,10 @@ export default {
     recipe: {
       immediate: true,
       handler () {
-        this.customisations = { boost: 100, additionalIngredients: [] }
+        this.customisations = {
+          boost: this.initialOrder?.boost ?? 100,
+          additionalIngredients: (this.initialOrder?.additionalIngredients || []).map(x => ({ ...x, manualAdd: true }))
+        }
         this.tryCheckFeasibility()
       }
     },
@@ -268,13 +279,16 @@ export default {
     getCurrentOrderConfigurationDto () {
       return {
         amountOrderedInMl: this.amountToProduce,
+        glassId: this.glassId,
         customisations: {
           boost: this.customisations.boost,
           additionalIngredients: this.customisations.additionalIngredients
             .filter(x => x.amount > 0)
             .map(x => ({ ingredientId: x.ingredient.id, amount: x.amount }))
         },
-        ingredientGroupReplacements: this.feasibilityReport.ingredientGroupReplacements.map(x => ({
+        ingredientGroupReplacements: (this.feasibilityReportValid || !this.initialOrder
+          ? this.feasibilityReport
+          : this.initialOrder).ingredientGroupReplacements.map(x => ({
           ingredientGroupId: x.ingredientGroup.id,
           replacementId: x.selectedReplacement?.id
         }))
