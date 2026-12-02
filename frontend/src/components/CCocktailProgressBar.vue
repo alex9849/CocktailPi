@@ -71,16 +71,16 @@ export default {
         return ''
       }
       if (this.cocktailProgress.state === 'FINISHED') {
-        return 'Done!'
+        return this.$t('component.cocktail_progress_bar.done')
       }
       if (this.cocktailProgress.state === 'CANCELLED') {
-        return 'Cancelled!'
+        return this.$t('component.cocktail_progress_bar.cancelled')
       }
       if (this.cocktailProgress.state === 'ERROR') {
-        return 'Error!'
+        return this.$t('component.cocktail_progress_bar.error')
       }
       if (this.cocktailProgress.state === 'MANUAL_ACTION_REQUIRED' || this.cocktailProgress.state === 'MANUAL_INGREDIENT_ADD') {
-        return 'Manual action required! (' + this.cocktailProgress.progress + '%)'
+        return this.$t('component.cocktail_progress_bar.manual_action', { progress: this.cocktailProgress.progress })
       }
       return this.cocktailProgress.progress + '%'
     }

@@ -51,7 +51,7 @@
         <div class="col-shrink flex items-center">
           <q-btn-dropdown
             noCaps
-            label="Options"
+            :label="$t('simple_header.options_btn_label')"
             color="red"
           >
             <q-list

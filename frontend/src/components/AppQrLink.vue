@@ -26,7 +26,7 @@
             @click="close"
             color="grey"
           >
-            Close
+            {{ $t('common.close') }}
           </q-btn>
         </div>
       </q-card-section>

@@ -2,9 +2,7 @@
   <c-assistant-container>
     <template v-slot:explanations>
       <p>
-        A valve uses the integrated load cell to measure the dispensed amount of liquid.
-        Once a load cell has been set up no further action is required to fine adjust the dispensing unit.
-        You can still test the accuracy of your setup here.
+        {{ $t('component.pump_setup_valve_calibration.explanation') }}
       </p>
     </template>
     <template v-slot:fields>
@@ -17,15 +15,15 @@
             style="font-size: 14px"
           >
             <q-icon :name="hasLoadCellCalibrated ? mdiCheck : mdiAlertOutline" size="lg" />
-            <p v-if="!hasLoadCell">Load cell has <b>not</b> been set up, and <b>not</b> been calibrated!</p>
-            <p v-else-if="!hasLoadCellCalibrated">Load cell has been set up, but <b>not</b> been calibrated!</p>
-            <p v-else>Load cell has been set up and calibrated!</p>
+            <p v-if="!hasLoadCell" v-html="$t('component.pump_setup_valve_calibration.not_set_up')" />
+            <p v-else-if="!hasLoadCellCalibrated" v-html="$t('component.pump_setup_valve_calibration.not_calibrated')" />
+            <p v-else>{{ $t('component.pump_setup_valve_calibration.ready') }}</p>
           </q-badge>
         </div>
         <div class="row justify-center">
           <q-btn
             color="positive"
-            label="Setup load cell"
+            :label="$t('component.pump_setup_valve_calibration.setup_btn_label')"
             :icon="mdiCogs"
             @click="$router.push({name: 'loadcellsettings'})"
           />

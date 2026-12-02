@@ -18,7 +18,7 @@ same time. The order of the steps can be changed via drag & drop.
 - Dedicated touchscreen UI ("simple view") for local usage
 - Optimised for touchscreen, desktop and mobile
 - Virtual stirring
-- Multiple UI languages (German, English, Danish – contributions welcome)
+- Multiple UI languages (German, English, Danish, Spanish, French – contributions welcome)
 - Up to 153 pumps using I²C GPIO expanders (no software limit)
 - Support for time-controlled DC pumps, stepper pumps and load-cell-measured valves
 - Written production steps and prompts to add ingredients by hand that are owned but not connected to a pump

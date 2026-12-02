@@ -30,7 +30,8 @@ export default {
       headline: 'Leave simple view?',
       yes_btn_label: 'Yes',
       no_btn_label: 'No'
-    }
+    },
+    options_btn_label: 'Options'
   },
   simple_footer: {
     collections_btn_label: 'Collections',
@@ -38,7 +39,16 @@ export default {
     ingredients_btn_label: 'Ingredients'
   },
   common: {
-    pump_fallback_name: 'Pump #{id}'
+    pump_fallback_name: 'Pump #{id}',
+    close: 'Close',
+    ok: 'OK',
+    save: 'Save',
+    abort: 'Abort',
+    delete: 'Delete',
+    unknown: 'Unknown',
+    in_use: '(In use)',
+    optional: 'Optional',
+    pi4j_pins_link: 'Pi4J - Understanding the pins'
   },
   layout: {
     full_layout: {
@@ -71,7 +81,8 @@ export default {
           import_export: 'Transfer'
         }
       },
-      donate_btn_label: 'Donate'
+      donate_btn_label: 'Donate',
+      menu_btn_label: 'Menu'
     }
   },
   page: {
@@ -111,7 +122,8 @@ export default {
       errors: {
         credentials_invalid: 'Username or password wrong!',
         server_unreachable: 'Couldn\'t contact server!'
-      }
+      },
+      server_address_label: 'Server address'
     },
     bar: {
       headline: 'Ingredients owned',
@@ -267,7 +279,8 @@ export default {
         name_field_label: 'Name',
         abort_btn_label: 'Abort',
         create_btn_label: 'Create'
-      }
+      },
+      default_description: 'My cool collection'
     },
     recipes: {
       my_recipes_headline: 'My recipes',
@@ -474,6 +487,9 @@ export default {
           'using the predefined "default" glass.\n\n' +
           'It is possible to dispense single ingredients. The default glass for these orders can also be selected ' +
           'here using the "Use for single ingredients"-property.'
+      },
+      delete_dialog: {
+        headline: 'Delete glass?'
       }
     },
     event_mgmt: {
@@ -493,7 +509,11 @@ export default {
         view_logs_btn_tooltip: 'View logs',
         edit_btn_tooltip: 'Edit',
         start_btn_tooltip: 'Start',
-        delete_btn_tooltip: 'Delete'
+        delete_btn_tooltip: 'Delete',
+        state_running: 'Running',
+        state_stopped: 'Stopped',
+        state_error: 'Error',
+        kill_btn_label: 'Kill process'
       },
       delete_dialog: {
         headline: 'Delete Actions?'
@@ -579,7 +599,7 @@ export default {
         },
         validation: {
           headline: 'Validation Test',
-          text: 'Place a random weight on the dispensing area. Press the Measure button to read the load cell\'s response to the known weight and compare it with the response.',
+          text: 'Place a random weight on the dispensing area. Press the Measure button to read the load cell and compare the measured value with the actual weight.',
           measure_btn_label: 'Measure',
           measure_field_label: 'Measurement',
           finish_and_return_btn_label: 'Finish & Return',
@@ -620,6 +640,7 @@ export default {
       cancel_btn_label: 'Cancel order'
     },
     recipe_details: {
+      breadcrumb: 'Recipes',
       edit_btn_label: 'Edit',
       produce_btn_label: 'Make cocktail',
       delete_btn_label: 'Delete',
@@ -758,8 +779,8 @@ export default {
           stepper_desc: 'Here you can test your motor and calculate the number of steps the motor needs to make to pump one cl. ' +
             'You can run the tester in two modes: ' +
             '<ul>' +
-            '<li><b>Liquid:</b> Tell the motor how much liquid he should pump.</li>' +
-            '<li><b>Steps:</b> Tell the motor how many steps he should take.</li>' +
+            '<li><b>Liquid:</b> Tell the motor how much liquid it should pump.</li>' +
+            '<li><b>Steps:</b> Tell the motor how many steps it should take.</li>' +
             '</ul>' +
             'The tester is used to check and fine-tune your configuration.<br> ' +
             'You can also let the tester calculate the number of steps that the motor must make to pump one cl. ' +
@@ -770,15 +791,16 @@ export default {
           dc_desc: 'Here you can test your motor and calculate the time it takes the motor to pump one cl.' +
             'You can run the tester in two modes:' +
             '<ul>\n' +
-            '  <li><b>Liquid:</b> Tell the motor how much liquid he should pump.</li>' +
-            '  <li><b>Time:</b> Tell the motor how many steps he should take.</li>' +
+            '  <li><b>Liquid:</b> Tell the motor how much liquid it should pump.</li>' +
+            '  <li><b>Time:</b> Tell the motor how long it should run.</li>' +
             '</ul>\n' +
             'The tester is used to check and fine-tune your configuration.<br>' +
             'You can also let the tester calculate the amount of time that the motor must run to pump one cl. ' +
             'For this, you have to measure the amount of liquid (in ml) that the pump pumped during your test. ' +
             'You can use a scale for that. Also make sure that your hoses are filled with liquid, as the tester ' +
             'does not take empty hoses or air bubbles into account! Afterwards a box will open, where you can enter your measurements. ' +
-            'The tester will then correct the configuration according to your measurements!'
+            'The tester will then correct the configuration according to your measurements!',
+          valve_desc: 'Here you can test your valve and load cell. Note that the amount of liquid pumped is measured by the load cell. This means that only liquid that has been poured into the glass counts towards the amount dispensed. Unlike stepper or DC pumps, liquid that remains in the tubing isn’t counted.'
         }
       },
       state: {
@@ -831,7 +853,8 @@ export default {
         recipe_added: 'Recipe added successfully',
         recipe_removed: 'Recipe removed successfully',
         collection_updated: 'Collection updated successfully'
-      }
+      },
+      breadcrumb: 'Collections'
     },
     transfer: {
       headline: 'Transfer',
@@ -896,6 +919,38 @@ export default {
         },
         download_btn_label: 'Download export'
       }
+    },
+    dashboard: {
+      quotes: {
+        q1: 'What a wonderful day for a cocktail!',
+        q2: 'Let the evening beGIN...',
+        q3: 'Keep calm and drink a cocktail!',
+        q4: 'There’s always time for a cocktail!',
+        q5: 'I’ll drink to that!',
+        q6: 'Trust me, you can dance!',
+        q7: 'Civilization begins with distillation.',
+        q8: 'Every good story starts with whisky.',
+        q9: 'A cocktail done right is like a meal in itself.',
+        q10: 'Sip happens! Time to drink-tail.',
+        q11: 'Shake it ’til you make it!',
+        q12: 'When life throws lemons, catch them and make a cocktail.',
+        q13: 'Shaken, not stirred.',
+        q14: 'It’s cocktail o’clock.',
+        q15: 'On cloud wine!',
+        q16: 'Sip back and relax.'
+      }
+    },
+    gpio_expander_edit: {
+      headline_add: 'Add I2C GPIO expander',
+      headline_edit: 'Edit I2C GPIO expander',
+      board_name_label: 'Board name',
+      board_type_label: 'Select board type',
+      devices_headline: 'Reachable I2C devices / address',
+      recheck_btn_label: 'Check again',
+      probing: 'Probing addresses...',
+      address: 'Address {dec} (0x{hex})',
+      in_use_by: 'In use by {name}',
+      no_devices: 'No devices connected to the I2C bus!'
     }
   },
   component: {
@@ -1173,7 +1228,7 @@ export default {
       },
       delete_dialog: {
         headline: 'Delete Ingredient?',
-        warning: 'This also removes the selected group from all associated recipes!'
+        warning: 'This also removes the selected ingredient from all associated recipes!'
       },
       notifications: {
         ingredient_created: 'Ingredient created successfully',
@@ -1305,7 +1360,10 @@ export default {
       true_liquid_pumped_field: 'Actual ml pumped',
       apply_per_cl_metric_value_btn_label: 'Apply',
       run_btn_label: 'Run',
-      stop_btn_label: 'Stop'
+      stop_btn_label: 'Stop',
+      cancel_job_btn_label: 'Cancel job',
+      should_value: '(target value)',
+      steps_per_cl_label: 'steps/cl'
     },
     pump_setup_dc_hw_pins: {
       control_pin_label: 'Control Pin',
@@ -1428,6 +1486,15 @@ export default {
         nothing: {
           desc: 'This action does nothing. But it will cancel other running actions that don\'t share execution-groups with it.'
         }
+      },
+      installed_libs_label: 'Installed Python libraries',
+      execution_groups_help: {
+        headline: 'Execution groups',
+        intro: 'Actions within the same execution group can be executed concurrently. There are 2 cases:',
+        no_group_title: 'An action has no execution group:',
+        no_group_text: 'The action won’t cancel any running actions. It also won’t be canceled by other starting actions. The action will only get canceled if it gets executed a second time.',
+        shared_group_title: 'The action shares an execution group with another action:',
+        shared_group_text: 'The action will cancel all other running actions (except the ones with no execution groups) that don’t share any execution groups with it. The action will also get canceled if it gets executed a second time. Actions with common execution groups can be executed concurrently.'
       }
     },
     cocktail_progress_toast: {
@@ -1505,8 +1572,8 @@ export default {
         '            </p>',
       action_box: {
         donated: {
-          headline: 'Thank you for your donation! (Maybe)',
-          caption: 'This happens less often then you might think. Thank you very much!',
+          headline: 'Thank you for your donation!',
+          caption: 'Your support keeps CocktailPi going.',
           close_btn: 'Close disclaimer',
           revert_btn: 'I want to be reminded again'
         },
@@ -1559,7 +1626,10 @@ export default {
           cocktail_progress: 'Cocktail progress banner',
           card: 'Card'
         }
-      }
+      },
+      set_light_btn_label: 'Light',
+      set_dark_btn_label: 'Dark',
+      reset_btn_label: 'Reset'
     },
     collection_selection_table: {
       col: {
@@ -1588,14 +1658,56 @@ export default {
       no_recipes_found: 'No recipes found',
       available_recipes: 'Available recipes',
       loading_recipes: 'Loading recipes...'
+    },
+    app_socket: {
+      connection_lost: 'Connection lost! Reconnecting in: {seconds}',
+      reconnect_btn_label: 'Reconnect now'
+    },
+    color_selector_field: {
+      pick_btn_label: 'Pick'
+    },
+    cocktail_progress_bar: {
+      done: 'Done!',
+      cancelled: 'Cancelled!',
+      error: 'Error!',
+      manual_action: 'Manual action required! ({progress}%)'
+    },
+    gpio_selector: {
+      board_label: 'Board',
+      loading_boards: 'Loading boards...',
+      select_board_first: 'Select a board first.',
+      loading_pins: 'Loading pins...'
+    },
+    recipe_fabricable_icon: {
+      fully_automatic: 'Fully automatic',
+      semi_automatic: 'Semi-automatic',
+      missing: 'Missing ingredients',
+      fully_automatic_tooltip: 'The cocktail can be made automatically!',
+      semi_automatic_tooltip: 'Some ingredients have to be added by hand!',
+      missing_tooltip: 'Missing ingredients!'
+    },
+    settings_updater: {
+      check_btn_label: 'Check for update',
+      update_available: 'Update available:',
+      perform_btn_label: 'Install update',
+      no_update: 'No update available! You are using the newest version. :)',
+      performing: 'Installing update!',
+      do_not_power_down: 'Do not power down your system!'
+    },
+    pump_setup_valve_calibration: {
+      explanation: 'A valve uses the integrated load cell to measure the dispensed amount of liquid. Once a load cell has been set up, no further action is required to fine-tune the dispensing unit. You can still test the accuracy of your setup here.',
+      not_set_up: 'The load cell has <b>not</b> been set up and <b>not</b> been calibrated!',
+      not_calibrated: 'The load cell has been set up, but <b>not</b> calibrated!',
+      ready: 'The load cell has been set up and calibrated!',
+      setup_btn_label: 'Set up load cell'
     }
   },
   constants: {
     recipe_order_options: {
       name_asc: 'Name asc',
       name_desc: 'Name desc',
-      last_update_asc: 'Last update',
-      last_update_desc: 'Least update'
+      last_update_asc: 'Oldest update first',
+      last_update_desc: 'Newest update first'
     },
     event_action_trigger_display_names: {
       cocktail_prod_started: 'Cocktail production started',

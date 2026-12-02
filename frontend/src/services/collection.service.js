@@ -1,5 +1,6 @@
 import axios from 'axios'
 import RecipeService from './recipe.service.js'
+import { i18n } from '@/boot/i18n.js'
 
 const API_PATH = 'api/collection/'
 
@@ -7,7 +8,7 @@ class CollectionService {
   createCollection (name) {
     return axios.post(API_PATH, {
       name,
-      description: 'My cool collection',
+      description: i18n.global.t('page.collections.default_description'),
       completed: false
     })
   }

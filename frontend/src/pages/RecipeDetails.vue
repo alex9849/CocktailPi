@@ -4,7 +4,7 @@
       <div class="col" style="overflow-wrap: anywhere">
         <h5 class="q-mb-none">{{ recipe.name }}</h5>
         <q-breadcrumbs separator="/" class="text-orange" active-color="secondary">
-          <q-breadcrumbs-el label="Recipes" :to="lastRecipeListRoute || { name: 'publicrecipes' }"/>
+          <q-breadcrumbs-el :label="$t('page.recipe_details.breadcrumb')" :to="lastRecipeListRoute || { name: 'publicrecipes' }"/>
           <q-breadcrumbs-el :label="recipe.name" />
         </q-breadcrumbs>
       </div>

@@ -71,13 +71,13 @@
               <q-chip :ripple="false"
                       color="green"
                       dense
-                      label="Running"
+                      :label="$t('page.event_mgmt.action_table.state_running')"
                       square
                       text-color="white"
               />
               <q-btn :icon="mdiSkullCrossbones"
                      dense
-                     label="Kill process"
+                     :label="$t('page.event_mgmt.action_table.kill_btn_label')"
                      no-caps
                      size="sm"
                      text-color="red"
@@ -89,7 +89,7 @@
               <q-chip :ripple="false"
                       color="red"
                       dense
-                      label="Stopped"
+                      :label="$t('page.event_mgmt.action_table.state_stopped')"
                       square
                       text-color="white"
               />
@@ -98,7 +98,7 @@
               <q-chip :ripple="false"
                       color="red"
                       dense
-                      label="Error"
+                      :label="$t('page.event_mgmt.action_table.state_error')"
                       square
                       text-color="white"
               />

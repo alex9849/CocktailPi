@@ -7,9 +7,9 @@
   "license": "Apache-2.0",
   "private": true,
   "scripts": {
-    "lint": "eslint -c ./eslint.config.js \"./src*/**/*.{js,cjs,mjs,vue}\"",
+    "lint": "node ./scripts/check-i18n.js && eslint -c ./eslint.config.js \"./src*/**/*.{js,cjs,mjs,vue}\"",
     "fixlint": "eslint -c ./eslint.config.js --fix \"./src*/**/*.{js,cjs,mjs,vue}\"",
-    "test": "echo \"No test specified\" && exit 0",
+    "test": "node ./scripts/check-i18n.js",
     "dev": "quasar dev",
     "build": "quasar build",
     "buildAndroid": "quasar build -m cordova -T android",
