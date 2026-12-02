@@ -142,11 +142,9 @@
       </q-table>
       <c-delete-warning
         ref="deleteDialog"
-        headline="Delete glass?"
+        :headline="$t('page.glass_mgmt.delete_dialog.headline')"
         :delete-method="deleteGlass"
         :list-point-method="x => x.name"
-        item-name-plural="glasses"
-        item-name-singular="glass"
         @deleteFailure="onRefresh"
         @deleteSuccess="onDeleteSuccess"
       />
@@ -181,7 +179,7 @@
             color="grey"
             @click="showHelp = false"
           >
-            Close
+            {{ $t('common.close') }}
           </q-btn>
         </q-card-section>
       </q-card>

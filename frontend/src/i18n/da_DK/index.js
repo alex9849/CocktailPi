@@ -16,7 +16,9 @@ export default {
       switch_user_btn_label: 'Skift bruger',
       logback_btn_label: 'Log tilbage',
       logout_btn_label: 'Log ud'
-    }
+    },
+    event_mode_chip: 'Eventtilstand: {name}',
+    event_mode_tooltip: 'Eventtilstand "{name}": kun admins ser alle opskrifter. Klik for at ændre.'
   },
   simple_header: {
     machine_name: 'CocktailPi',
@@ -28,7 +30,8 @@ export default {
       headline: 'Forlad simpel visning?',
       yes_btn_label: 'Ja',
       no_btn_label: 'Nej'
-    }
+    },
+    options_btn_label: 'Indstillinger'
   },
   simple_footer: {
     collections_btn_label: 'Samlinger',
@@ -36,7 +39,16 @@ export default {
     ingredients_btn_label: 'Ingredienser'
   },
   common: {
-    pump_fallback_name: 'Pumpe #{id}'
+    pump_fallback_name: 'Pumpe #{id}',
+    close: 'Luk',
+    ok: 'OK',
+    save: 'Gem',
+    abort: 'Afbryd',
+    delete: 'Slet',
+    unknown: 'Ukendt',
+    in_use: '(I brug)',
+    optional: 'Valgfri',
+    pi4j_pins_link: 'Pi4J - Forstå pinsene'
   },
   layout: {
     full_layout: {
@@ -65,10 +77,12 @@ export default {
           pump_mgmt: 'Pumper',
           glass_mgmt: 'Glas',
           event_mgmt: 'Begivenheder',
-          system_mgmt: 'System'
+          system_mgmt: 'System',
+          import_export: 'Overførsel'
         }
       },
-      donate_btn_label: 'Donér'
+      donate_btn_label: 'Donér',
+      menu_btn_label: 'Menu'
     }
   },
   page: {
@@ -108,7 +122,8 @@ export default {
       errors: {
         credentials_invalid: 'Brugernavn eller adgangskode forkert!',
         server_unreachable: 'Kunne ikke kontakte serveren!'
-      }
+      },
+      server_address_label: 'Serveradresse'
     },
     bar: {
       headline: 'Ingredienser ejet',
@@ -264,7 +279,8 @@ export default {
         name_field_label: 'Navn',
         abort_btn_label: 'Afbryd',
         create_btn_label: 'Opret'
-      }
+      },
+      default_description: 'Min seje samling'
     },
     recipes: {
       my_recipes_headline: 'Mine opskrifter',
@@ -394,6 +410,13 @@ export default {
           headline: 'Pin brug',
           pin_usage: 'Pin brug:',
           gpio_boards: 'GPIO boards:'
+        },
+        i2c_box: {
+          headline: 'I2C',
+          configure_btn_label: 'Konfigurer',
+          status: 'Status:',
+          sda_pin: 'SDA-Pin:',
+          scl_pin: 'SCL-Pin:'
         }
       },
       local_gpio_box: {
@@ -420,6 +443,7 @@ export default {
         columns: {
           name: 'Navn',
           size: 'Størrelse',
+          empty_weight: 'Tomvægt',
           default: 'Standard',
           for_single_ingredients: 'Til enkelte ingredienser (Eg. shot)',
           actions: 'Handlinger'
@@ -439,6 +463,9 @@ export default {
       help_dialog: {
         headline: 'Glas:',
         text: "Forskellige typer cocktails serveres typisk i forskellige glasstile, hver med sin unikke størrelse. Når du bestiller en cocktail, har du to muligheder: Du kan enten specificere den ønskede væskemængde, som maskinen skal dispensere, eller du kan vælge en specifik glastype. Hvis du vælger den sidstnævnte mulighed, vil maskinen automatisk dispensere den mængde væske, der passer til det valgte glas' volumen.\n\nBrugeren, der bestiller, vælger altid den ønskede væskemængde. Det er dog muligt at forbinde hver opskrift med et bestemt glas, som vælges som standard.\n\nHvis der ikke er valgt et standardglas for en bestemt opskrift, vil softwaren automatisk anvende det foruddefinerede 'standard' glas.\n\nDet er også muligt at dispensere enkelte ingredienser. For disse ordrer kan et standardglas ligeledes vælges under egenskaben 'Brug til enkelte ingredienser'."
+      },
+      delete_dialog: {
+        headline: 'Slet glas?'
       }
     },
     event_mgmt: {
@@ -457,7 +484,12 @@ export default {
         },
         view_logs_btn_tooltip: 'Vis logs',
         edit_btn_tooltip: 'Rediger',
-        delete_btn_tooltip: 'Slet'
+        start_btn_tooltip: 'Start',
+        delete_btn_tooltip: 'Slet',
+        state_running: 'Kører',
+        state_stopped: 'Stoppet',
+        state_error: 'Fejl',
+        kill_btn_label: 'Stop proces'
       },
       delete_dialog: {
         headline: 'Slet Handlinger?'
@@ -500,6 +532,66 @@ export default {
       },
       appearance: {
         headline: 'Udseende'
+      },
+      event_mode: {
+        headline: 'Eventtilstand',
+        description: 'Den valgte samling bliver til menukortet: alle undtagen admins ser og bestiller kun dens opskrifter. Samlinger og enkelte ingredienser skjules, nye opskrifter tilføjes til samlingen.',
+        enable_btn_label: 'Aktivér eventtilstand',
+        collection_label: 'Menukort (samling)',
+        no_collections: 'Ingen samlinger endnu',
+        save_btn_label: 'Gem',
+        notifications: {
+          settings_updated: 'Indstillinger opdateret!'
+        }
+      }
+    },
+    load_cell_mgmt: {
+      headline: 'Vejecelle',
+      hardware_settings: {
+        headline: 'Vejecelle-indstillinger',
+        enable_btn_label: 'Aktivér vejecelle',
+        clk_pin_label: 'CLK-Pin',
+        dt_pin_label: 'DT-Pin',
+        save_btn_label: 'Gem',
+        cocktail_production_label: 'Cocktailproduktion',
+        glass_detection_label: 'Tjek om der står et glas i udleveringsområdet',
+        glass_matching_label: 'Genkend glastypen ud fra den målte vægt',
+        save_and_return_btn_label: 'Gem og tilbage',
+        update_success_message: 'Vejecelle opdateret'
+      },
+      calibration: {
+        headline: 'Kalibrering',
+        calibrated_batch_yes: 'Ok',
+        calibrated_batch_no: 'Mangler',
+        next_btn_label: 'Næste',
+        zero_point: {
+          headline: 'Nulpunktskalibrering (uden vægt)',
+          text: 'Sørg for, at udleveringsområdet er tomt. Tryk på Næste for at registrere vejecellens nulpunkt.'
+        },
+        known_weight: {
+          headline: 'Kalibrering med kendt vægt',
+          text: 'Læg en kendt vægt i udleveringsområdet. Indtast vægten i gram i feltet. Tryk på Næste for at registrere vejecellens måling af den kendte vægt.',
+          ref_weight_field_label: 'Referencevægt (i g)'
+        },
+        validation: {
+          headline: 'Valideringstest',
+          text: 'Læg en vilkårlig vægt i udleveringsområdet. Tryk på Mål for at aflæse vejecellen og sammenlign resultatet med den faktiske vægt.',
+          measure_btn_label: 'Mål',
+          measure_field_label: 'Måling',
+          finish_and_return_btn_label: 'Afslut og tilbage',
+          start_over_btn_label: 'Start forfra'
+        }
+      }
+    },
+    power_limit_mgmt: {
+      headline: 'Strømgrænse',
+      hardware_settings: {
+        headline: 'Strømgrænse-indstillinger',
+        enable_btn_label: 'Aktivér strømgrænse',
+        power_limit_label: 'Strømgrænse (i mW)',
+        save_btn_label: 'Gem',
+        save_and_return_btn_label: 'Gem og tilbage',
+        update_success_message: 'Strømgrænse opdateret'
       }
     },
     simple_collections: {
@@ -524,15 +616,19 @@ export default {
       cancel_btn_label: 'Annuller ordre'
     },
     recipe_details: {
+      breadcrumb: 'Opskrifter',
       edit_btn_label: 'Rediger',
       produce_btn_label: 'Lav cocktail',
       delete_btn_label: 'Slet',
-      categories_headline: 'Kategorier:',
-      none: 'Ingen',
-      default_glass_headline: 'Standardglas:',
-      description_headline: 'Beskrivelse:',
+      glass_label: '({ml}ml) {glass}',
+      no_alc_label: 'Uden alkohol',
+      alc_label: '{val}% vol.',
+      alc_label_range: '{min_val}-{max_val}% vol.',
+      description_headline: 'Beskrivelse',
       glass_headline: 'Glas',
       alcohol_headline: 'Alkoholindhold',
+      ingredients_headline: 'Ingredienser',
+      category_headline: 'Kategorier',
       more_btn_label: 'Flere handlinger',
       recipe_id: 'Opskrift-ID {id}',
       owner: 'af {name} · opdateret {date}',
@@ -596,7 +692,8 @@ export default {
           user: 'Bruger',
           recipe_creator: 'Opskrifts-Opretter',
           pump_ingredient_editor: 'Pumpe-Ingrediens-Redaktør',
-          admin: 'Admin'
+          admin: 'Admin',
+          super_admin: 'Super-Admin'
         }
       },
       notifications: {
@@ -635,12 +732,14 @@ export default {
         tube_capacity_label: 'Slangekapacitet (i mL)',
         tube_capacity_desc: 'Slangekapaciteten angiver mængden af væske, der er nødvendig for at fylde slangen, som forbinder væskebeholderen med uddelerdelen i din cocktailmaskine. Denne oplysning bruges til præcist at fylde slangerne med væske, før der fremstilles en ny drink. Funktionen anvendes også til at tømme slangerne - det vil sige at pumpe væsken tilbage i beholderen - især hvis maskinen ikke har været i brug i længere tid.',
         power_consumption_label: 'Strømforbrug (in mW)',
-        power_consumption_desc: 'Hvor meget strøm har denne pumpe brug for? CocktailPi kører kun så mange pumper samtidig, som strømforsyningsenheden kan levere på samme tid.',
+        power_consumption_desc: 'Hvor meget strøm har denne pumpe brug for? CocktailPi kører kun så mange pumper samtidig, som strømforsyningsenheden kan levere på samme tid. Denne parameter har kun betydning, hvis funktionen \'Strømgrænse\' er aktiveret!',
+        power_consumption_link_text: 'Opsæt strømgrænse',
         motor_tester: {
           headline: 'Motortester',
           disable_reason_parameter_missing: 'Krævet pumpe-konfigurationsparameter mangler!',
           stepper_desc: "Her kan du teste din motor og beregne antallet af steps, motoren skal tage for at pumpe en cL. Du kan køre testerne i to tilstande: 'Væske': Fortæl motoren, hvor meget væske den skal pumpe. 'Steps': Fortæl motoren, hvor mange steps den skal tage. Testeren bruges til at kontrollere og finjustere din konfiguration. Du kan også lade testeren beregne antallet af steps, som motoren skal tage for at pumpe en cL. Til dette skal du måle mængden af væske (i mL), som pumpen pumpede under din test. Du kan bruge en vægt til dette. Sørg også for, at dine slanger er fyldt med væske, da testeren ikke tager højde for tomme slanger eller luftbobler! Efterfølgende åbnes et vindue, hvor du kan indtaste dine målinger. Testeren vil derefter rette konfigurationen i henhold til dine målinger.",
-          dc_desc: "Her kan du teste din motor og beregne den tid, det tager motoren at pumpe en cL. Du kan køre testeren i to tilstande: 'Væske': Fortæl motoren, hvor meget væske den skal pumpe. 'Tid': Fortæl motoren, hvor lang tid den skal køre. Testeren bruges til at kontrollere og finjustere din konfiguration. Du kan også lade testeren beregne mængden af tid, som motoren skal køre for at pumpe en cL. Til dette skal du måle mængden af væske (i mL), som pumpen pumpede under din test. Du kan bruge en vægt til dette. Sørg også for, at dine slanger er fyldt med væske, da testeren ikke tager højde for tomme slanger eller luftbobler! Efterfølgende åbnes et vindue, hvor du kan indtaste dine målinger. Testeren vil derefter rette konfigurationen i henhold til dine målinger!"
+          dc_desc: "Her kan du teste din motor og beregne den tid, det tager motoren at pumpe en cL. Du kan køre testeren i to tilstande: 'Væske': Fortæl motoren, hvor meget væske den skal pumpe. 'Tid': Fortæl motoren, hvor lang tid den skal køre. Testeren bruges til at kontrollere og finjustere din konfiguration. Du kan også lade testeren beregne mængden af tid, som motoren skal køre for at pumpe en cL. Til dette skal du måle mængden af væske (i mL), som pumpen pumpede under din test. Du kan bruge en vægt til dette. Sørg også for, at dine slanger er fyldt med væske, da testeren ikke tager højde for tomme slanger eller luftbobler! Efterfølgende åbnes et vindue, hvor du kan indtaste dine målinger. Testeren vil derefter rette konfigurationen i henhold til dine målinger!",
+          valve_desc: 'Her kan du teste din ventil og vejecelle. Bemærk, at den pumpede væskemængde måles af vejecellen. Det betyder, at kun væske, der er hældt i glasset, tæller med i den udleverede mængde. I modsætning til stepper- eller DC-pumper tælles væske, der bliver i slangen, ikke med.'
         }
       },
       state: {
@@ -683,12 +782,140 @@ export default {
         edit_btn_label: 'Rediger',
         save_btn_label: 'Gem',
         abort_btn_label: 'Afbryd'
+      },
+      notifications: {
+        recipe_added: 'Opskrift tilføjet succesfuldt',
+        recipe_removed: 'Opskrift fjernet succesfuldt',
+        collection_updated: 'Samling opdateret succesfuldt'
+      },
+      breadcrumb: 'Samlinger'
+    },
+    transfer: {
+      backup_btn_label: 'Backup',
+      backup: {
+        download: {
+          headline: 'Hent backup',
+          text: 'En komplet kopi af denne maskine: opskrifter, ingredienser, pumper, indstillinger og brugere (adgangskoder kun krypteret). Gem den for senere at vende tilbage til denne tilstand eller for at flytte CocktailPi til et nyt SD-kort.',
+          btn_label: 'Hent'
+        },
+        restore: {
+          headline: 'Gendan backup',
+          text: 'Erstatter den nuværende database med backuppen, også alle brugere. Derefter genstarter CocktailPi, og du logger ind med en konto fra backuppen.',
+          btn_label: 'Vælg backupfil',
+          uploading: 'Uploader… {percent} %',
+          last_restore_failed: 'Den seneste gendannelse ({date}) mislykkedes. De tidligere data blev bevaret.'
+        },
+        restored_notification: 'Backup gendannet. Log ind med en konto fra backuppen.',
+        restore_dialog: {
+          headline: 'Gendan backup?',
+          created: 'Oprettet {date}',
+          recipes: '{n} opskrift | {n} opskrifter',
+          ingredients: '{n} ingrediens | {n} ingredienser',
+          pumps: '{n} pumpe | {n} pumper',
+          users: '{n} bruger | {n} brugere',
+          warning: 'Erstatter alle data på denne maskine, også brugerne. Du logger ind igen bagefter.',
+          abort_btn_label: 'Afbryd',
+          restore_btn_label: 'Gendan'
+        },
+        restarting: {
+          headline: 'Gendanner…',
+          text: 'CocktailPi genstarter. Det tager omkring et minut.'
+        }
+      },
+      headline: 'Overførsel',
+      export_btn_label: 'Eksport',
+      import_btn_label: 'Import',
+      import: {
+        stepper: {
+          select_file: {
+            label: 'Vælg fil',
+            select_file_btn_label: 'Vælg importfil (.zip)',
+            upload_btn_label: 'Upload'
+          },
+          import_selection: {
+            label: 'Vælg import',
+            recipes: {
+              headline: 'Opskrifter',
+              selection_all: 'Importér alle',
+              selection_selected: 'Importér valgte',
+              selection_none: 'Importér ingen'
+            },
+            collections: {
+              headline: 'Samlinger',
+              selection_all: 'Importér alle',
+              selection_selected: 'Importér valgte',
+              selection_none: 'Importér ingen'
+            },
+            glasses: {
+              headline: 'Glas',
+              selection_all: 'Importér alle',
+              selection_none: 'Importér ingen'
+            },
+            categories: {
+              headline: 'Kategorier',
+              selection_all: 'Importér alle',
+              selection_none: 'Importér ingen'
+            },
+            duplicates: {
+              headline: 'Ved dubletter',
+              overwrite: 'Overskriv',
+              skip: 'Spring over',
+              keep: 'Behold begge'
+            },
+            start_import_btn_label: 'Start import',
+            error_upload_file_first: 'Upload først en importfil.'
+          },
+          complete: {
+            label: 'Færdig',
+            successful: 'Import gennemført'
+          }
+        }
+      },
+      export: {
+        recipes: {
+          export_all: 'Eksportér alle opskrifter',
+          export_selection: 'Eksportér valgte opskrifter',
+          export_none: 'Eksportér ingen opskrifter'
+        },
+        collections: {
+          export_all: 'Eksportér alle samlinger',
+          export_selection: 'Eksportér valgte samlinger',
+          export_none: 'Eksportér ingen samlinger'
+        },
+        download_btn_label: 'Download eksport'
       }
     },
-    notifications: {
-      recipe_added: 'Opskrift tilføjet succesfuldt',
-      recipe_removed: 'Opskrift fjernet succesfuldt',
-      collection_updated: 'Samling opdateret succesfuldt'
+    dashboard: {
+      quotes: {
+        q1: 'Hvilken skøn dag til en cocktail!',
+        q2: 'Lad aftenen beGINde...',
+        q3: 'Keep calm og drik en cocktail!',
+        q4: 'Der er altid tid til en cocktail!',
+        q5: 'Det skåler jeg på!',
+        q6: 'Tro mig, du kan danse!',
+        q7: 'Civilisationen begynder med destillation.',
+        q8: 'Enhver god historie starter med whisky.',
+        q9: 'En god cocktail er et måltid i sig selv.',
+        q10: 'Der er altid plads til en tår!',
+        q11: 'Ryst den, til den sidder!',
+        q12: 'Når livet giver dig citroner, så lav en cocktail.',
+        q13: 'Rystet, ikke omrørt.',
+        q14: 'Det er cocktailtid.',
+        q15: 'I den syvende vin-himmel!',
+        q16: 'Læn dig tilbage og nyd det.'
+      }
+    },
+    gpio_expander_edit: {
+      headline_add: 'Tilføj I2C GPIO-udvider',
+      headline_edit: 'Rediger I2C GPIO-udvider',
+      board_name_label: 'Boardnavn',
+      board_type_label: 'Vælg boardtype',
+      devices_headline: 'Tilgængelige I2C-enheder / adresse',
+      recheck_btn_label: 'Tjek igen',
+      probing: 'Undersøger adresser...',
+      address: 'Adresse {dec} (0x{hex})',
+      in_use_by: 'I brug af {name}',
+      no_devices: 'Ingen enheder tilsluttet I2C-bussen!'
     }
   },
   component: {
@@ -699,6 +926,11 @@ export default {
     },
     show_img_dialog: {
       close_btn_label: 'Luk'
+    },
+    simple_recipe_card: {
+      no_alc: 'Uden alk.',
+      percent_alc: '{percent}% alk.',
+      percent_range_alc: '{min} - {max}% alk.'
     },
     simple_recipes_filter_drawer: {
       headline: 'Filter',
@@ -747,7 +979,10 @@ export default {
     recipe_card: {
       owner_name: 'af {name}',
       ingredient_add_manually_tooltip: 'tilføj manuelt',
-      ingredient_not_owned_tooltip: 'ejes ikke'
+      ingredient_not_owned_tooltip: 'ejes ikke',
+      no_alc: 'Uden alk.',
+      percent_alc: '{percent}% alk.',
+      percent_range_alc: '{min} - {max}% alk.'
     },
     ingredient_list: {
       headline: 'Produktionstrin',
@@ -812,7 +1047,52 @@ export default {
     },
     make_cocktail_amount_to_produce: {
       glass_selector_label: 'Glas',
+      badge_auto_detected: 'Genkendt automatisk',
+      badge_recipe_default: 'Opskriftens standard',
+      badge_global_default: 'Global standard',
       amount_to_produce_label: 'Mængde der skal produceres'
+    },
+    pump_status: {
+      headline: 'Status',
+      configure_btn: 'Konfigurer',
+      pumps: {
+        headline: 'Pumper',
+        pumps_installed: 'Installerede pumper:',
+        ingredients_installed: 'Tilsluttede ingredienser:'
+      },
+      reverse_pumping: {
+        headline: 'Omvendt pumpning',
+        status: 'Status:',
+        status_enabled: 'Aktiveret',
+        status_disabled: 'Deaktiveret',
+        overshoot: 'Overshoot:',
+        timer: 'Timer:',
+        timer_no_timer_label: 'Aldrig',
+        overshoot_no_overshoot_label: 'Nej'
+      },
+      load_cell: {
+        headline: 'Vejecelle',
+        status: 'Status:',
+        status_enabled: 'Aktiveret',
+        status_disabled: 'Deaktiveret',
+        calibrated: 'Kalibreret:',
+        calibrated_yes: 'Ja',
+        calibrated_no: 'Nej',
+        check_glass_placed: 'Glasgenkendelse:',
+        check_glass_placed_yes: 'Ja',
+        check_glass_placed_no: 'Nej',
+        match_glass: 'Glastype-match:',
+        match_glass_yes: 'Ja',
+        match_glass_no: 'Nej'
+      },
+      power_limit: {
+        headline: 'Strømgrænse',
+        status: 'Status:',
+        status_enabled: 'Aktiveret',
+        status_disabled: 'Deaktiveret',
+        limit_label: 'Grænse:',
+        limit_value: '{limit} mW'
+      }
     },
     make_cocktail_customizer: {
       headline: 'Tilpas',
@@ -913,7 +1193,7 @@ export default {
       },
       delete_dialog: {
         headline: 'Slet Ingrediens?',
-        warning: 'Dette fjerner også den valgte gruppe fra alle tilknyttede opskrifter!'
+        warning: 'Dette fjerner også den valgte ingrediens fra alle tilknyttede opskrifter!'
       },
       notifications: {
         ingredient_created: 'Ingrediens oprettet succesfuldt',
@@ -942,13 +1222,16 @@ export default {
     },
     gpio_expander_expansion_item: {
       caption_local: 'Board: Lokal, Anvendelse: {pinsUsed}/{pinsMax}',
-      caption_i2c: 'Adresse: {addr}, Board: {board}, Anvendelse: {pinsUsed}/{pinsMax}'
+      caption_i2c: 'Adresse: {addr}, Board: {board}, Anvendelse: {pinsUsed}/{pinsMax}',
+      i2c_backend_restarted: 'I2C-backend genstartet'
     },
     pump_mgmt: {
       headline: 'Pumpestyring',
       add_btn_label: 'Tilføj',
       start_all_btn_label: 'Start alle',
       stop_all_btn_label: 'Stop alle',
+      show_pump_details_btn_label: 'Vis detaljer',
+      hide_pump_details_btn_label: 'Skjul detaljer',
       no_pumps_found: 'Ingen pumper fundet!',
       notifications: {
         all_stopped: 'Alle pumper stoppet!',
@@ -958,12 +1241,15 @@ export default {
     pump_setup_type_selector: {
       headline: 'Hvilken type pumpe vil du tilføje?',
       dc_pump: 'DC Pumpe',
+      valve: 'Ventil',
       stepper_pump: 'Stepper Pumpe'
     },
     pump_card: {
       dc_pump: 'DC Pumpe',
       stepper_pump: 'Stepper Pumpe',
+      valve: 'Ventil',
       option_missing: '-- mangler --',
+      load_cell_not_calibrated: '-- ikke kalibreret --',
       no_ingredient_placeholder: 'Ingen',
       fallack_name: 'Pumpe #{id}',
       attr: {
@@ -977,6 +1263,7 @@ export default {
         acceleration: 'Acceleration',
         max_steps_per_second: 'Maks. steps pr. sekund',
         step_pin: 'Step pin',
+        load_cell: 'Vejecelle',
         power_limit: 'Strømforbrug',
         power_limit_text: '{limit} mW'
       },
@@ -1005,10 +1292,15 @@ export default {
         enable_label: 'Aktivér omvendt pumpning',
         vd_pin_headline: 'Voltage director pin',
         vd_pin_label: 'Director-Pin',
+        forward_state_high_label: 'Tilstand for fremad',
         overshoot_label: 'Overshoot',
         overshoot_hint: 'Hvor kraftigt skal antallet af mL overskydes ved pumpning tilbage?',
         auto_pump_back_timer_label: 'Inaktiv tid indtil automatisk pumpning tilbage',
-        save_btn_label: 'Gem'
+        save_btn_label: 'Gem',
+        forward_state: {
+          high: 'High',
+          low: 'Low'
+        }
       },
       notifications: {
         updated: 'Indstillinger opdateret!'
@@ -1033,7 +1325,10 @@ export default {
       true_liquid_pumped_field: 'Faktisk mL pumpet',
       apply_per_cl_metric_value_btn_label: 'Anvend',
       run_btn_label: 'Kør',
-      stop_btn_label: 'Stop'
+      stop_btn_label: 'Stop',
+      cancel_job_btn_label: 'Annuller job',
+      should_value: '(målværdi)',
+      steps_per_cl_label: 'steps/cl'
     },
     pump_setup_dc_hw_pins: {
       control_pin_label: 'Kontrol Pin',
@@ -1091,8 +1386,10 @@ export default {
     glass_form: {
       name: 'Navn',
       size: 'Størrelse',
+      empty_weight: 'Tomvægt (i g)',
       default_checkbox: 'Standard',
-      use_for_single_ingredients_checkbox: 'Brug til enkelte ingredienser'
+      use_for_single_ingredients_checkbox: 'Brug til enkelte ingredienser',
+      load_cell_measure_btn_label: 'Mål'
     },
     event_action_editor_form: {
       comment_label: 'Kommentar',
@@ -1133,6 +1430,15 @@ export default {
         nothing: {
           desc: 'Denne handling gør intet. Men den vil afbryde andre igangværende handlinger, der ikke deler udførelsesgrupper med den.'
         }
+      },
+      installed_libs_label: 'Installerede Python-biblioteker',
+      execution_groups_help: {
+        headline: 'Udførelsesgrupper',
+        intro: 'Handlinger i samme udførelsesgruppe kan udføres samtidigt. Der er 2 tilfælde:',
+        no_group_title: 'En handling har ingen udførelsesgruppe:',
+        no_group_text: 'Handlingen annullerer ikke kørende handlinger. Den bliver heller ikke annulleret af andre handlinger, der starter. Den annulleres kun, hvis den udføres en gang til.',
+        shared_group_title: 'Handlingen deler en udførelsesgruppe med en anden handling:',
+        shared_group_text: 'Handlingen annullerer alle andre kørende handlinger (undtagen dem uden udførelsesgruppe), som ikke deler en udførelsesgruppe med den. Den annulleres også, hvis den udføres en gang til. Handlinger med fælles udførelsesgrupper kan udføres samtidigt.'
       }
     },
     cocktail_progress_toast: {
@@ -1209,8 +1515,8 @@ export default {
         '            </p>',
       action_box: {
         donated: {
-          headline: 'Tak for din donation! (Måske)',
-          caption: 'Det sker sjældnere, end man skulle tro. Tusind tak!',
+          headline: 'Tak for din donation!',
+          caption: 'Din støtte holder CocktailPi i gang.',
           close_btn: 'Luk meddelelsen',
           revert_btn: 'Jeg vil gerne mindes igen'
         },
@@ -1229,9 +1535,16 @@ export default {
     },
     settings_appearance: {
       language: 'Sprog',
+      recipe_page_size: 'Opskrifter pr. side',
+      recipe_page_size_option: '{nr} opskrifter',
       save_btn_label: 'Gem',
       notifications: {
         settings_updated: 'Indstillinger opdateret!'
+      },
+      kioskKeyboard: {
+        headline: 'Skærmtastatur (kiosk)',
+        enable_label: 'Aktivér',
+        layout_label: 'Tastaturlayout'
       },
       colors: {
         interface: {
@@ -1256,15 +1569,88 @@ export default {
           cocktail_progress: 'Cocktail fremskridtsbanner',
           card: 'Kort'
         }
-      }
+      },
+      set_light_btn_label: 'Lyst',
+      set_dark_btn_label: 'Mørkt',
+      reset_btn_label: 'Nulstil'
+    },
+    collection_selection_table: {
+      col: {
+        name: 'Navn',
+        description: 'Beskrivelse',
+        size: 'Antal opskrifter'
+      },
+      page_select_all: 'Vælg alle på siden',
+      page_deselect_all: 'Fravælg alle på siden',
+      search_label: 'Søg i samlinger...',
+      no_collections_found: 'Ingen samlinger fundet',
+      available_collections: 'Tilgængelige samlinger'
+    },
+    recipe_selection_table: {
+      col: {
+        name: 'Navn',
+        categories: 'Kategorier',
+        ingredient_count: 'Ingredienser',
+        alcohol_free: 'Alkoholfri',
+        alcohol_free_yes: 'Ja',
+        alcohol_free_no: 'Nej'
+      },
+      page_select_all: 'Vælg alle på siden',
+      page_deselect_all: 'Fravælg alle på siden',
+      search_label: 'Søg i opskrifter...',
+      no_recipes_found: 'Ingen opskrifter fundet',
+      available_recipes: 'Tilgængelige opskrifter',
+      loading_recipes: 'Indlæser opskrifter...'
+    },
+    app_socket: {
+      connection_lost: 'Forbindelsen er tabt! Genopretter om: {seconds}',
+      reconnect_btn_label: 'Forbind nu'
+    },
+    color_selector_field: {
+      pick_btn_label: 'Vælg'
+    },
+    cocktail_progress_bar: {
+      done: 'Færdig!',
+      cancelled: 'Annulleret!',
+      error: 'Fejl!',
+      manual_action: 'Manuel handling påkrævet! ({progress}%)'
+    },
+    gpio_selector: {
+      board_label: 'Board',
+      loading_boards: 'Indlæser boards...',
+      select_board_first: 'Vælg først et board.',
+      loading_pins: 'Indlæser pins...'
+    },
+    recipe_fabricable_icon: {
+      fully_automatic: 'Fuldautomatisk',
+      semi_automatic: 'Halvautomatisk',
+      missing: 'Manglende ingredienser',
+      fully_automatic_tooltip: 'Cocktailen kan laves automatisk!',
+      semi_automatic_tooltip: 'Nogle ingredienser skal tilføjes i hånden!',
+      missing_tooltip: 'Manglende ingredienser!'
+    },
+    settings_updater: {
+      check_btn_label: 'Søg efter opdatering',
+      update_available: 'Opdatering tilgængelig:',
+      perform_btn_label: 'Installer opdatering',
+      no_update: 'Ingen opdatering tilgængelig! Du bruger den nyeste version. :)',
+      performing: 'Installerer opdatering!',
+      do_not_power_down: 'Sluk ikke systemet!'
+    },
+    pump_setup_valve_calibration: {
+      explanation: 'En ventil bruger den integrerede vejecelle til at måle den udleverede væskemængde. Når en vejecelle er sat op, kræves der ingen yderligere finjustering af udleveringsenheden. Du kan stadig teste nøjagtigheden af din opsætning her.',
+      not_set_up: 'Vejecellen er <b>ikke</b> sat op og <b>ikke</b> kalibreret!',
+      not_calibrated: 'Vejecellen er sat op, men <b>ikke</b> kalibreret!',
+      ready: 'Vejecellen er sat op og kalibreret!',
+      setup_btn_label: 'Opsæt vejecelle'
     }
   },
   constants: {
     recipe_order_options: {
       name_asc: 'Navn stigende',
       name_desc: 'Navn faldende',
-      last_update_asc: 'Sidste opdatering',
-      last_update_desc: 'Mindst opdatering'
+      last_update_asc: 'Ældste opdatering først',
+      last_update_desc: 'Nyeste opdatering først'
     },
     event_action_trigger_display_names: {
       cocktail_prod_started: 'Cocktailproduktion startet',

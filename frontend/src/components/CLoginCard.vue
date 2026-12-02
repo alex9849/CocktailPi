@@ -23,7 +23,7 @@
         <br/>
         <q-input
           v-if="!!$q.platform.is.cordova"
-          label="Server address"
+          :label="$t('page.login.server_address_label')"
           placeholder="https://myserver.net/"
           :disable="loading"
           v-model="serverAddress"

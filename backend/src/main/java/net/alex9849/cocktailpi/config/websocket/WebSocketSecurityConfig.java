@@ -18,7 +18,10 @@ public class WebSocketSecurityConfig {
 
     @Bean
     AuthorizationManager<Message<?>> authorizationManager(MessageMatcherDelegatingAuthorizationManager.Builder messages) {
-        return messages.simpTypeMatchers(SimpMessageType.CONNECT).authenticated()
+        // A rejected CONNECT closes the session, which sends a DISCONNECT for the unauthenticated user: let it pass,
+        // it only ends the session (otherwise it's logged as an access denied stack trace)
+        return messages.simpTypeMatchers(SimpMessageType.DISCONNECT).permitAll()
+                .simpTypeMatchers(SimpMessageType.CONNECT).authenticated()
                 .simpMessageDestMatchers("/topic/**", "/queue/**").denyAll()
                 .simpDestMatchers(WebSocketService.WS_ACTIONS_STATUS_DESTINATION).hasAuthority(ERole.ROLE_ADMIN.name())
                 .simpDestMatchers(WebSocketService.WS_ACTIONS_LOG_DESTINATION).hasAuthority(ERole.ROLE_ADMIN.name())

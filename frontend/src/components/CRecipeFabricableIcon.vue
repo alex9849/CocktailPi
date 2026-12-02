@@ -8,7 +8,7 @@
         square
         dense
       >
-        Full-Automatic
+        {{ $t('component.recipe_fabricable_icon.fully_automatic') }}
       </q-chip>
       <q-chip
         v-else-if="allIngredientsOwned"
@@ -17,7 +17,7 @@
         square
         dense
       >
-        Half-Automatic
+        {{ $t('component.recipe_fabricable_icon.semi_automatic') }}
       </q-chip>
       <q-chip
         v-else
@@ -26,7 +26,7 @@
         square
         dense
       >
-        Missing ingredients
+        {{ $t('component.recipe_fabricable_icon.missing') }}
       </q-chip>
     </div>
     <div v-else>
@@ -36,7 +36,7 @@
         size="md"
         color="positive">
         <q-tooltip>
-          Cocktail can be produced automatically!
+          {{ $t('component.recipe_fabricable_icon.fully_automatic_tooltip') }}
         </q-tooltip>
       </q-icon>
       <q-icon
@@ -45,7 +45,7 @@
         size="md"
         color="warning">
         <q-tooltip>
-          Some ingredients have to get added manually!
+          {{ $t('component.recipe_fabricable_icon.semi_automatic_tooltip') }}
         </q-tooltip>
       </q-icon>
       <q-icon
@@ -54,7 +54,7 @@
         size="md"
         color="negative">
         <q-tooltip>
-          Missing ingredients!
+          {{ $t('component.recipe_fabricable_icon.missing_tooltip') }}
         </q-tooltip>
       </q-icon>
     </div>

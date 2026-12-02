@@ -4,27 +4,38 @@
     <q-card flat bordered class="bg-card-body text-card-body q-pa-md q-mb-md">
       <div class="row q-col-gutter-md">
         <div
-          v-for="(button, index) in data"
-          :key="index"
-          class="col-12 col-md-6"
+          v-for="button in tiles"
+          :key="button.routeName"
+          class="col"
         >
           <router-link
             :to="{name: button.routeName}"
             class="no-link-format"
           >
             <q-card
-              :dark="colors.itemGroupDark"
+              :dark="colors.cardItemGroupDark"
               flat
               bordered
-              class="q-pa-md"
-              :class="{
-                'bg-primary': $route.name === button.routeName,
-                'text-primary': $route.name === button.routeName,
-                'bg-card-item-group': $route.name !== button.routeName,
-                'text-card-item-group': $route.name !== button.routeName
-              }"
+              class="full-height"
+              :class="[
+                $q.screen.lt.sm ? 'q-pa-sm' : 'q-pa-md',
+                $route.name === button.routeName ? 'bg-primary text-primary' : 'bg-card-item-group text-card-item-group'
+              ]"
             >
-              <div class="row items-center">
+              <div
+                v-if="$q.screen.lt.sm"
+                class="column items-center text-center"
+              >
+                <q-icon
+                  :name="button.icon"
+                  size="md"
+                />
+                <div class="text-subtitle1 text-weight-medium">{{ button.name }}</div>
+              </div>
+              <div
+                v-else
+                class="row no-wrap items-center"
+              >
                 <q-icon
                   :name="button.icon"
                   size="xl"
@@ -42,15 +53,17 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useStore } from 'vuex'
+import { useRouter } from 'vue-router'
 const { t } = useI18n()
 const store = useStore()
+const router = useRouter()
 
 const colors = computed(() => store.getters['appearance/getNormalColors'])
 
-const data = ref([{
+const tiles = computed(() => [{
   icon: 'download',
   name: t('page.transfer.export_btn_label'),
   routeName: 'export'
@@ -58,8 +71,9 @@ const data = ref([{
   icon: 'upload',
   name: t('page.transfer.import_btn_label'),
   routeName: 'import'
-}])
+}, {
+  icon: 'settings_backup_restore',
+  name: t('page.transfer.backup_btn_label'),
+  routeName: 'backup'
+}].filter(tile => (router.resolve({ name: tile.routeName }).meta.reqLevel ?? 0) <= store.getters['auth/getAdminLevel']))
 </script>
-<style scoped>
-
-</style>

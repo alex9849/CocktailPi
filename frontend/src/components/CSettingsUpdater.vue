@@ -12,7 +12,7 @@
           dense
           color="info"
           :icon="mdiUpdate()"
-          label="Check for update"
+          :label="$t('component.settings_updater.check_btn_label')"
           @click="onCheckUpdate"
           :loading="searchUpdate"
         />
@@ -39,7 +39,7 @@
         <div class="col-12 col-sm-10 col-md-8 col-lg-6">
           <div class="row items-center justify-center q-col-gutter-md">
             <div class="col-12 col-md-6">
-              <h6>Update available:</h6>
+              <h6>{{ $t('component.settings_updater.update_available') }}</h6>
               <p
                 class="text-subtitle2"
               >
@@ -54,7 +54,7 @@
                 dense
                 color="info"
                 :icon="mdiUpdate()"
-                label="Perform update"
+                :label="$t('component.settings_updater.perform_btn_label')"
                 @click="onPerformUpdate"
               />
             </div>
@@ -67,7 +67,7 @@
         <p
           class="text-weight-medium"
         >
-          No update available! You are using the newest version. :)
+          {{ $t('component.settings_updater.no_update') }}
         </p>
       </q-card-section>
     </q-card>
@@ -83,14 +83,14 @@
       >
         <div class="col-all text-center q-gutter-sm">
           <p class="text-h5">
-            Performing update!
+            {{ $t('component.settings_updater.performing') }}
           </p>
           <q-badge
             color="warning"
             class="text-overline"
             style="font-size: 15px"
           >
-            Do not power down your system!
+            {{ $t('component.settings_updater.do_not_power_down') }}
           </q-badge>
         </div>
         <div class="col-all">

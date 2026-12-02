@@ -9,7 +9,7 @@
     <template v-slot:append>
       <q-btn
         icon="colorize"
-        label="Pick"
+        :label="$t('component.color_selector_field.pick_btn_label')"
         no-caps
         :style="{backgroundColor: modelValue, color: textColor}"
       >

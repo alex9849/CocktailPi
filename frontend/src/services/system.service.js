@@ -109,6 +109,46 @@ class SystemService {
       .then(x => x.data)
   }
 
+  downloadBackup () {
+    return axios.get(API_PATH + 'backup', { responseType: 'blob' })
+      .then(response => {
+        const link = document.createElement('a')
+        link.href = URL.createObjectURL(response.data)
+        link.download = /filename="(.+)"/.exec(response.headers['content-disposition'])[1]
+        link.click()
+        URL.revokeObjectURL(link.href)
+      })
+  }
+
+  // The file as raw body: a backup can be larger than the multipart limit
+  uploadRestore (file, onProgress) {
+    return axios.post(API_PATH + 'backup/restore', file, {
+      headers: { 'Content-Type': 'application/octet-stream' },
+      onUploadProgress: event => onProgress(event.progress * 100)
+    }).then(x => x.data)
+  }
+
+  confirmRestore () {
+    return axios.post(API_PATH + 'backup/restore/confirm')
+  }
+
+  getRestoreFailedAt (config) {
+    return axios.get(API_PATH + 'backup/restore', config)
+      .then(x => x.data || null)
+  }
+
+  // Waits until the server went down and is back
+  async waitForRestart () {
+    const isUp = () => axios.get(API_PATH + 'version', { timeout: 3000 }).then(() => true, () => false)
+    const sleep = () => new Promise(resolve => setTimeout(resolve, 1000))
+    while (await isUp()) {
+      await sleep()
+    }
+    while (!(await isUp())) {
+      await sleep()
+    }
+  }
+
   getCheckUpdate (onErrorNotify = false) {
     return axios.get(API_PATH + 'checkupdate', { onErrorNotify })
       .then(x => x.data)

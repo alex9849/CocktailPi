@@ -2,7 +2,7 @@
   <q-page class="page-content" padding>
     <h5>{{ collection.name }}</h5>
     <q-breadcrumbs separator="/" class="text-orange" active-color="secondary">
-      <q-breadcrumbs-el label="Collections" :to="{ name: 'collections' }" />
+      <q-breadcrumbs-el :label="$t('page.collection.breadcrumb')" :to="{ name: 'collections' }" />
       <q-breadcrumbs-el :label="collection.name" />
     </q-breadcrumbs>
     <top-button-arranger
@@ -185,7 +185,7 @@
       </div>
     </div>
     <c-question
-      ok-button-text="Delete"
+      :ok-button-text="$t('common.delete')"
       :loading="deletingCollection"
       ok-color="red"
       @clickAbort="showDeleteCollectionDialog = false"

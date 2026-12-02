@@ -85,7 +85,7 @@ export const i2cExpanderBoardTypes = {
           return pair.label
         }
       }
-      return 'Unknown'
+      return this.$t('common.unknown')
     }
   }
 }

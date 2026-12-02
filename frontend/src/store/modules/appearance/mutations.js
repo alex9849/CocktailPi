@@ -1,10 +1,12 @@
 import { i18n } from '@/boot/i18n.js'
+import { setQuasarLanguage } from '@/i18n/quasarLang.js'
 import { calcTextColor, isDark, complementColor } from '@/mixins/utils.js'
 import { colors } from 'quasar'
 import { setEnableKeyboard, setLanguageLayout } from '@/services/keyboard/content/keyboard/keyboardScript.js'
 
 export const setAppearanceSettings = (state, payload) => {
   i18n.global.locale.value = payload.language.name
+  setQuasarLanguage(payload.language.name)
   state.passwordOnlyLogin = payload.passwordOnlyLogin
   const settings = {
     language: payload.language,

@@ -19,19 +19,16 @@
     <q-dialog v-model:model-value="showHelpExecutionGroup">
       <q-card>
         <q-card-section>
-          <h6>Execution-groups:</h6>
-          Actions within the same execution-group can be executed concurrently.
-          There are 2 cases:
+          <h6>{{ $t('component.event_action_editor_form.execution_groups_help.headline') }}</h6>
+          {{ $t('component.event_action_editor_form.execution_groups_help.intro') }}
           <ul>
-            <li><b>An action has no execution group:</b> The action won't cancel any running actions.
-              It also won't be canceled by other starting actions.
-              The action will only get canceled if it gets executed a second time.
+            <li>
+              <b>{{ $t('component.event_action_editor_form.execution_groups_help.no_group_title') }}</b>
+              {{ $t('component.event_action_editor_form.execution_groups_help.no_group_text') }}
             </li>
-            <li><b>The action shares an execution group with another action:</b>
-              The action will cancel all other running actions (except the ones with no execution groups)
-              that don't share any execution groups with it.
-              The action will also get canceled if it gets executed a second time.
-              Actions with common execution-groups can be executed concurrently.
+            <li>
+              <b>{{ $t('component.event_action_editor_form.execution_groups_help.shared_group_title') }}</b>
+              {{ $t('component.event_action_editor_form.execution_groups_help.shared_group_text') }}
             </li>
           </ul>
         </q-card-section>
@@ -257,7 +254,7 @@
             <q-card bordered flat>
               <q-expansion-item
                 v-model="installedPythonLibraries.loaded"
-                label="Installed python libraries"
+                :label="$t('component.event_action_editor_form.installed_libs_label')"
                 @show="getInstalledPythonLibraries()"
               >
                 <q-inner-loading

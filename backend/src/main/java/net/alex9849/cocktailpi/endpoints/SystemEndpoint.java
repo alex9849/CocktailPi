@@ -1,5 +1,7 @@
 package net.alex9849.cocktailpi.endpoints;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import net.alex9849.cocktailpi.model.system.settings.DefaultFilterSettings;
 import net.alex9849.cocktailpi.model.system.settings.I2CSettings;
@@ -8,6 +10,7 @@ import net.alex9849.cocktailpi.payload.dto.system.I2cAddressDto;
 import net.alex9849.cocktailpi.payload.dto.system.settings.AppearanceSettingsDto;
 import net.alex9849.cocktailpi.payload.dto.system.settings.DefaultFilterDto;
 import net.alex9849.cocktailpi.payload.dto.system.settings.I2cSettingsDto;
+import net.alex9849.cocktailpi.service.BackupService;
 import net.alex9849.cocktailpi.service.EventModeService;
 import net.alex9849.cocktailpi.service.SystemService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +19,11 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 @RestController
 @RequestMapping("/api/system/")
@@ -26,6 +34,9 @@ public class SystemEndpoint {
 
     @Autowired
     private EventModeService eventModeService;
+
+    @Autowired
+    private BackupService backupService;
 
     @PreAuthorize("hasAuthority('SUPER_ADMIN')")
     @RequestMapping(value = "/pythonlibraries", method = RequestMethod.GET)
@@ -137,5 +148,39 @@ public class SystemEndpoint {
     public ResponseEntity<?> performUpdate() {
         systemService.performUpdate();
         return ResponseEntity.ok().build();
+    }
+
+    @PreAuthorize("hasAuthority('SUPER_ADMIN')")
+    @RequestMapping(value = "backup", method = RequestMethod.GET)
+    public void downloadBackup(HttpServletResponse response) throws IOException, SQLException {
+        Path backup = backupService.createBackup();
+        try {
+            String fileName = "cocktailpi-backup-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm")) + ".db";
+            response.setContentType("application/vnd.sqlite3");
+            response.setHeader("Content-Disposition", "attachment; filename=\"" + fileName + "\"");
+            Files.copy(backup, response.getOutputStream());
+        } finally {
+            Files.delete(backup);
+        }
+    }
+
+    // The raw request body, as a backup can exceed the multipart size limit
+    @PreAuthorize("hasAuthority('SUPER_ADMIN')")
+    @RequestMapping(value = "backup/restore", method = RequestMethod.POST)
+    public ResponseEntity<?> uploadRestore(HttpServletRequest request) throws IOException {
+        return ResponseEntity.ok(backupService.uploadRestore(request.getInputStream()));
+    }
+
+    @PreAuthorize("hasAuthority('SUPER_ADMIN')")
+    @RequestMapping(value = "backup/restore/confirm", method = RequestMethod.POST)
+    public ResponseEntity<?> confirmRestore() throws IOException {
+        backupService.confirmRestore();
+        return ResponseEntity.ok().build();
+    }
+
+    @PreAuthorize("hasAuthority('SUPER_ADMIN')")
+    @RequestMapping(value = "backup/restore", method = RequestMethod.GET)
+    public ResponseEntity<?> getRestoreFailedAt() throws IOException {
+        return ResponseEntity.ok(backupService.getRestoreFailedAt());
     }
 }

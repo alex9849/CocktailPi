@@ -114,7 +114,7 @@
           style="width: 150px"
           @click="closeDeleteDialog"
         >
-          Ok
+          {{ $t('common.ok') }}
         </q-btn>
       </template>
       <template v-slot:default>

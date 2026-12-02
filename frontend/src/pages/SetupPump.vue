@@ -194,11 +194,7 @@
               <div
                 v-if="pump.type === 'valve'"
               >
-                <p>
-                  Here you can test your valve and load cell. Note that the amount of liquid pumped is measured by the load cell.
-                  This means that only liquid that has been poured into the glass counts towards the amount dispensed.
-                  Unlike stepper or DC pumps, liquid that remains in the tubing isn't counted.
-                </p>
+                <p>{{ $t('page.pump_setup.calibration.motor_tester.valve_desc') }}</p>
               </div>
             </template>
             <template v-slot:fields>
@@ -310,7 +306,7 @@
         </div>
       </q-step>
       <q-step
-        caption="Optional"
+        :caption="$t('common.optional')"
         :title="$t('page.pump_setup.state.handle')"
         :name="3"
         :icon="mdiPencilOutline"
