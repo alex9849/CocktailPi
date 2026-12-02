@@ -1,6 +1,6 @@
 <template>
   <q-page
-    class="column no-wrap"
+    class="column no-wrap page-content"
     :style-fn="pageStyle"
     :style="{ padding: wide ? '12px 16px' : '12px' }"
   >
