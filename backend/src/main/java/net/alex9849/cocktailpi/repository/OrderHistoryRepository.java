@@ -7,6 +7,8 @@ import net.alex9849.cocktailpi.model.cocktail.OrderHistoryEntry.AdditionalIngred
 import net.alex9849.cocktailpi.model.cocktail.OrderHistoryEntry.OrderConfiguration;
 import net.alex9849.cocktailpi.model.cocktail.OrderHistoryEntry.Ref;
 import net.alex9849.cocktailpi.model.cocktail.OrderHistoryEntry.Replacement;
+import net.alex9849.cocktailpi.model.cocktail.OrderStatistics;
+import net.alex9849.cocktailpi.model.recipe.ingredient.Ingredient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.ConnectionCallback;
 import org.springframework.jdbc.core.support.JdbcDaoSupport;
@@ -28,7 +30,7 @@ public class OrderHistoryRepository extends JdbcDaoSupport {
         setDataSource(dataSource);
     }
 
-    public OrderHistoryEntry create(OrderHistoryEntry entry) {
+    public OrderHistoryEntry create(OrderHistoryEntry entry, Map<Long, Integer> dispensedAmountByIngredientId) {
         return getJdbcTemplate().execute((ConnectionCallback<OrderHistoryEntry>) con -> {
             PreparedStatement pstmt = con.prepareStatement("INSERT INTO order_history (user_id, recipe_id, ingredient_id, " +
                     "recipe_name, glass_id, amount_ordered_ml, boost, state, ordered_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -70,6 +72,15 @@ public class OrderHistoryRepository extends JdbcDaoSupport {
                 replacementPstmt.addBatch();
             }
             replacementPstmt.executeBatch();
+
+            PreparedStatement ingredientPstmt = con.prepareStatement("INSERT INTO order_history_ingredients (order_id, ingredient_id, amount) VALUES (?, ?, ?)");
+            for (Map.Entry<Long, Integer> dispensed : dispensedAmountByIngredientId.entrySet()) {
+                ingredientPstmt.setLong(1, entry.getId());
+                ingredientPstmt.setLong(2, dispensed.getKey());
+                ingredientPstmt.setInt(3, dispensed.getValue());
+                ingredientPstmt.addBatch();
+            }
+            ingredientPstmt.executeBatch();
             return entry;
         });
     }
@@ -125,6 +136,52 @@ public class OrderHistoryRepository extends JdbcDaoSupport {
             ResultSet rs = pstmt.executeQuery();
             rs.next();
             return rs.getLong(1);
+        });
+    }
+
+    /** Most dispensed first */
+    public List<OrderStatistics.DispensedIngredient> findDispensedIngredients(Long menuCollectionId, long from, long to) {
+        return getJdbcTemplate().execute((ConnectionCallback<List<OrderStatistics.DispensedIngredient>>) con -> {
+            PreparedStatement pstmt = con.prepareStatement("SELECT i.name, i.unit, sum(ohi.amount) AS amount " +
+                    "FROM order_history_ingredients ohi JOIN order_history oh ON oh.id = ohi.order_id " +
+                    "JOIN ingredients i ON i.id = ohi.ingredient_id WHERE oh.ordered_at BETWEEN ? AND ? AND " + IN_MENU +
+                    " GROUP BY i.id ORDER BY amount DESC, i.name");
+            pstmt.setLong(1, from);
+            pstmt.setLong(2, to);
+            pstmt.setObject(3, menuCollectionId);
+            pstmt.setObject(4, menuCollectionId);
+            ResultSet rs = pstmt.executeQuery();
+            List<OrderStatistics.DispensedIngredient> result = new ArrayList<>();
+            while (rs.next()) {
+                String unit = rs.getString("unit");
+                // automated ingredients have no unit, they are always measured in ml
+                result.add(new OrderStatistics.DispensedIngredient(rs.getString("name"),
+                        unit == null ? Ingredient.Unit.MILLILITER : Ingredient.Unit.valueOf(unit), rs.getLong("amount")));
+            }
+            return result;
+        });
+    }
+
+    /** Finished orders only, most ordered first */
+    public List<OrderStatistics.OrderedRecipe> findMostOrderedRecipes(Long menuCollectionId, long from, long to, int limit) {
+        return getJdbcTemplate().execute((ConnectionCallback<List<OrderStatistics.OrderedRecipe>>) con -> {
+            // orders of deleted recipes (no ids anymore) are grouped by name
+            PreparedStatement pstmt = con.prepareStatement("SELECT recipe_id, ingredient_id, max(recipe_name) AS recipe_name, " +
+                    "count(*) AS count FROM order_history oh WHERE state = 'FINISHED' AND ordered_at BETWEEN ? AND ? AND " + IN_MENU +
+                    " GROUP BY recipe_id, ingredient_id, CASE WHEN recipe_id IS NULL AND ingredient_id IS NULL THEN recipe_name END " +
+                    "ORDER BY count DESC, recipe_name LIMIT ?");
+            pstmt.setLong(1, from);
+            pstmt.setLong(2, to);
+            pstmt.setObject(3, menuCollectionId);
+            pstmt.setObject(4, menuCollectionId);
+            pstmt.setInt(5, limit);
+            ResultSet rs = pstmt.executeQuery();
+            List<OrderStatistics.OrderedRecipe> result = new ArrayList<>();
+            while (rs.next()) {
+                result.add(new OrderStatistics.OrderedRecipe(getLongOrNull(rs, "recipe_id"), getLongOrNull(rs, "ingredient_id"),
+                        rs.getString("recipe_name"), rs.getLong("count")));
+            }
+            return result;
         });
     }
 

@@ -296,6 +296,20 @@ class CocktailFactoryTest {
     }
 
     @Test
+    void onlyFinishedManualStepsCountAsDispensedWhenCancelled() {
+        Ingredient lime = manual("Lime", Ingredient.Unit.PIECE);
+        Ingredient mint = manual("Mint", Ingredient.Unit.PIECE);
+        CocktailFactory factory = new CocktailFactory(feasible(step(stepIngredient(lime, 2)), instruction("Muddle"),
+                step(stepIngredient(mint, 5))), null, Set.of(), null);
+        factory.makeCocktail();
+        factory.continueProduction(); // lime added
+
+        factory.cancelCocktail(false);
+
+        assertThat(factory.getDispensedAmountByIngredientId()).containsOnly(Map.entry(lime.getId(), 2));
+    }
+
+    @Test
     void neededAmountIsSummedUpPerIngredientOverAllSteps() {
         AutomatedIngredient juice = automated("Juice");
         AutomatedIngredient vodka = automated("Vodka");

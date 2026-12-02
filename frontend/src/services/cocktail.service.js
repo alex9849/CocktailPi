@@ -27,6 +27,11 @@ class CocktailService {
       .then(response => response.data)
   }
 
+  getStatistics (from, to) {
+    return axios.get(API_PATH + 'statistics', { params: { from, to } })
+      .then(response => response.data)
+  }
+
   cancelCocktail () {
     return axios.delete(API_PATH)
   }

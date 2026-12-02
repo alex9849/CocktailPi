@@ -90,7 +90,8 @@ public class CocktailOrderService {
                     switch (progess.getState()) {
                         case FINISHED, CANCELLED, ERROR -> {
                             onFinishCallback.run();
-                            orderHistoryService.record(user, recipe, orderConfiguration, report, progess.getState(), orderedAt);
+                            orderHistoryService.record(user, recipe, orderConfiguration, report, progess.getState(), orderedAt,
+                                    this.cocktailFactory.getDispensedAmountByIngredientId());
                         }
                     }
                 });
