@@ -87,6 +87,11 @@ export default {
     modelValue: {
       required: true
     },
+    // v-model:glass-id, the ordered glass; initially undefined: preselect one, null: free amount
+    glassId: {
+      type: Number,
+      required: false
+    },
     recipeDefaultGlass: {
       type: Object,
       required: false
@@ -100,24 +105,27 @@ export default {
       default: false
     }
   },
-  emits: ['update:modelValue'],
-  data: () => {
+  emits: ['update:modelValue', 'update:glassId'],
+  data () {
     return {
       // glass on the load cell, undefined until the dispensing area state arrived
       detectedGlassId: undefined,
       loading: true,
       availableGlasses: [],
       selectedGlass: null,
-      isGlassSelect: true
+      isGlassSelect: this.glassId !== null
     }
   },
   setup () {
     return { mdiGlassCocktail, mdiMinus, mdiMinusThick, mdiPlus, mdiPlusThick }
   },
   created () {
+    // the v-model echo of the preselected glass must not replace the glass to start with
+    const glassId = this.glassId
     GlassService.getAllGlasses()
       .then(x => {
         this.availableGlasses = x.sort((a, b) => a.size - b.size)
+        this.selectedGlass = x.find(glass => glass.id === glassId) || null
       })
       .finally(() => {
         this.loading = false
@@ -162,9 +170,15 @@ export default {
         }
       }
     },
+    orderedGlassId: {
+      immediate: true,
+      handler (id) {
+        this.$emit('update:glassId', id)
+      }
+    },
     // no glass to preselect: free amount input
     dataLoaded () {
-      if (!this.activeGlass) {
+      if (!this.activeGlass && this.isGlassSelect) {
         this.isGlassSelect = false
         this.emitAmount(DEFAULT_AMOUNT_NO_GLASS)
       }
@@ -173,6 +187,9 @@ export default {
   computed: {
     dataLoaded () {
       return !this.loading && this.detectedGlassId !== undefined
+    },
+    orderedGlassId () {
+      return this.isGlassSelect ? this.activeGlass?.id ?? null : null
     },
     activeGlass () {
       return this.selectedGlass ||

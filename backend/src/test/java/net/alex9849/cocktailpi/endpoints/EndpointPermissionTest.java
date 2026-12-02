@@ -68,6 +68,7 @@ class EndpointPermissionTest {
             entry("PUT /api/cocktail/{recipeId}", USER),
             entry("PUT /api/cocktail/{recipeId}/feasibility", USER),
             entry("PUT /api/cocktail/tare", USER),
+            entry("GET /api/cocktail/history", USER),
             entry("DELETE /api/cocktail/", USER),
             entry("POST /api/cocktail/continueproduction", USER),
 

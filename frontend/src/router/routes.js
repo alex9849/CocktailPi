@@ -69,6 +69,11 @@ const routes = [
             name: 'collection',
             meta: { eventModeRedirect: 'publicrecipes' }
           }, {
+            path: 'history',
+            component: () => import('@/pages/OrderHistory.vue'),
+            name: 'orderhistory',
+            meta: { reqLevel: Role.USER }
+          }, {
             path: 'user/profile',
             component: () => import('@/pages/UserEditor.vue'),
             name: 'myprofile'

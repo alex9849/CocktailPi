@@ -8,6 +8,7 @@ import net.alex9849.cocktailpi.model.user.ERole;
 import net.alex9849.cocktailpi.model.user.User;
 import net.alex9849.cocktailpi.payload.dto.cocktail.CocktailOrderConfigurationDto;
 import net.alex9849.cocktailpi.payload.dto.cocktail.FeasibilityReportDto;
+import net.alex9849.cocktailpi.service.OrderHistoryService;
 import net.alex9849.cocktailpi.service.PumpService;
 import net.alex9849.cocktailpi.service.RecipeService;
 import net.alex9849.cocktailpi.service.pumps.CocktailOrderService;
@@ -33,6 +34,15 @@ public class CocktailEndpoint {
 
     @Autowired
     private PumpService pumpService;
+
+    @Autowired
+    private OrderHistoryService orderHistoryService;
+
+    @RequestMapping(value = "history", method = RequestMethod.GET)
+    public ResponseEntity<?> getOrderHistory(@RequestParam(value = "page", defaultValue = "0") int page) {
+        // every user sees the orders of all users
+        return ResponseEntity.ok(orderHistoryService.getHistory(Math.max(page, 0)));
+    }
 
     @RequestMapping(value = "{recipeId}", method = RequestMethod.PUT)
     public ResponseEntity<?> orderCocktail(@PathVariable("recipeId") long recipeId,

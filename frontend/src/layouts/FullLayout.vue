@@ -254,6 +254,11 @@ export default {
               reqLevel: Role.RECIPE_CREATOR,
               to: { name: 'myrecipes' },
               exact: false
+            }, {
+              reqLevel: Role.USER,
+              label: this.$t('layout.full_layout.sidebar.me.order_history'),
+              to: { name: 'orderhistory' },
+              exact: false
             }
           ]
         }, {
