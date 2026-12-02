@@ -16,6 +16,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Component
 public class UserRepository extends JdbcDaoSupport {
@@ -74,11 +75,13 @@ public class UserRepository extends JdbcDaoSupport {
     public User create(User user) {
         return getJdbcTemplate().execute((ConnectionCallback<User>) con -> {
             PreparedStatement pstmt = con.prepareStatement("INSERT INTO users (username, " +
-                    "password, is_account_non_locked, role) VALUES (?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
+                    "password, is_account_non_locked, role, session_key) VALUES (?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
             pstmt.setString(1, user.getUsername());
             pstmt.setString(2, user.getPassword());
             pstmt.setBoolean(3, user.isAccountNonLocked());
             pstmt.setString(4, user.getAuthority().toString());
+            user.setSessionKey(UUID.randomUUID().toString());
+            pstmt.setString(5, user.getSessionKey());
 
             pstmt.execute();
             ResultSet rs = pstmt.getGeneratedKeys();
@@ -110,6 +113,7 @@ public class UserRepository extends JdbcDaoSupport {
         user.setAuthority(ERole.valueOf(rs.getString("role")));
         user.setPassword(rs.getString("password"));
         user.setAccountNonLocked(rs.getBoolean("is_account_non_locked"));
+        user.setSessionKey(rs.getString("session_key"));
         return user;
     }
 

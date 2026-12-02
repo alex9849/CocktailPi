@@ -44,10 +44,25 @@ tbody tr:nth-child(odd)
   @media (min-width: 1450px)
     width: 50%
 
+// Recipe list items have a fixed height (items outside the viewport are rendered as placeholders of that height).
+// From 400px on (image beside the text, see .col-xsm-*) the card content has to fit into it.
 .recipe-card-height
   height: unset
-  @media (min-width: 401px)
+  @media (min-width: 400px)
     height: 200px
+    // ".row >" to beat Quasar's ".row > .col-12" (height: auto)
+    .row > .recipe-card__body, .recipe-card__body > div
+      height: 100%
+      overflow: hidden
+    .recipe-card__name
+      min-width: 0
+      > p
+        white-space: nowrap
+        overflow: hidden
+        text-overflow: ellipsis
+    // two rows of dense chips (21px + 2 x 4px margin each); .row breaks the line clamp of .dotted-overflow-2
+    .recipe-card__chips
+      max-height: 58px
 
 .col-xsm-4
   flex: 0 0 100%
