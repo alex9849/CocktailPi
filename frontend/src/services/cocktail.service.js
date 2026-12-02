@@ -22,6 +22,11 @@ class CocktailService {
       .then(response => response.data)
   }
 
+  getHistory (page) {
+    return axios.get(API_PATH + 'history', { params: { page } })
+      .then(response => response.data)
+  }
+
   cancelCocktail () {
     return axios.delete(API_PATH)
   }

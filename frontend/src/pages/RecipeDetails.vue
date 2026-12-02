@@ -9,47 +9,47 @@
         </q-breadcrumbs>
       </div>
       <div class="col-auto row no-wrap items-center q-gutter-sm">
+        <q-btn
+          v-if="canEdit"
+          round
+          dense
+          color="card-body"
+          text-color="card-body"
+          icon="more_vert"
+          :aria-label="$t('page.recipe_details.more_btn_label')"
+          :loading="deleting"
+        >
+          <q-menu class="bg-card-body text-card-body" :dark="color.cardBodyDark">
+            <q-list :dark="color.cardBodyDark">
+              <q-item clickable v-close-popup @click="deleteDialog = true">
+                <q-item-section avatar>
+                  <q-icon name="delete" />
+                </q-item-section>
+                <q-item-section>{{ $t('page.recipe_details.delete_btn_label') }}</q-item-section>
+              </q-item>
+              <q-separator :dark="color.cardBodyDark" />
+              <q-item dense class="text-caption items-center">
+                {{ $t('page.recipe_details.recipe_id', { id: recipe.id }) }}
+              </q-item>
+            </q-list>
+          </q-menu>
+        </q-btn>
         <c-recipe-collections-button
           v-if="loaded && isUserRole && !isEventModeRestricted"
           v-model="collections"
           :recipe-id="recipe.id"
           :disable="deleting"
         />
-        <template v-if="canEdit">
-          <q-btn
-            no-caps
-            color="card-body"
-            text-color="card-body"
-            icon="edit"
-            :label="isPhone ? undefined : $t('page.recipe_details.edit_btn_label')"
-            :to="{name: 'recipeedit', params: {id: recipe.id}}"
-            :disable="deleting"
-          />
-          <q-btn
-            round
-            dense
-            color="card-body"
-            text-color="card-body"
-            icon="more_vert"
-            :aria-label="$t('page.recipe_details.more_btn_label')"
-            :loading="deleting"
-          >
-            <q-menu class="bg-card-body text-card-body" :dark="color.cardBodyDark">
-              <q-list :dark="color.cardBodyDark">
-                <q-item clickable v-close-popup @click="deleteDialog = true">
-                  <q-item-section avatar>
-                    <q-icon name="delete" />
-                  </q-item-section>
-                  <q-item-section>{{ $t('page.recipe_details.delete_btn_label') }}</q-item-section>
-                </q-item>
-                <q-separator :dark="color.cardBodyDark" />
-                <q-item dense class="text-caption items-center">
-                  {{ $t('page.recipe_details.recipe_id', { id: recipe.id }) }}
-                </q-item>
-              </q-list>
-            </q-menu>
-          </q-btn>
-        </template>
+        <q-btn
+          v-if="canEdit"
+          no-caps
+          color="card-body"
+          text-color="card-body"
+          icon="edit"
+          :label="isPhone ? undefined : $t('page.recipe_details.edit_btn_label')"
+          :to="{name: 'recipeedit', params: {id: recipe.id}}"
+          :disable="deleting"
+        />
         <q-btn
           v-if="!isPhone && isUserRole"
           no-caps

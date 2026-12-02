@@ -20,6 +20,7 @@ public class CocktailOrderConfigurationDto {
             Integer amountOrderedInMl;
             List<FeasibilityReportDto.IngredientGroupReplacementDto.Request.Create> ingredientGroupReplacements;
             CustomisationsDto.Request.Create customisations;
+            Long glassId;
         }
     }
 

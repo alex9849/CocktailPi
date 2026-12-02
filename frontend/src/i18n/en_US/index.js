@@ -49,7 +49,8 @@ export default {
           simple_view: 'Simple view',
           bar: 'Bar',
           collections: 'Collections',
-          my_recipes: 'My recipes'
+          my_recipes: 'My recipes',
+          order_history: 'Order history'
         },
         cocktails: {
           label: 'Cocktails',
@@ -73,6 +74,20 @@ export default {
     }
   },
   page: {
+    order_history: {
+      headline: 'Order history',
+      count: '{n} order | {n} orders',
+      refresh_btn_label: 'Refresh',
+      repeat_btn_label: 'Repeat',
+      no_orders: 'No orders yet',
+      deleted_user: 'Deleted user',
+      boost: 'Boost {nr}%',
+      state: {
+        finished: 'Finished',
+        cancelled: 'Cancelled',
+        error: 'Failed'
+      }
+    },
     login: {
       login_btn_label: 'Login',
       headline: 'Login',
