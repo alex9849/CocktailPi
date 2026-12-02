@@ -51,6 +51,13 @@ test('order history lists finished and cancelled orders and "Repeat" pre-fills t
     await entries.nth(0).getByRole('button', { name: 'Repeat' }).click()
     await orderButton(dialog).click()
     expect((await ordered).postDataJSON().glassId).toBe(glassId)
+    await page.unroute(url => url.pathname === `/api/cocktail/${setup.recipeId}`)
+
+    // "Recipes" on the recipe details page leads back to the history
+    await page.goto('/history')
+    await entries.nth(0).getByRole('link', { name: setup.recipeName }).click()
+    await page.locator('.q-breadcrumbs').getByRole('link', { name: 'Recipes', exact: true }).click()
+    await expect(page).toHaveURL(/\/history$/)
   } finally {
     await setup.cleanup()
     await api.delete(`/api/glass/${glassId}`)

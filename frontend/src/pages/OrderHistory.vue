@@ -1,15 +1,9 @@
 <template>
-  <q-page
-    padding
-    class="page-content"
-  >
-    <h5>
-      {{ $t('page.order_history.headline') }}
-      <span v-if="total !== null" class="text-subtitle1" style="opacity: 0.7">
-        · {{ $t('page.order_history.count', total) }}
-      </span>
-    </h5>
-    <top-button-arranger>
+  <div>
+    <div class="row items-center no-wrap q-gutter-sm">
+      <div class="col text-subtitle1" style="opacity: 0.7">
+        <template v-if="total !== null">{{ $t('page.order_history.count', total) }}</template>
+      </div>
       <q-btn
         color="info"
         :label="$t('page.order_history.refresh_btn_label')"
@@ -17,7 +11,7 @@
         no-caps
         @click="onRefresh"
       />
-    </top-button-arranger>
+    </div>
     <!-- newest first; the next 20 are loaded when scrolling near the end -->
     <q-infinite-scroll
       ref="scroll"
@@ -104,7 +98,7 @@
       :initial-order="repeat.order"
       @postOrder="onPostOrder"
     />
-  </q-page>
+  </div>
 </template>
 
 <script>
@@ -113,11 +107,10 @@ import RecipeService from '@/services/recipe.service.js'
 import CMakeCocktailDialog from '@/components/CMakeCocktailDialog.vue'
 import { mapGetters } from 'vuex'
 import { complementColor } from '@/mixins/utils.js'
-import TopButtonArranger from '@/components/TopButtonArranger.vue'
 
 export default {
   name: 'OrderHistory',
-  components: { CMakeCocktailDialog, TopButtonArranger },
+  components: { CMakeCocktailDialog },
   data () {
     return {
       entries: [],

@@ -177,12 +177,24 @@ class EventModeTest {
             entry.setOrderConfiguration(new OrderHistoryEntry.OrderConfiguration(100, 100, List.of(), List.of()));
             entry.setState(CocktailProgress.State.FINISHED);
             entry.setOrderedAt(System.currentTimeMillis());
-            orderHistoryRepository.create(entry);
+            orderHistoryRepository.create(entry, Map.of(ingredientId, 50));
         }
         setEventMode(collectionId);
 
         assertThat(orderedRecipeIds(user)).containsExactly(inMenu);
         assertThat(orderedRecipeIds(admin)).containsExactlyInAnyOrder(inMenu, notInMenu);
+
+        // the statistics are filtered the same way
+        ApiClient editor = createUser("edi", ERole.ROLE_PUMP_INGREDIENT_EDITOR);
+        assertThat(dispensedGin(editor)).isEqualTo(50);
+        assertThat(dispensedGin(admin)).isEqualTo(100);
+        JsonNode recipes = editor.get("/api/cocktail/statistics?from=0&to=" + Long.MAX_VALUE).body().get("recipes");
+        assertThat(recipes.valueStream().map(x -> x.get("recipeId").asLong()).toList()).doesNotContain(notInMenu);
+    }
+
+    private long dispensedGin(ApiClient client) {
+        return client.get("/api/cocktail/statistics?from=0&to=" + Long.MAX_VALUE).body().get("ingredients").valueStream()
+                .filter(x -> x.get("name").asString().equals("Gin " + suffix)).findFirst().orElseThrow().get("amount").asLong();
     }
 
     private List<Long> orderedRecipeIds(ApiClient client) {
