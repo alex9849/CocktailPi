@@ -251,6 +251,36 @@ class EndpointCrudTest {
         assertThat(user.get("/api/pump/" + id).status()).isEqualTo(404);
     }
 
+    /** The pump tester of the pump setup runs a pump for a time or for an amount (dc pump: 1000 ms per cl). */
+    @Test
+    void pumpTesterRunsForATimeAndForAnAmount() {
+        long pumpId = superAdmin.post("/api/pump/", map("type", "dc")).id();
+        superAdmin.patch("/api/pump/" + pumpId, map("type", "dc", "name", name("TestPump"), "timePerClInMs", 1000,
+                "tubeCapacityInMl", 5, "isPowerStateHigh", true, "pin", map("boardId", 1, "nr", 26)));
+        try {
+            JsonNode byTime = runPumpTester(pumpId, "PUMP_TIME", 300);
+            assertThat(byTime.get("timeElapsed").asLong()).isBetween(300L, 1000L);
+
+            JsonNode byAmount = runPumpTester(pumpId, "PUMP_ML", 3);
+            assertThat(byAmount.get("mlPumped").asLong()).isEqualTo(3);
+            assertThat(byAmount.get("timeElapsed").asLong()).isBetween(300L, 1000L);
+        } finally {
+            superAdmin.put("/api/pump/stop", null);
+            superAdmin.delete("/api/pump/" + pumpId);
+        }
+    }
+
+    /** @return the metrics of the finished job */
+    private JsonNode runPumpTester(long pumpId, String type, long amount) {
+        Response started = admin.put("/api/pump/" + pumpId + "/runjob", map("type", type, "amount", amount));
+        assertThat(started.status()).isEqualTo(201);
+        String metrics = "/api/pump/jobmetrics/" + started.body().asLong();
+        await().atMost(5, TimeUnit.SECONDS).until(() -> !superAdmin.get(metrics).body().get("stopTime").isNull());
+        JsonNode job = superAdmin.get(metrics).body();
+        assertThat(job.get("exceptional").asBoolean()).isFalse();
+        return job;
+    }
+
     @Test
     void userCrudWithRoleChecks() {
         long id = admin.post("/api/user/", map("username", "new" + suffix, "password", PASSWORD,
