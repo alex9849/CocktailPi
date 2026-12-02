@@ -8,7 +8,7 @@
           dense
           round
           icon="menu"
-          aria-label="Menu"
+          :aria-label="$t('layout.full_layout.menu_btn_label')"
           @click="leftDrawerOpen = !leftDrawerOpen"
         />
       </template>

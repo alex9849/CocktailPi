@@ -5,14 +5,14 @@
     seamless
   >
     <q-banner class="bg-orange text-white" inline-actions rounded>
-      Connection lost! Reconnecting in: {{ secondsTillWebsocketReconnect }}
+      {{ $t('component.app_socket.connection_lost', { seconds: secondsTillWebsocketReconnect }) }}
       <template v-slot:avatar>
         <q-icon :name="mdiAlert"
         />
       </template>
       <template v-slot:action>
         <q-btn flat
-               label="Reconnect now"
+               :label="$t('component.app_socket.reconnect_btn_label')"
                @click="connectWebsocket()"
         />
       </template>

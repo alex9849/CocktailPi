@@ -9,7 +9,7 @@
           <p>{{ $t('component.pump_tester.unknown_job_running') }}</p>
           <q-btn
             color="negative"
-            label="Cancel job"
+            :label="$t('component.pump_tester.cancel_job_btn_label')"
             @click="onClickCancel"
           />
         </div>
@@ -121,7 +121,7 @@
                 <tr>
                   <td><b>{{ $t('component.pump_tester.metrics.liquid_pumped') }}</b></td>
                   <td>
-                    <p>{{ jobMetrics.mlPumped }} ml <i>(should-value)</i></p>
+                    <p>{{ jobMetrics.mlPumped }} ml <i>{{ $t('component.pump_tester.should_value') }}</i></p>
                   </td>
                 </tr>
                 <tr>
@@ -167,7 +167,7 @@
                   readonly
                   outlined
                   disable
-                  label="steps/cl"
+                  :label="$t('component.pump_tester.steps_per_cl_label')"
                   :model-value="calcedPerClMetricValue.val"
                 >
                   <template v-slot:append>

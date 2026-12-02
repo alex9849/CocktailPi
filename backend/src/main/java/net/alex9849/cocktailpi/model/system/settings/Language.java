@@ -8,7 +8,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 public enum Language {
     en_US("English (US)", "English (US)"),
     de("German", "Deutsch"),
-    da_DK("Danish", "Dansk");
+    da_DK("Danish", "Dansk"),
+    es_ES("Spanish", "Español"),
+    fr_FR("French", "Français");
 
     final String inEnglish;
     final String inNative;

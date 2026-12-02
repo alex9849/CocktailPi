@@ -1,6 +1,6 @@
 <template>
   <q-page class="page-content" padding>
-    <h5>{{ isNew ? 'Add' : 'Edit' }} I2C GPIO Expander</h5>
+    <h5>{{ isNew ? $t('page.gpio_expander_edit.headline_add') : $t('page.gpio_expander_edit.headline_edit') }}</h5>
     <q-card
       flat
       bordered
@@ -20,7 +20,7 @@
               <template v-slot:fields>
                 <q-input
                   :dark="color.cardItemGroupDark"
-                  label="Board Name"
+                  :label="$t('page.gpio_expander_edit.board_name_label')"
                   outlined
                   hide-bottom-space
                   v-model:model-value="v.expander.name.$model"
@@ -29,7 +29,7 @@
                 <q-select
                   :dark="color.cardItemGroupDark"
                   :disable="!isNew || saving"
-                  label="Select board type"
+                  :label="$t('page.gpio_expander_edit.board_type_label')"
                   v-model:model-value="v.expander.boardModel.$model"
                   :options="i2cExpanderBoardTypes"
                   emit-value
@@ -60,7 +60,7 @@
                       class="row justify-end items-center"
                     >
                       <div class="col-grow">
-                        <p class="text-weight-medium text-body1">Reachable I2C Devices / Address</p>
+                        <p class="text-weight-medium text-body1">{{ $t('page.gpio_expander_edit.devices_headline') }}</p>
                       </div>
                       <div class="col-shrink">
                         <q-btn
@@ -70,7 +70,7 @@
                           :disable="i2cProber.loading"
                           dense
                           no-caps
-                          label="Re-Check"
+                          :label="$t('page.gpio_expander_edit.recheck_btn_label')"
                         />
                       </div>
                     </div>
@@ -86,7 +86,7 @@
                             <q-spinner class="col" size="xl" />
                         </div>
                         <div class="row justify-center">
-                          Probing addresses...
+                          {{ $t('page.gpio_expander_edit.probing') }}
                         </div>
                       </q-card-section>
                     </q-card>
@@ -116,7 +116,7 @@
                             :disable="i2cDevice.inUse && i2cDevice.resource.id !== expander.id"
                           >
                             <template v-slot:default>
-                              Address {{ i2cDevice.address }} (0x{{ i2cDevice.address.toString(16) }})
+                              {{ $t('page.gpio_expander_edit.address', { dec: i2cDevice.address, hex: i2cDevice.address.toString(16) }) }}
                             </template>
                           </q-radio>
                         </q-item-section>
@@ -124,13 +124,13 @@
                           v-if="i2cDevice.inUse && i2cDevice.resource.id !== expander.id"
                           class="text-italic text-grey-7"
                         >
-                          (In use)
+                          {{ $t('common.in_use') }}
                         </q-item-section>
                         <q-item-section
                           v-if="i2cDevice.inUse"
                         >
                           <q-item-label caption>
-                            In use by {{ i2cDevice.resource.name }}
+                            {{ $t('page.gpio_expander_edit.in_use_by', { name: i2cDevice.resource.name }) }}
                           </q-item-label>
                         </q-item-section>
                       </q-item>
@@ -150,7 +150,7 @@
                             size="md"
                             :name="mdiAlert"
                           />
-                          No devices connected to I2C-bus!
+                          {{ $t('page.gpio_expander_edit.no_devices') }}
                         </p>
                       </q-card-section>
                     </q-card>
@@ -165,7 +165,7 @@
             <q-btn
               style="width: 100px"
               color="positive"
-              label="Save"
+              :label="$t('common.save')"
               :loading="saving"
               :disable="v.expander.$invalid"
               @click="saveGpioBoard"
@@ -173,7 +173,7 @@
             <q-btn
               style="width: 100px"
               color="negative"
-              label="Abort"
+              :label="$t('common.abort')"
               :disable="saving"
               @click="$router.push({name: 'gpiomanagement'})"
             />

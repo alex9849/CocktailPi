@@ -49,7 +49,7 @@ reordered via drag & drop.
 - Manual pump control (e.g. for cleaning)
 - Multiple users and roles
 - **Event system** – run Python scripts or play sounds on events
-- Multiple UI languages (German, English, Danish)
+- Multiple UI languages (German, English, Danish, Spanish, French)
 - _…and much more_
 
 ## 📸 Impressions

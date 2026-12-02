@@ -117,7 +117,7 @@
                   color="primary"
                   @click="setDefaultNormalColors(false)"
                 >
-                  Set light
+                  {{ $t('component.settings_appearance.set_light_btn_label') }}
                 </q-btn>
                 <q-btn
                   dense
@@ -125,7 +125,7 @@
                   color="primary"
                   @click="setDefaultNormalColors(true)"
                 >
-                  Set dark
+                  {{ $t('component.settings_appearance.set_dark_btn_label') }}
                 </q-btn>
               </div>
             </div>
@@ -190,7 +190,7 @@
                   color="primary"
                   @click="setDefaultSimpleViewColors()"
                 >
-                  Reset
+                  {{ $t('component.settings_appearance.reset_btn_label') }}
                 </q-btn>
               </div>
             </div>

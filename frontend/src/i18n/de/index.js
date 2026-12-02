@@ -30,7 +30,8 @@ export default {
       headline: 'Touchansicht verlassen?',
       yes_btn_label: 'Ja',
       no_btn_label: 'Nein'
-    }
+    },
+    options_btn_label: 'Optionen'
   },
   simple_footer: {
     collections_btn_label: 'Listen',
@@ -38,7 +39,16 @@ export default {
     ingredients_btn_label: 'Zutaten'
   },
   common: {
-    pump_fallback_name: 'Pumpe #{id}'
+    pump_fallback_name: 'Pumpe #{id}',
+    close: 'Schließen',
+    ok: 'OK',
+    save: 'Speichern',
+    abort: 'Abbrechen',
+    delete: 'Löschen',
+    unknown: 'Unbekannt',
+    in_use: '(Belegt)',
+    optional: 'Optional',
+    pi4j_pins_link: 'Pi4J - Die Pins verstehen'
   },
   layout: {
     full_layout: {
@@ -67,10 +77,12 @@ export default {
           pump_mgmt: 'Pumpen',
           glass_mgmt: 'Gläser',
           event_mgmt: 'Events',
-          system_mgmt: 'System'
+          system_mgmt: 'System',
+          import_export: 'Transfer'
         }
       },
-      donate_btn_label: 'Spenden'
+      donate_btn_label: 'Spenden',
+      menu_btn_label: 'Menü'
     }
   },
   page: {
@@ -110,7 +122,8 @@ export default {
       errors: {
         credentials_invalid: 'Benutzername oder Passwort falsch!',
         server_unreachable: 'Server nicht erreichbar!'
-      }
+      },
+      server_address_label: 'Serveradresse'
     },
     bar: {
       headline: 'Eigene Zutaten',
@@ -266,7 +279,8 @@ export default {
         name_field_label: 'Name',
         abort_btn_label: 'Abbrechen',
         create_btn_label: 'Erstellen'
-      }
+      },
+      default_description: 'Meine coole Liste'
     },
     collection: {
       modify_recipes: 'Rezepte bearbeiten',
@@ -290,7 +304,8 @@ export default {
         recipe_added: 'Rezept erfolgreich hinzugefügt',
         recipe_removed: 'Rezept erfolgreich entfernt',
         collection_updated: 'Liste erfolgreich aktualisiert'
-      }
+      },
+      breadcrumb: 'Listen'
     },
     recipes: {
       my_recipes_headline: 'Meine Rezepte',
@@ -473,6 +488,9 @@ export default {
       help_dialog: {
         headline: 'Gläser:',
         text: "Verschiedene Arten von Cocktails werden typischerweise in verschiedenen Glasstilen serviert, jeder mit seiner eigenen Größe. Beim Bestellen eines Cocktails haben Sie zwei Möglichkeiten: Sie können entweder die gewünschte Flüssigkeitsmenge für die Maschine angeben oder einen bestimmten Glasstyp auswählen. Entscheiden Sie sich für Letzteres, wird die Maschine automatisch eine Menge Flüssigkeit abgeben, die dem Volumen des ausgewählten Glases entspricht.\n\nDie Menge an Flüssigkeit, die die Maschine produzieren soll, wird immer vom Besteller gewählt. Es ist jedoch möglich, jedem Rezept ein Glas zuzuweisen, das standardmäßig ausgewählt wird.\n\nWenn für ein bestimmtes Rezept kein Standardglas ausgewählt wurde, wird die Software automatisch auf das vordefinierte 'Standard'-Glas zurückgreifen.\n\nEs ist möglich, einzelne Zutaten abzugeben. Das Standardglas für diese Bestellungen kann auch hier unter Verwendung der Eigenschaft 'Für einzelne Zutaten verwenden' ausgewählt werden."
+      },
+      delete_dialog: {
+        headline: 'Glas löschen?'
       }
     },
     event_mgmt: {
@@ -492,7 +510,11 @@ export default {
         view_logs_btn_tooltip: 'Logs anzeigen',
         edit_btn_tooltip: 'Bearbeiten',
         start_btn_tooltip: 'Start',
-        delete_btn_tooltip: 'Löschen'
+        delete_btn_tooltip: 'Löschen',
+        state_running: 'Läuft',
+        state_stopped: 'Gestoppt',
+        state_error: 'Fehler',
+        kill_btn_label: 'Prozess beenden'
       },
       delete_dialog: {
         headline: 'Aktionen löschen?'
@@ -578,7 +600,7 @@ export default {
         },
         validation: {
           headline: 'Validierungstest',
-          text: 'Platzieren Sie ein beliebiges Gewicht im Abgabebereich. Drücken Sie die Messen-Taste, um die Wägezelle auszulesen und ausgeben zu lassen.',
+          text: 'Platzieren Sie ein beliebiges Gewicht im Abgabebereich. Drücken Sie die Messen-Taste, um die Wägezelle auszulesen, und vergleichen Sie den Messwert mit dem tatsächlichen Gewicht.',
           measure_btn_label: 'Messen',
           measure_field_label: 'Messung (in g)',
           finish_and_return_btn_label: 'Beenden & Zurück',
@@ -620,6 +642,7 @@ export default {
       cancel_btn_label: 'Bestellung abbrechen'
     },
     recipe_details: {
+      breadcrumb: 'Rezepte',
       edit_btn_label: 'Bearbeiten',
       produce_btn_label: 'Cocktail zubereiten',
       delete_btn_label: 'Löschen',
@@ -750,10 +773,11 @@ export default {
           dc_desc: 'Hier können Sie Ihren Motor testen und die Zeit berechnen, die der Motor benötigt, um einen cl zu pumpen. Sie können den Tester in zwei Modi ausführen: ' +
             '<ul>\n' +
             '  <li><b>Flüssigkeit:</b> Sagen Sie dem Motor, wie viel Flüssigkeit er pumpen soll.</li>' +
-            '  <li><b>Zeit:</b> Sagen Sie dem Motor, wie viele Schritte er unternehmen soll.</li>' +
+            '  <li><b>Zeit:</b> Sagen Sie dem Motor, wie lange er laufen soll.</li>' +
             '</ul>\n' +
             'Der Tester wird verwendet, um Ihre Konfiguration zu überprüfen und zu feinabstimmen.<br>' +
-            'Sie können auch den Tester die Zeit berechnen lassen, die der Motor benötigt, um einen cl zu pumpen. Hierfür müssen Sie die während Ihres Tests gepumpte Flüssigkeitsmenge (in ml) messen. Sie können dafür eine Waage verwenden. Stellen Sie außerdem sicher, dass Ihre Schläuche mit Flüssigkeit gefüllt sind, da der Tester leere Schläuche oder Luftblasen nicht berücksichtigt! Im Anschluss wird ein Dialogfeld geöffnet, in das Sie Ihre Messungen eingeben können. Der Tester wird dann die Konfiguration entsprechend Ihren Messungen korrigieren.'
+            'Sie können auch den Tester die Zeit berechnen lassen, die der Motor benötigt, um einen cl zu pumpen. Hierfür müssen Sie die während Ihres Tests gepumpte Flüssigkeitsmenge (in ml) messen. Sie können dafür eine Waage verwenden. Stellen Sie außerdem sicher, dass Ihre Schläuche mit Flüssigkeit gefüllt sind, da der Tester leere Schläuche oder Luftblasen nicht berücksichtigt! Im Anschluss wird ein Dialogfeld geöffnet, in das Sie Ihre Messungen eingeben können. Der Tester wird dann die Konfiguration entsprechend Ihren Messungen korrigieren.',
+          valve_desc: 'Hier können Sie Ihr Ventil und Ihre Wägezelle testen. Die gepumpte Flüssigkeitsmenge wird von der Wägezelle gemessen. Es zählt also nur die Flüssigkeit, die im Glas ankommt. Anders als bei Schrittmotor- oder DC-Pumpen wird Flüssigkeit, die im Schlauch bleibt, nicht mitgezählt.'
         }
       },
       state: {
@@ -842,6 +866,38 @@ export default {
         },
         download_btn_label: 'Export herunterladen'
       }
+    },
+    dashboard: {
+      quotes: {
+        q1: 'Was für ein wunderbarer Tag für einen Cocktail!',
+        q2: 'Lasst den Abend beGINnen...',
+        q3: 'Keep calm und Cocktail trinken!',
+        q4: 'Für einen Cocktail ist immer Zeit!',
+        q5: 'Darauf trinke ich!',
+        q6: 'Keine Sorge, tanzen kann jeder!',
+        q7: 'Zivilisation beginnt mit Destillation.',
+        q8: 'Jede gute Geschichte beginnt mit Whisky.',
+        q9: 'Ein guter Cocktail ist eine Mahlzeit für sich.',
+        q10: 'Ein Schluck geht immer!',
+        q11: 'Shaken, bis es passt!',
+        q12: 'Wenn das Leben Zitronen verteilt: Cocktail draus machen!',
+        q13: 'Geschüttelt, nicht gerührt.',
+        q14: 'Es ist Cocktailzeit.',
+        q15: 'Auf Wolke Wein!',
+        q16: 'Zurücklehnen und genießen.'
+      }
+    },
+    gpio_expander_edit: {
+      headline_add: 'I2C-GPIO-Expander hinzufügen',
+      headline_edit: 'I2C-GPIO-Expander bearbeiten',
+      board_name_label: 'Board-Name',
+      board_type_label: 'Board-Typ auswählen',
+      devices_headline: 'Erreichbare I2C-Geräte / Adresse',
+      recheck_btn_label: 'Erneut prüfen',
+      probing: 'Adressen werden geprüft...',
+      address: 'Adresse {dec} (0x{hex})',
+      in_use_by: 'Belegt von {name}',
+      no_devices: 'Keine Geräte am I2C-Bus angeschlossen!'
     }
   },
   component: {
@@ -1218,10 +1274,15 @@ export default {
         enable_label: 'Rückpumpen aktivieren',
         vd_pin_headline: 'Spannungsinverter-Pin',
         vd_pin_label: 'Spannungsinverter-Pin',
+        forward_state_high_label: 'Zustand für Vorwärts',
         overshoot_label: 'Überschuss',
         overshoot_hint: 'Wie stark sollte die Anzahl ml beim Zurückpumpen überschritten werden?',
         auto_pump_back_timer_label: 'Inaktive Zeit bis zum automatischen Zurückpumpen',
-        save_btn_label: 'Speichern & Zurück'
+        save_btn_label: 'Speichern & Zurück',
+        forward_state: {
+          high: 'High',
+          low: 'Low'
+        }
       },
       notifications: {
         updated: 'Einstellungen aktualisiert!'
@@ -1246,7 +1307,10 @@ export default {
       true_liquid_pumped_field: 'Tatsächlich gepumpte ml',
       apply_per_cl_metric_value_btn_label: 'Anwenden',
       run_btn_label: 'Start',
-      stop_btn_label: 'Stop'
+      stop_btn_label: 'Stop',
+      cancel_job_btn_label: 'Job abbrechen',
+      should_value: '(Sollwert)',
+      steps_per_cl_label: 'Schritte/cl'
     },
     pump_setup_dc_hw_pins: {
       control_pin_label: 'Steuerungs-Pin',
@@ -1350,6 +1414,15 @@ export default {
         nothing: {
           desc: 'Diese Aktion bewirkt nichts, aber bricht andere laufende Aktionen ab, die keine Ausführungsgruppen mit ihr teilen.'
         }
+      },
+      installed_libs_label: 'Installierte Python-Bibliotheken',
+      execution_groups_help: {
+        headline: 'Ausführungsgruppen',
+        intro: 'Aktionen in derselben Ausführungsgruppe können gleichzeitig ausgeführt werden. Es gibt 2 Fälle:',
+        no_group_title: 'Eine Aktion hat keine Ausführungsgruppe:',
+        no_group_text: 'Die Aktion bricht keine laufenden Aktionen ab. Sie wird auch nicht von anderen startenden Aktionen abgebrochen. Sie wird nur abgebrochen, wenn sie ein zweites Mal ausgeführt wird.',
+        shared_group_title: 'Die Aktion teilt sich eine Ausführungsgruppe mit einer anderen Aktion:',
+        shared_group_text: 'Die Aktion bricht alle anderen laufenden Aktionen ab (außer denen ohne Ausführungsgruppe), die keine Ausführungsgruppe mit ihr teilen. Sie wird auch abgebrochen, wenn sie ein zweites Mal ausgeführt wird. Aktionen mit gemeinsamen Ausführungsgruppen können gleichzeitig ausgeführt werden.'
       }
     },
     cocktail_progress_toast: {
@@ -1425,8 +1498,8 @@ export default {
         '            </p>',
       action_box: {
         donated: {
-          headline: 'Vielen Dank für deine Spende! (Vielleicht)',
-          caption: 'Das kommt seltener vor, als Sie vielleicht denken. Vielen Dank!',
+          headline: 'Vielen Dank für Ihre Spende!',
+          caption: 'Ihre Unterstützung hält CocktailPi am Laufen.',
           close_btn: 'Disclaimer schließen',
           revert_btn: 'Ich möchte wieder daran erinnert werden'
         },
@@ -1479,7 +1552,10 @@ export default {
           cocktail_progress: 'Banner für Cocktail-Fortschritt',
           card: 'Karte'
         }
-      }
+      },
+      set_light_btn_label: 'Hell',
+      set_dark_btn_label: 'Dunkel',
+      reset_btn_label: 'Zurücksetzen'
     },
     collection_selection_table: {
       col: {
@@ -1508,14 +1584,56 @@ export default {
       no_recipes_found: 'Keine Rezepte gefunden',
       available_recipes: 'Verfügbare Rezepte',
       loading_recipes: 'Rezepte werden geladen...'
+    },
+    app_socket: {
+      connection_lost: 'Verbindung verloren! Neuer Versuch in: {seconds}',
+      reconnect_btn_label: 'Jetzt verbinden'
+    },
+    color_selector_field: {
+      pick_btn_label: 'Wählen'
+    },
+    cocktail_progress_bar: {
+      done: 'Fertig!',
+      cancelled: 'Abgebrochen!',
+      error: 'Fehler!',
+      manual_action: 'Manuelle Aktion erforderlich! ({progress}%)'
+    },
+    gpio_selector: {
+      board_label: 'Board',
+      loading_boards: 'Boards werden geladen...',
+      select_board_first: 'Wählen Sie zuerst ein Board.',
+      loading_pins: 'Pins werden geladen...'
+    },
+    recipe_fabricable_icon: {
+      fully_automatic: 'Vollautomatisch',
+      semi_automatic: 'Halbautomatisch',
+      missing: 'Fehlende Zutaten',
+      fully_automatic_tooltip: 'Der Cocktail kann automatisch zubereitet werden!',
+      semi_automatic_tooltip: 'Einige Zutaten müssen von Hand hinzugefügt werden!',
+      missing_tooltip: 'Fehlende Zutaten!'
+    },
+    settings_updater: {
+      check_btn_label: 'Nach Updates suchen',
+      update_available: 'Update verfügbar:',
+      perform_btn_label: 'Update installieren',
+      no_update: 'Kein Update verfügbar! Sie verwenden die neueste Version. :)',
+      performing: 'Update wird installiert!',
+      do_not_power_down: 'Schalten Sie das System nicht aus!'
+    },
+    pump_setup_valve_calibration: {
+      explanation: 'Ein Ventil misst die abgegebene Flüssigkeitsmenge mit der integrierten Wägezelle. Sobald eine Wägezelle eingerichtet ist, muss die Abgabeeinheit nicht weiter feinjustiert werden. Sie können die Genauigkeit Ihres Aufbaus hier trotzdem testen.',
+      not_set_up: 'Die Wägezelle ist <b>nicht</b> eingerichtet und <b>nicht</b> kalibriert!',
+      not_calibrated: 'Die Wägezelle ist eingerichtet, aber <b>nicht</b> kalibriert!',
+      ready: 'Die Wägezelle ist eingerichtet und kalibriert!',
+      setup_btn_label: 'Wägezelle einrichten'
     }
   },
   constants: {
     recipe_order_options: {
       name_asc: 'Name aufsteigend',
       name_desc: 'Name absteigend',
-      last_update_asc: 'Letztes Update (aufsteigend)',
-      last_update_desc: 'Letztes Update (absteigend)'
+      last_update_asc: 'Älteste Änderung zuerst',
+      last_update_desc: 'Neueste Änderung zuerst'
     },
     event_action_trigger_display_names: {
       cocktail_prod_started: 'Cocktail-Produktion gestartet',

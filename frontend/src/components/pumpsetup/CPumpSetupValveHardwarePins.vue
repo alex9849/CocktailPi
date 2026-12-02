@@ -9,7 +9,7 @@
         no-caps
         @click="openExternalLink('https://pi4j.com/getting-started/understanding-the-pins/#overview')"
       >
-        <u>Pi4J - Understanding the pins</u>
+        <u>{{ $t('common.pi4j_pins_link') }}</u>
       </q-btn>
     </template>
     <template v-slot:fields>

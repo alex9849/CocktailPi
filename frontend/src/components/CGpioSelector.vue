@@ -8,7 +8,7 @@
         <q-select
           :dark="dark"
           class="col-6 field-left"
-          label="Board"
+          :label="$t('component.gpio_selector.board_label')"
           :model-value="selection.board"
           @update:modelValue="onSelectBoard"
           :options="boards"
@@ -32,7 +32,7 @@
             />
             <q-item v-if="loadingBoards">
               <q-item-section>
-                <i>Loading Boards...</i>
+                <i>{{ $t('component.gpio_selector.loading_boards') }}</i>
               </q-item-section>
             </q-item>
           </template>
@@ -62,7 +62,7 @@
               :dark="dark"
             >
               <q-item-section>
-                <i>Select a board first.</i>
+                <i>{{ $t('component.gpio_selector.select_board_first') }}</i>
               </q-item-section>
             </q-item>
             <q-linear-progress
@@ -78,7 +78,7 @@
               v-if="loadingPins"
             >
               <q-item-section>
-                <i>Loading Pins...</i>
+                <i>{{ $t('component.gpio_selector.loading_pins') }}</i>
               </q-item-section>
             </q-item>
           </template>
@@ -108,7 +108,7 @@
                 v-if="opt.inUse"
                 class="text-italic text-grey-7"
               >
-                (In use)
+                {{ $t('common.in_use') }}
               </q-item-section>
             </q-item>
           </template>
