@@ -277,3 +277,23 @@ p
   --q-sv-cocktailprogress-text: #ffffff
   --q-sv-card-primary: #787878
   --q-sv-card-primary-text: #ffffff
+
+// Shopping advisor: chips in a row with an even gap
+.sa-chips
+  display: flex
+  flex-wrap: wrap
+  align-items: center
+  gap: 6px
+  .q-chip
+    margin: 0
+
+// Shopping advisor: the slider thumb has the item group's text color, so its value label takes the item group color
+.sa-slider .q-slider__text
+  color: var(--q-card-item-group)
+
+// Checkboxes filled with the text color of their surface: the tick takes the surface color
+.q-checkbox__inner.text-card-body .q-checkbox__svg
+  color: var(--q-card-body)
+
+.q-checkbox__inner.text-card-item-group .q-checkbox__svg
+  color: var(--q-card-item-group)

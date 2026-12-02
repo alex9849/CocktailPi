@@ -8,6 +8,7 @@ import common from './modules/common/index.js'
 import appearance from '@/store/modules/appearance/index.js'
 import updater from '@/store/modules/updater/index.js'
 import recipes from '@/store/modules/recipes/index.js'
+import shoppingAdvisor from '@/store/modules/shoppingadvisor/index.js'
 
 const store = createStore({
   modules: {
@@ -19,7 +20,8 @@ const store = createStore({
     appearance,
     updater,
     common,
-    recipes
+    recipes,
+    shoppingAdvisor
   },
 
   // enable strict mode (adds overhead!)

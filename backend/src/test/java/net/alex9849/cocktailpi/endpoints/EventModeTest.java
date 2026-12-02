@@ -202,4 +202,13 @@ class EventModeTest {
                 .filter(x -> x.get("recipeName").asString().equals("Ordered " + suffix))
                 .map(x -> x.get("recipeId").asLong()).toList();
     }
+
+    @Test
+    void theShoppingAdvisorIsOnlyAvailableToAdminsDuringTheEventMode() {
+        ApiClient editor = createUser("edi", ERole.ROLE_PUMP_INGREDIENT_EDITOR);
+        assertThat(editor.get("/api/shoppingadvisor/recipes").status()).isEqualTo(200);
+        setEventMode(collectionId);
+        assertThat(editor.get("/api/shoppingadvisor/recipes").status()).isEqualTo(403);
+        assertThat(admin.get("/api/shoppingadvisor/recipes").status()).isEqualTo(200);
+    }
 }

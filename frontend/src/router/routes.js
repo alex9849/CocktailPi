@@ -59,6 +59,11 @@ const routes = [
             name: 'bar',
             meta: { reqLevel: Role.USER }
           }, {
+            path: 'shopping-advisor',
+            component: () => import('@/pages/ShoppingAdvisor.vue'),
+            name: 'shoppingadvisor',
+            meta: { reqLevel: Role.PUMP_INGREDIENT_EDITOR, eventModeRedirect: 'publicrecipes' }
+          }, {
             path: 'collection/own',
             component: () => import('@/pages/Collections.vue'),
             name: 'collections',
