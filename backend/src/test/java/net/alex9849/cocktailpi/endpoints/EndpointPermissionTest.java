@@ -146,6 +146,11 @@ class EndpointPermissionTest {
             entry("PUT /api/recipe/{id}", RECIPE_CREATOR),
             entry("DELETE /api/recipe/{id}", RECIPE_CREATOR),
 
+            entry("GET /api/shoppingadvisor/recipes", PUMP_INGREDIENT_EDITOR),
+            entry("POST /api/shoppingadvisor/analysis", PUMP_INGREDIENT_EDITOR),
+            entry("POST /api/shoppingadvisor/shopping", PUMP_INGREDIENT_EDITOR),
+            entry("POST /api/shoppingadvisor/pumps", PUMP_INGREDIENT_EDITOR),
+
             entry("GET /api/system/version", PUBLIC),
             entry("GET /api/system/settings/appearance", PUBLIC),
             entry("GET /api/system/settings/appearance/language", AUTHENTICATED),

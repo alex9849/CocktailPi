@@ -245,6 +245,11 @@ export default {
               to: { name: 'bar' },
               exact: false
             }, {
+              reqLevel: Role.PUMP_INGREDIENT_EDITOR,
+              label: this.$t('layout.full_layout.sidebar.me.shopping_advisor'),
+              to: { name: 'shoppingadvisor' },
+              exact: false
+            }, {
               reqLevel: Role.CATALOG,
               label: this.$t('layout.full_layout.sidebar.me.collections'),
               to: { name: 'collections' },
