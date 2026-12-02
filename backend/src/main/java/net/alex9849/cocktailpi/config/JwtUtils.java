@@ -4,6 +4,7 @@ import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import net.alex9849.cocktailpi.model.user.User;
 import net.alex9849.cocktailpi.repository.OptionsRepository;
+import net.alex9849.cocktailpi.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +28,9 @@ public class JwtUtils {
 
     @Autowired
     private OptionsRepository optionsRepository;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @Value("${alex9849.app.jwtExpirationMs}")
     private int jwtExpirationMs;
@@ -58,6 +62,7 @@ public class JwtUtils {
                 .issuedAt(new Date())
                 .expiration(expirationDate)
                 .claim("remember", remember)
+                .claim("sessionKey", principal.getSessionKey())
                 .signWith(getSigningKey(), Jwts.SIG.HS512)
                 .compact();
     }
@@ -72,8 +77,16 @@ public class JwtUtils {
         return Jwts.parser().verifyWith(getSigningKey()).build().parseSignedClaims(token).getPayload();
     }
 
-    public long getUserIdFromJwtToken(String token) {
-        return Long.parseLong(parseClaims(token).getSubject());
+    /** @return the token's user, or null if the token is invalid, the user is locked or not the one it was issued for */
+    public User getUserFromJwtToken(String token) {
+        if (!validateJwtToken(token)) {
+            return null;
+        }
+        Claims claims = parseClaims(token);
+        return userRepository.findById(Long.parseLong(claims.getSubject()))
+                .filter(User::isAccountNonLocked)
+                .filter(user -> user.getSessionKey().equals(claims.get("sessionKey", String.class)))
+                .orElse(null);
     }
 
     public Date getExpirationDateFromJwtToken(String token) {
