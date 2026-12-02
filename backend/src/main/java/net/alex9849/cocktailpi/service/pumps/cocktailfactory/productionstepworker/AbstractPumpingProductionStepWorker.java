@@ -253,7 +253,7 @@ public abstract class AbstractPumpingProductionStepWorker extends AbstractProduc
         return progress;
     }
 
-    private synchronized void stopAllPumps() {
+    private void stopAllPumps() {
         for(Pump pump : this.usedPumps) {
             try {
                 pump.shutdownDriver(false);
