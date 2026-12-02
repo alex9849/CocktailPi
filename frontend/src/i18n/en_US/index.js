@@ -860,6 +860,37 @@ export default {
       headline: 'Transfer',
       export_btn_label: 'Export',
       import_btn_label: 'Import',
+      backup_btn_label: 'Backup',
+      backup: {
+        download: {
+          headline: 'Download backup',
+          text: 'A complete copy of this machine: recipes, ingredients, pumps, settings and users (passwords only encrypted). Keep it to go back to this state later or to move CocktailPi to a new SD card.',
+          btn_label: 'Download'
+        },
+        restore: {
+          headline: 'Restore backup',
+          text: 'Replaces the current database with the backup, including all users. CocktailPi then restarts and you log in with an account from the backup.',
+          btn_label: 'Choose backup file',
+          uploading: 'Uploading… {percent} %',
+          last_restore_failed: 'The last restore ({date}) failed. The previous data was kept.'
+        },
+        restored_notification: 'Backup restored. Log in with an account from the backup.',
+        restore_dialog: {
+          headline: 'Restore backup?',
+          created: 'Created {date}',
+          recipes: '{n} recipe | {n} recipes',
+          ingredients: '{n} ingredient | {n} ingredients',
+          pumps: '{n} pump | {n} pumps',
+          users: '{n} user | {n} users',
+          warning: 'Replaces all data on this machine, including users. You\'ll log in again.',
+          abort_btn_label: 'Cancel',
+          restore_btn_label: 'Restore'
+        },
+        restarting: {
+          headline: 'Restoring…',
+          text: 'CocktailPi is restarting. This takes about a minute.'
+        }
+      },
       import: {
         stepper: {
           select_file: {

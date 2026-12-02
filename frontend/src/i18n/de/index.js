@@ -807,6 +807,37 @@ export default {
       headline: 'Transfer',
       export_btn_label: 'Exportieren',
       import_btn_label: 'Importieren',
+      backup_btn_label: 'Backup',
+      backup: {
+        download: {
+          headline: 'Backup herunterladen',
+          text: 'Eine vollständige Kopie dieses Geräts: Rezepte, Zutaten, Pumpen, Einstellungen und Benutzer (Passwörter nur verschlüsselt). Damit können Sie später zu diesem Stand zurückkehren oder CocktailPi auf eine neue SD-Karte umziehen.',
+          btn_label: 'Herunterladen'
+        },
+        restore: {
+          headline: 'Backup wiederherstellen',
+          text: 'Ersetzt die aktuelle Datenbank durch das Backup, auch alle Benutzer. Danach startet CocktailPi neu und Sie melden sich mit einem Konto aus dem Backup an.',
+          btn_label: 'Backup-Datei wählen',
+          uploading: 'Wird hochgeladen… {percent} %',
+          last_restore_failed: 'Die letzte Wiederherstellung ({date}) ist fehlgeschlagen. Die bisherigen Daten wurden behalten.'
+        },
+        restored_notification: 'Backup wiederhergestellt. Melden Sie sich mit einem Konto aus dem Backup an.',
+        restore_dialog: {
+          headline: 'Backup wiederherstellen?',
+          created: 'Erstellt am {date}',
+          recipes: '{n} Rezept | {n} Rezepte',
+          ingredients: '{n} Zutat | {n} Zutaten',
+          pumps: '{n} Pumpe | {n} Pumpen',
+          users: '{n} Benutzer | {n} Benutzer',
+          warning: 'Ersetzt alle Daten auf diesem Gerät, auch die Benutzer. Sie melden sich danach neu an.',
+          abort_btn_label: 'Abbrechen',
+          restore_btn_label: 'Wiederherstellen'
+        },
+        restarting: {
+          headline: 'Wird wiederhergestellt…',
+          text: 'CocktailPi startet neu. Das dauert etwa eine Minute.'
+        }
+      },
       import: {
         stepper: {
           select_file: {

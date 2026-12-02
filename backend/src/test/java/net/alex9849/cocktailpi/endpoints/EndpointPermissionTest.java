@@ -169,6 +169,10 @@ class EndpointPermissionTest {
             entry("PUT /api/system/shutdown", ADMIN),
             entry("GET /api/system/checkupdate", SUPER_ADMIN),
             entry("POST /api/system/performupdate", SUPER_ADMIN),
+            entry("GET /api/system/backup", SUPER_ADMIN),
+            entry("POST /api/system/backup/restore", SUPER_ADMIN),
+            entry("POST /api/system/backup/restore/confirm", SUPER_ADMIN),
+            entry("GET /api/system/backup/restore", SUPER_ADMIN),
 
             entry("POST /api/transfer/import", ADMIN),
             entry("POST /api/transfer/import/{id}", ADMIN),

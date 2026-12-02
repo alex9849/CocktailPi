@@ -791,6 +791,37 @@ export default {
       breadcrumb: 'Samlinger'
     },
     transfer: {
+      backup_btn_label: 'Backup',
+      backup: {
+        download: {
+          headline: 'Hent backup',
+          text: 'En komplet kopi af denne maskine: opskrifter, ingredienser, pumper, indstillinger og brugere (adgangskoder kun krypteret). Gem den for senere at vende tilbage til denne tilstand eller for at flytte CocktailPi til et nyt SD-kort.',
+          btn_label: 'Hent'
+        },
+        restore: {
+          headline: 'Gendan backup',
+          text: 'Erstatter den nuværende database med backuppen, også alle brugere. Derefter genstarter CocktailPi, og du logger ind med en konto fra backuppen.',
+          btn_label: 'Vælg backupfil',
+          uploading: 'Uploader… {percent} %',
+          last_restore_failed: 'Den seneste gendannelse ({date}) mislykkedes. De tidligere data blev bevaret.'
+        },
+        restored_notification: 'Backup gendannet. Log ind med en konto fra backuppen.',
+        restore_dialog: {
+          headline: 'Gendan backup?',
+          created: 'Oprettet {date}',
+          recipes: '{n} opskrift | {n} opskrifter',
+          ingredients: '{n} ingrediens | {n} ingredienser',
+          pumps: '{n} pumpe | {n} pumper',
+          users: '{n} bruger | {n} brugere',
+          warning: 'Erstatter alle data på denne maskine, også brugerne. Du logger ind igen bagefter.',
+          abort_btn_label: 'Afbryd',
+          restore_btn_label: 'Gendan'
+        },
+        restarting: {
+          headline: 'Gendanner…',
+          text: 'CocktailPi genstarter. Det tager omkring et minut.'
+        }
+      },
       headline: 'Overførsel',
       export_btn_label: 'Eksport',
       import_btn_label: 'Import',

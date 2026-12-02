@@ -77,6 +77,16 @@ Continue with [First steps](./first-steps).
 Re-run the installer as root and choose the same option again – it stops the running instance and
 replaces it with the latest release. Your data is kept.
 
+## Backup and restore
+
+**Administration → Transfer → Backup** (super admins only): **Download backup** saves a complete copy of
+the machine's data: recipes, pumps, users and settings. Passwords are only included as hashes.
+
+**Restore backup** replaces all data with the backup and restarts CocktailPi; you log in again with the
+users of the backup. Backups of older versions are updated automatically, backups of newer versions are
+refused. The previous data is kept as `/root/cocktailpi/cocktailpi-data.db.before-restore`. If CocktailPi
+can't start with the backup, it puts the previous data back and reports the failed restore.
+
 ## Resize the touchscreen UI
 
 If the touchscreen UI is too small or too large, SSH into the Pi again, become root (`sudo -i`) and

@@ -12,6 +12,13 @@ import CLoginCard from '@/components/CLoginCard.vue'
 export default {
   name: 'Login',
   components: { CLoginCard },
+  mounted () {
+    // After a backup restore (see pages/transfer/Backup.vue)
+    if (this.$route.query.restored) {
+      this.$q.notify({ type: 'positive', timeout: 10000, message: this.$t('page.transfer.backup.restored_notification') })
+      this.$router.replace({ query: { ...this.$route.query, restored: undefined } })
+    }
+  },
   methods: {
     handleLoginSuccess () {
       if (this.$route.query.redirectTo) {
