@@ -1,5 +1,6 @@
 package net.alex9849.cocktailpi.model.user;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -15,6 +16,10 @@ public class User implements UserDetails {
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
+
+    /** Contained in login tokens: a token is only valid for the user with this key (ids are reused after deletion). */
+    @JsonIgnore
+    private String sessionKey;
 
     public User() {}
 
@@ -88,5 +93,13 @@ public class User implements UserDetails {
 
     public void setAccountNonLocked(boolean isAccountNonLocked) {
         this.isAccountNonLocked = isAccountNonLocked;
+    }
+
+    public String getSessionKey() {
+        return sessionKey;
+    }
+
+    public void setSessionKey(String sessionKey) {
+        this.sessionKey = sessionKey;
     }
 }
