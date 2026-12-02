@@ -21,10 +21,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.Duration;
 import java.util.*;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 
 import static net.alex9849.cocktailpi.testsupport.TestData.*;
 import static org.assertj.core.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 class CocktailFactoryTest {
 
@@ -256,6 +261,38 @@ class CocktailFactoryTest {
         finishingStep.join(2000);
 
         assertThat(factory.isFinished()).isTrue();
+    }
+
+    /**
+     * Regression: cancel() held the worker lock while waiting for the pumping thread, and that thread needed the
+     * same lock to stop the pumps when it finished at that moment -> DELETE /api/cocktail/ hung forever.
+     */
+    @Test
+    void cancellingWhileThePumpUpStepFinishesDoesNotDeadlock() {
+        CocktailFactory factory = new CocktailFactory(feasible(instruction("Shake")), null, Set.of(), null);
+        PumpUpProductionStepWorker worker = new PumpUpProductionStepWorker(factory, Set.of());
+        AtomicReference<Thread> canceller = new AtomicReference<>();
+        CountDownLatch finishing = new CountDownLatch(1);
+        // the pump up worker persists the pumps at the start of onFinish(): hold its thread there
+        // until cancel() has taken the worker lock and waits for that thread
+        ReflectionTestUtils.setField(factory, "onRequestPumpPersist", (Consumer<Set<Pump>>) pumps -> {
+            finishing.countDown();
+            while (canceller.get() == null || canceller.get().getState() != Thread.State.WAITING) {
+                Thread.onSpinWait();
+            }
+        });
+
+        assertTimeoutPreemptively(Duration.ofSeconds(10), () -> {
+            worker.start();
+            finishing.await();
+            Thread cancelling = new Thread(worker::cancel);
+            cancelling.setDaemon(true);
+            canceller.set(cancelling);
+            cancelling.start();
+            cancelling.join();
+        });
+        assertThat(worker.isCancelled()).isTrue();
+        assertThat(worker.isFinished()).isFalse();
     }
 
     @Test
