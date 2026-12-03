@@ -7,7 +7,7 @@ export default function () {
       recipePageSize: 12,
       kioskKeyboard: {
         enable: false,
-        layout: 'english'
+        language: 'english'
       },
       colors: {
         normal: {

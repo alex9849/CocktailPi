@@ -42,6 +42,8 @@
                 >
                   <template v-slot:append>
                     <q-icon :name="form.showPassword? mdiEyeOff:mdiEye"
+                            class="cursor-pointer"
+                            @mousedown.prevent
                             @click="form.showPassword = !form.showPassword"/>
                   </template>
                 </q-input>

@@ -38,6 +38,7 @@
     <q-select
       :dark="color.cardBodyDark"
       ref="executionGroupsSelector"
+      :behavior="isKioskKeyboard ? 'dialog' : 'default'"
       :disable="disable || initializing"
       :model-value="modelValue.executionGroups"
       :options="executionGroupOptions"
@@ -558,7 +559,8 @@ export default {
   },
   computed: {
     ...mapGetters({
-      color: 'appearance/getNormalColors'
+      color: 'appearance/getNormalColors',
+      isKioskKeyboard: 'appearance/getIsKioskKeyboard'
     }),
     executionGroupOptions () {
       const executionGroupOptions = []

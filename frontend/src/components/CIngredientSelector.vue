@@ -1,5 +1,6 @@
 <template>
   <q-select
+    :behavior="isKioskKeyboard ? 'dialog' : 'default'"
     :loading="loading"
     :dense="dense"
     :model-value="selected"
@@ -52,6 +53,7 @@
 
 <script>
 import IngredientService from '../services/ingredient.service.js'
+import { mapGetters } from 'vuex'
 
 export default {
   name: 'CIngredientSelector',
@@ -168,6 +170,9 @@ export default {
     }
   },
   computed: {
+    ...mapGetters({
+      isKioskKeyboard: 'appearance/getIsKioskKeyboard'
+    }),
     ingredientOptions () {
       if (this.stringInput.length < 2) {
         return this.noInputOptions
