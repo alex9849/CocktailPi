@@ -1,49 +1,9 @@
-import { test, expect, ADMIN, Role, uid, loginViaForm, Api } from './helpers.js'
+import { test, expect, ADMIN, Role, loginViaForm, createUser, saveDefaultFlag, setDefaultUser } from './helpers.js'
 
 // The optional default users: requests without token are the default user of their origin (this machine or remote),
 // so a browser without a stored token is logged in automatically (without password). The tests run on this machine.
 // Every test configures the default user itself; afterEach always switches it off again, because all tests share
 // one backend.
-
-const PASSWORD = 'secret123'
-
-async function createUser (api, prefix, adminLevel) {
-  const username = `${prefix}${uid()}`
-  const res = await api.post('/api/user/', { username, password: PASSWORD, adminLevel, accountNonLocked: true })
-  return { id: Api.idOf(res), username }
-}
-
-/**
- * Saves the user unchanged except for the default user values, like the user editor does (the default user is a
- * flag of the user, like the default glass).
- * @param flags e.g. { defaultUserLocal: true }
- * @param idleTimeoutSeconds undefined: not sent (unchanged)
- */
-async function saveDefaultFlag (api, userId, flags, idleTimeoutSeconds) {
-  const user = (await api.get(`/api/user/${userId}`)).body
-  const userDto = {
-    username: user.username,
-    password: 'unchanged',
-    adminLevel: user.adminLevel,
-    accountNonLocked: user.accountNonLocked,
-    ...flags
-  }
-  if (idleTimeoutSeconds !== undefined) {
-    userDto.defaultUserIdleTimeoutSeconds = idleTimeoutSeconds
-  }
-  return api.put(`/api/user/${userId}`, { updatePassword: false, userDto })
-}
-
-/** Sets the local default user. @param userId null: unmark the current one (automatic login off) */
-async function setDefaultUser (api, userId, idleTimeoutSeconds) {
-  if (userId !== null) {
-    return saveDefaultFlag(api, userId, { defaultUserLocal: true }, idleTimeoutSeconds)
-  }
-  const current = (await api.get('/api/user/')).body.find(u => u.defaultUserLocal)
-  // the idle timeout is a setting of the automatic login: it can be saved with any user
-  const id = current ? current.id : (await api.get('/api/user/current')).body.id
-  return saveDefaultFlag(api, id, { defaultUserLocal: false }, idleTimeoutSeconds)
-}
 
 const header = page => page.getByRole('banner')
 const userMenuItem = (page, name) => page.locator('.q-menu').getByText(name, { exact: true })

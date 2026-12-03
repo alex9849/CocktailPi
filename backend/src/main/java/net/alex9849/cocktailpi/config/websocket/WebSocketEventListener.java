@@ -7,6 +7,7 @@ import net.alex9849.cocktailpi.service.WebSocketService;
 import net.alex9849.cocktailpi.service.pumps.CocktailOrderService;
 import net.alex9849.cocktailpi.service.pumps.PumpDataService;
 import net.alex9849.cocktailpi.service.pumps.PumpMaintenanceService;
+import net.alex9849.cocktailpi.service.wifi.WifiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationListener;
 import org.springframework.stereotype.Component;
@@ -33,6 +34,8 @@ public class WebSocketEventListener implements ApplicationListener<SessionSubscr
     private CocktailOrderService cocktailOrderService;
     @Autowired
     private GlassService glassService;
+    @Autowired
+    private WifiService wifiService;
 
     @SneakyThrows
     @Override
@@ -59,6 +62,9 @@ public class WebSocketEventListener implements ApplicationListener<SessionSubscr
         }
         if (Objects.equals(simpDestination, "/user" + WebSocketService.WS_DISPENSING_AREA)) {
             webSocketService.sendDetectedGlassToUser(glassService.getDispensingAreaState(), event.getUser().getName());
+        }
+        if (Objects.equals(simpDestination, "/user" + WebSocketService.WS_WIFI_DESTINATION)) {
+            webSocketService.sendWifiToUser(wifiService.getUpdate(), event.getUser());
         }
 
         final String userPumpRunningStateDestination = "/user" + WebSocketService.WS_PUMP_RUNNING_STATE_DESTINATION + "/";

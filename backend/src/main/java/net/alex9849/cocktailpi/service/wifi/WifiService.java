@@ -5,6 +5,7 @@ import net.alex9849.cocktailpi.config.security.AuthTokenFilter;
 import net.alex9849.cocktailpi.payload.dto.wifi.WifiDto;
 import net.alex9849.cocktailpi.repository.OptionsRepository;
 import net.alex9849.cocktailpi.service.DefaultUserService;
+import net.alex9849.cocktailpi.service.WebSocketService;
 import net.alex9849.cocktailpi.service.wifi.Nmcli.NmcliException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,7 +25,8 @@ import java.util.stream.Collectors;
 /**
  * WiFi through NetworkManager (nmcli; the backend runs as root). Without NetworkManager or a WiFi device (dev machine,
  * older OS) or in demo mode the feature is "not available" and nothing runs in the background. See
- * {@link HotspotFallback} for the automatic hotspot.
+ * {@link HotspotFallback} for the automatic hotspot. Changes are pushed to the clients over the WebSocket
+ * ({@link WebSocketService#WS_WIFI_DESTINATION}).
  */
 @Service
 public class WifiService {
@@ -35,6 +37,8 @@ public class WifiService {
     private static final String PASSWORD_CHARS = "abcdefghijkmnpqrstuvwxyz23456789";
     private static final String CONNECT_WAIT_SECONDS = "45";
     private static final Logger logger = LoggerFactory.getLogger(WifiService.class);
+    private static final WifiDto.Response.Status NOT_AVAILABLE =
+            new WifiDto.Response.Status(false, false, null, null, null, false, null);
 
     @Value("${alex9849.app.demoMode}")
     private boolean isDemoMode;
@@ -54,6 +58,8 @@ public class WifiService {
     private DefaultUserService defaultUserService;
     @Autowired
     private TransactionTemplate transactionTemplate;
+    @Autowired
+    private WebSocketService webSocketService;
 
     private final HotspotFallback fallback = new HotspotFallback();
     /** Serializes all changes (users and the background check): nmcli calls on one device must not interleave. */
@@ -62,6 +68,8 @@ public class WifiService {
     private volatile NetState hotspotState;
     private volatile boolean hotspotManual;
     private boolean retriesChecked;
+    /** What the clients were sent last, null before the first time */
+    private volatile Snapshot snapshot;
 
     /** wifiConnected: as client (not as hotspot) */
     record NetState(String wifiDevice, String wifiMac, String wifiIp, boolean wifiConnected, boolean hotspotActive,
@@ -72,15 +80,27 @@ public class WifiService {
     record KnownNetwork(String id, String ssid, boolean active, boolean retryForever) {
     }
 
+    /** state: the network state the update was read with, null if the feature is not available */
+    record Snapshot(NetState state, WifiDto.Response.Update update) {
+    }
+
+    /** The status the clients were sent last (it is sent again whenever it changes) */
     public WifiDto.Response.Status getStatus() {
-        NetState state = readNetStateOrNull();
-        if (state == null) {
-            return new WifiDto.Response.Status(false, false, null, null, null, false, null);
+        return getUpdate().getStatus();
+    }
+
+    /** The current state (no nmcli call, except for the very first time): sent to a client when it subscribes */
+    public WifiDto.Response.Update getUpdate() {
+        Snapshot current = snapshot;
+        if (current != null) {
+            return current.update();
         }
-        WifiDto.Response.Network active = !state.wifiConnected() ? null : listNetworks(state.wifiDevice(), false)
-                .stream().filter(WifiDto.Response.Network::isActive).findFirst().orElse(null);
-        return new WifiDto.Response.Status(true, state.wifiConnected(), active == null ? null : active.getSsid(),
-                active == null ? null : active.getSignal(), state.wifiIp(), state.lanConnected(), state.lanIp());
+        synchronized (lock) {
+            if (snapshot == null) {
+                refreshQuietly();
+            }
+            return snapshot != null ? snapshot.update() : new WifiDto.Response.Update(null, NOT_AVAILABLE, List.of());
+        }
     }
 
     /** Scans (takes a few seconds) and lists the networks in range, the strongest first. */
@@ -104,7 +124,7 @@ public class WifiService {
      * @param password null: open network or the stored password of a known network
      */
     public void connect(String ssid, String password) {
-        synchronized (lock) {
+        change(() -> {
             NetState state = requireState();
             List<KnownNetwork> before = readKnownNetworks();
             Optional<KnownNetwork> known = before.stream().filter(k -> k.ssid().equals(ssid)).findFirst();
@@ -137,56 +157,53 @@ public class WifiService {
             setHotspotManual(false);
             hotspotState = null;
             fallback.reset();
-        }
+        });
     }
 
     public void forget(String id) {
-        synchronized (lock) {
+        change(() -> {
             requireState();
             if (readKnownNetworks().stream().noneMatch(k -> k.id().equals(id))) {
                 throw new IllegalArgumentException("Unknown network!");
             }
             nmcli.run("connection", "delete", "uuid", id);
             logger.info("WiFi: forgot network {}", id);
-        }
+        });
     }
 
     public void startHotspot() {
-        synchronized (lock) {
-            startHotspotLocked(true);
-        }
+        change(() -> startHotspotLocked(true));
     }
 
     public void stopHotspot() {
-        synchronized (lock) {
+        change(() -> {
             requireState();
             stopHotspotLocked();
             fallback.reset();
-        }
+        });
     }
 
     /** A new password for the hotspot. A running hotspot is restarted with it: its clients have to join again. */
     public void resetHotspotPassword() {
-        synchronized (lock) {
+        change(() -> {
             NetState state = requireState();
             transactionTemplate.executeWithoutResult(tx -> optionsRepository.delOption(REPO_KEY_HOTSPOT_PASSWORD, false));
             logger.info("WiFi: new hotspot password");
             if (state.hotspotActive()) {
                 startHotspotLocked(hotspotManual);
             }
-        }
+        });
     }
 
     /** The running hotspot from the last check (no nmcli call), null if there is none. */
-    public WifiDto.Response.Hotspot getHotspot(Authentication authentication, HttpServletRequest request) {
+    public WifiDto.Response.Hotspot getHotspot() {
         NetState state = hotspotState;
         if (state == null) {
             return null;
         }
         String setupUrl = state.wifiIp() == null ? null
                 : "http://" + state.wifiIp() + (port == 80 ? "" : ":" + port) + "/admin/system/network";
-        return new WifiDto.Response.Hotspot(hotspotSsid(state.wifiMac()), hotspotPassword(), setupUrl, hotspotManual,
-                mayManage(authentication, request));
+        return new WifiDto.Response.Hotspot(hotspotSsid(state.wifiMac()), hotspotPassword(), setupUrl, hotspotManual);
     }
 
     /**
@@ -204,48 +221,64 @@ public class WifiService {
                 && defaultUserService.originOf(request) == DefaultUserService.Origin.LOCAL;
     }
 
+    /**
+     * Every 10 s: the automatic hotspot (see {@link HotspotFallback}). The clients are sent the new state when the
+     * network state changed (or the check started or stopped the hotspot).
+     */
     @Scheduled(initialDelay = 10_000, fixedDelay = 10_000)
     public void checkConnection() {
         synchronized (lock) {
             NetState state = readNetStateOrNull();
             hotspotState = state != null && state.hotspotActive() ? state : null;
-            if (state == null) {
+            NetState checkedHotspot = hotspotState;
+            try {
+                check(state);
+            } finally {
+                Snapshot last = snapshot;
+                if (last == null || !Objects.equals(last.state(), state) || hotspotState != checkedHotspot) {
+                    refreshQuietly();
+                }
+            }
+        }
+    }
+
+    private void check(NetState state) {
+        if (state == null) {
+            return;
+        }
+        if (!retriesChecked) {
+            makeKnownNetworksRetryForever();
+            retriesChecked = true;
+            // a hotspot started by a user stays on after a restart, also with a network connection
+            if (!state.hotspotActive() && transactionTemplate.execute(tx ->
+                    optionsRepository.getOption(REPO_KEY_HOTSPOT_MANUAL).isPresent())) {
+                try {
+                    startHotspotLocked(true);
+                } catch (RuntimeException e) {
+                    logger.warn("WiFi: restarting the hotspot failed: {}", e.getMessage());
+                }
                 return;
             }
-            if (!retriesChecked) {
-                makeKnownNetworksRetryForever();
-                retriesChecked = true;
-                // a hotspot started by a user stays on after a restart, also with a network connection
-                if (!state.hotspotActive() && transactionTemplate.execute(tx ->
-                        optionsRepository.getOption(REPO_KEY_HOTSPOT_MANUAL).isPresent())) {
-                    try {
-                        startHotspotLocked(true);
-                    } catch (RuntimeException e) {
-                        logger.warn("WiFi: restarting the hotspot failed: {}", e.getMessage());
-                    }
-                    return;
+        }
+        HotspotFallback.Action action = fallback.decide(Instant.now(), state.wifiConnected(),
+                state.lanConnected() && !ignoreLanForFallback, state.hotspotActive(), hotspotManual);
+        try {
+            switch (action) {
+                case START_HOTSPOT -> {
+                    logger.info("WiFi: no network connection for {}, starting the hotspot",
+                            HotspotFallback.OFFLINE_DELAY);
+                    startHotspotLocked(false);
+                }
+                case STOP_HOTSPOT -> {
+                    logger.info("WiFi: LAN connected, stopping the hotspot");
+                    stopHotspotLocked();
+                }
+                case CHECK_KNOWN_NETWORKS -> returnToKnownNetwork(state.wifiDevice());
+                case NONE -> {
                 }
             }
-            HotspotFallback.Action action = fallback.decide(Instant.now(), state.wifiConnected(),
-                    state.lanConnected() && !ignoreLanForFallback, state.hotspotActive(), hotspotManual);
-            try {
-                switch (action) {
-                    case START_HOTSPOT -> {
-                        logger.info("WiFi: no network connection for {}, starting the hotspot",
-                                HotspotFallback.OFFLINE_DELAY);
-                        startHotspotLocked(false);
-                    }
-                    case STOP_HOTSPOT -> {
-                        logger.info("WiFi: LAN connected, stopping the hotspot");
-                        stopHotspotLocked();
-                    }
-                    case CHECK_KNOWN_NETWORKS -> returnToKnownNetwork(state.wifiDevice());
-                    case NONE -> {
-                    }
-                }
-            } catch (RuntimeException e) {
-                logger.warn("WiFi: {} failed: {}", action, e.getMessage());
-            }
+        } catch (RuntimeException e) {
+            logger.warn("WiFi: {} failed: {}", action, e.getMessage());
         }
     }
 
@@ -278,6 +311,51 @@ public class WifiService {
             }
         }
         startHotspotLocked(false);
+    }
+
+    /** Runs a change by a user; the clients are sent the new state also when it failed (e.g. a restarted hotspot) */
+    private void change(Runnable change) {
+        synchronized (lock) {
+            try {
+                change.run();
+            } finally {
+                refreshQuietly();
+            }
+        }
+    }
+
+    /**
+     * Reads the current state and sends it to all clients if it differs from what they were sent last. Called with
+     * the lock held.
+     */
+    private Snapshot refresh() {
+        NetState state = readNetStateOrNull();
+        hotspotState = state != null && state.hotspotActive() ? state : null;
+        WifiDto.Response.Update update = state == null
+                ? new WifiDto.Response.Update(null, NOT_AVAILABLE, List.of())
+                : new WifiDto.Response.Update(getHotspot(), statusOf(state), readKnownNetworks().stream()
+                        .map(k -> new WifiDto.Response.KnownNetwork(k.id(), k.ssid(), k.active())).toList());
+        Snapshot previous = snapshot;
+        snapshot = new Snapshot(state, update);
+        if (previous == null || !previous.update().equals(update)) {
+            webSocketService.broadcastWifi(update);
+        }
+        return snapshot;
+    }
+
+    private void refreshQuietly() {
+        try {
+            refresh();
+        } catch (RuntimeException e) {
+            logger.warn("WiFi: reading the state failed: {}", e.getMessage());
+        }
+    }
+
+    private WifiDto.Response.Status statusOf(NetState state) {
+        WifiDto.Response.Network active = !state.wifiConnected() ? null : listNetworks(state.wifiDevice(), false)
+                .stream().filter(WifiDto.Response.Network::isActive).findFirst().orElse(null);
+        return new WifiDto.Response.Status(true, state.wifiConnected(), active == null ? null : active.getSsid(),
+                active == null ? null : active.getSignal(), state.wifiIp(), state.lanConnected(), state.lanIp());
     }
 
     private void startHotspotLocked(boolean manual) {

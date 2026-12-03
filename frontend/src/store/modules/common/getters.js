@@ -14,4 +14,12 @@ export const getExternalLink = state => state.externalLink.destination
 export const getTrigger = state => state.externalLink.trigger
 export const getDefaultFilter = state => state.defaultFilter
 export const getHotspot = state => state.hotspot
+export const getWifiStatus = state => state.wifiStatus
+export const getWifiKnown = state => state.wifiKnown
+// The page is opened on the machine itself (its touchscreen)
+const LOOPBACK_HOST = /^(localhost|127(\.\d{1,3}){3}|\[::1\])$/i
+// Who may change the WiFi, as the backend checks it (WifiService.mayManage): admins, and while the hotspot runs the
+// autologin session on the machine itself
+export const canManageWifi = (state, getters, rootState, rootGetters) => rootGetters['auth/isAdmin'] ||
+  (!!state.hotspot && rootGetters['auth/isDefaultUserSession'] && LOOPBACK_HOST.test(location.hostname))
 export const isHotspotInfoOpen = state => state.hotspotInfoOpen

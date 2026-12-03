@@ -4,6 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
+import java.util.List;
+
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class WifiDto {
     private interface Id { String getId(); }
@@ -57,7 +59,21 @@ public class WifiDto {
             String password;
             String setupUrl;
             boolean manual;
-            boolean canManage;
+        }
+
+        /**
+         * Pushed over the WebSocket when something changes: the running hotspot (null: none) for everyone, the status
+         * and the saved networks only for admins (null for the others).
+         */
+        @Getter @Setter @EqualsAndHashCode @AllArgsConstructor
+        public static class Update {
+            Hotspot hotspot;
+            Status status;
+            List<KnownNetwork> known;
+
+            public Update forUser(boolean admin) {
+                return admin ? this : new Update(hotspot, null, null);
+            }
         }
     }
 }

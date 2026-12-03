@@ -47,8 +47,9 @@ export default {
     ...mapActions({
       refreshToken: 'auth/refreshToken'
     }),
+    // no bar for the WebSocket and the hotspot polling of the login page
     ajaxBarFilter (url) {
-      return !/(.+)?\/websocket\/.+\/xhr_(streaming|send)(.+)?/.test(url)
+      return !/(.+)?\/websocket\/.+\/xhr_(streaming|send)(.+)?/.test(url) && !/api\/wifi\/hotspot$/.test(url)
     }
   },
   computed: {

@@ -30,3 +30,20 @@ export const setHotspotInfoOpen = (state, payload) => {
 export const setHotspot = (state, payload) => {
   state.hotspot = payload
 }
+
+export const setWifiStatus = (state, payload) => {
+  state.wifiStatus = payload
+}
+
+export const setWifiKnown = (state, payload) => {
+  state.wifiKnown = payload
+}
+
+// a message of /user/topic/wifi: the status and the saved networks only for admins
+export const setWifiUpdate = (state, { hotspot, status, known }) => {
+  state.hotspot = hotspot
+  if (status) {
+    state.wifiStatus = status
+    state.wifiKnown = known
+  }
+}

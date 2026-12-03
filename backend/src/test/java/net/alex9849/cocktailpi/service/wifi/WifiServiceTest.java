@@ -3,6 +3,7 @@ package net.alex9849.cocktailpi.service.wifi;
 import net.alex9849.cocktailpi.config.security.AuthTokenFilter;
 import net.alex9849.cocktailpi.payload.dto.wifi.WifiDto;
 import net.alex9849.cocktailpi.service.DefaultUserService;
+import net.alex9849.cocktailpi.service.WebSocketService;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -10,12 +11,13 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Parsing of real nmcli output (NetworkManager 1.52 on a Raspberry Pi 5) and the access rule. */
+/** Parsing of real nmcli output (NetworkManager 1.52 on a Raspberry Pi 5), the access rule and what the clients are sent. */
 class WifiServiceTest {
     private static final String DEVICES_CONNECTED = """
             GENERAL.DEVICE:eth0
@@ -206,5 +208,100 @@ class WifiServiceTest {
         // a password session at the machine
         assertThat(service(true).mayManage(session(false, "USER"), from("127.0.0.1"))).isFalse();
         assertThat(service(true).mayManage(null, from("127.0.0.1"))).isFalse();
+    }
+
+    // --- what the clients are sent over the WebSocket ---
+
+    /** Answers device show with {@link #devices}, saved connections: none, the networks in range: {@link #WIFI_LIST} */
+    private static class FakeNmcli extends Nmcli {
+        String devices = DEVICES_CONNECTED;
+        final List<String> calls = new ArrayList<>();
+
+        @Override
+        public String run(String... args) {
+            calls.add(String.join(" ", args));
+            List<String> command = Arrays.asList(args);
+            if (command.contains("device") && command.contains("show")) {
+                return devices;
+            }
+            if (command.contains("wifi") && command.contains("list")) {
+                return WIFI_LIST;
+            }
+            return "";
+        }
+    }
+
+    private static class FakeWebSocket extends WebSocketService {
+        final List<WifiDto.Response.Update> sent = new ArrayList<>();
+
+        @Override
+        public synchronized void broadcastWifi(WifiDto.Response.Update update) {
+            sent.add(update);
+        }
+    }
+
+    private static WifiService pushingService(FakeNmcli nmcli, FakeWebSocket webSocket, boolean enabled) {
+        WifiService service = new WifiService();
+        ReflectionTestUtils.setField(service, "isEnabled", enabled);
+        ReflectionTestUtils.setField(service, "nmcli", nmcli);
+        ReflectionTestUtils.setField(service, "webSocketService", webSocket);
+        // the checks of the first run (saved networks, restarting a manual hotspot) are done
+        ReflectionTestUtils.setField(service, "retriesChecked", true);
+        return service;
+    }
+
+    @Test
+    void theClientsAreSentTheStateOnlyWhenItChanged() {
+        FakeNmcli nmcli = new FakeNmcli();
+        FakeWebSocket webSocket = new FakeWebSocket();
+        WifiService service = pushingService(nmcli, webSocket, true);
+
+        service.checkConnection();
+        assertThat(webSocket.sent).hasSize(1);
+        WifiDto.Response.Update update = webSocket.sent.get(0);
+        assertThat(update.getHotspot()).isNull();
+        assertThat(update.getStatus().isWifiConnected()).isTrue();
+        assertThat(update.getStatus().getSsid()).isEqualTo("HierKlicken");
+        assertThat(update.getKnown()).isEmpty();
+
+        // nothing changed: one nmcli call (the device state), nothing sent, the subscribers get the last state
+        nmcli.calls.clear();
+        service.checkConnection();
+        assertThat(nmcli.calls).hasSize(1);
+        assertThat(webSocket.sent).hasSize(1);
+        assertThat(service.getUpdate()).isSameAs(update);
+        assertThat(nmcli.calls).hasSize(1);
+
+        nmcli.devices = DEVICES_WIFI_CONNECTING;
+        service.checkConnection();
+        assertThat(webSocket.sent).hasSize(2);
+        assertThat(webSocket.sent.get(1).getStatus().isWifiConnected()).isFalse();
+    }
+
+    @Test
+    void withoutWifiTheClientsAreSentNotAvailableWithoutNmcliCalls() {
+        FakeNmcli nmcli = new FakeNmcli();
+        FakeWebSocket webSocket = new FakeWebSocket();
+        WifiService service = pushingService(nmcli, webSocket, false);
+
+        WifiDto.Response.Update update = service.getUpdate();
+        assertThat(update.getHotspot()).isNull();
+        assertThat(update.getStatus().isAvailable()).isFalse();
+        service.checkConnection();
+        service.checkConnection();
+        assertThat(webSocket.sent).containsExactly(update);
+        assertThat(nmcli.calls).isEmpty();
+    }
+
+    @Test
+    void onlyAdminsAreSentTheStatusAndTheSavedNetworks() {
+        WifiDto.Response.Hotspot hotspot = new WifiDto.Response.Hotspot("CocktailPi-97E3", "abcd2345ef", null, false);
+        WifiDto.Response.Update update = new WifiDto.Response.Update(hotspot, new WifiDto.Response.Status(true, false,
+                null, null, "10.42.0.1", false, null), List.of(new WifiDto.Response.KnownNetwork("id", "Home", false)));
+        assertThat(update.forUser(true)).isSameAs(update);
+        WifiDto.Response.Update forUser = update.forUser(false);
+        assertThat(forUser.getHotspot()).isEqualTo(hotspot);
+        assertThat(forUser.getStatus()).isNull();
+        assertThat(forUser.getKnown()).isNull();
     }
 }

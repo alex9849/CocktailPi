@@ -21,10 +21,13 @@ public class WifiEndpoint {
     @Autowired
     private WifiService wifiService;
 
-    /** Public: every client shows the hotspot screen while it runs. No content: no hotspot. */
+    /**
+     * Public: every client shows the hotspot screen while it runs. No content: no hotspot. Logged-in clients get it
+     * over the WebSocket, this is for the others (the login page).
+     */
     @RequestMapping(value = "hotspot", method = RequestMethod.GET)
-    public ResponseEntity<?> getHotspot(Authentication authentication, HttpServletRequest request) {
-        WifiDto.Response.Hotspot hotspot = wifiService.getHotspot(authentication, request);
+    public ResponseEntity<?> getHotspot() {
+        WifiDto.Response.Hotspot hotspot = wifiService.getHotspot();
         return hotspot == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(hotspot);
     }
 

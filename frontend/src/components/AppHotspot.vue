@@ -60,7 +60,7 @@
           @click="showInfo = false"
         />
         <q-btn
-          v-if="hotspot.canManage"
+          v-if="canManageWifi"
           color="positive"
           :icon="mdiWifiCog"
           :label="$t('component.hotspot.change_wifi_btn_label')"
@@ -112,6 +112,7 @@ function qrSvg (text) {
 
 // While CocktailPi runs its WiFi hotspot, every client (also the login page and the kiosk) shows how to join it and
 // where to set up the WiFi. It opens by itself when the hotspot was started automatically or by this client, and from the user menu.
+// "Set up WiFi" only for who may change the WiFi (common/canManageWifi).
 export default {
   name: 'AppHotspot',
   components: { CSettingsWifi },
@@ -125,8 +126,6 @@ export default {
   created () {
     this.mdiAccessPoint = mdiAccessPoint
     this.mdiWifiCog = mdiWifiCog
-    this.poll()
-    this.timer = setInterval(this.poll, 10000)
   },
   unmounted () {
     clearInterval(this.timer)
@@ -134,7 +133,9 @@ export default {
   computed: {
     ...mapGetters({
       hotspot: 'common/getHotspot',
-      isAdmin: 'auth/isAdmin'
+      canManageWifi: 'common/canManageWifi',
+      isAdmin: 'auth/isAdmin',
+      socketConnected: 'websocket/isConnected'
     }),
     showInfo: {
       get () {
@@ -154,6 +155,17 @@ export default {
     }
   },
   watch: {
+    // Logged in, the hotspot comes over the WebSocket. Without it (login page, reconnecting) it is polled.
+    socketConnected: {
+      immediate: true,
+      handler (connected) {
+        clearInterval(this.timer)
+        if (!connected) {
+          this.poll()
+          this.timer = setInterval(this.poll, 10000)
+        }
+      }
+    },
     wifiQrText (text) {
       qrSvg(text).then(svg => { this.qrWifi = svg })
     },

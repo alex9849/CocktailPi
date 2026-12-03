@@ -349,9 +349,8 @@ export default {
   components: { CQuestion },
   data () {
     return {
-      status: null,
+      // the networks in range from the last scan
       networks: [],
-      known: [],
       // the running server call (status, scan, connect, forget, password, hotspot): locks all other actions
       busy: null,
       connectDialog: null,
@@ -363,27 +362,25 @@ export default {
   },
   created () {
     Object.assign(this, { mdiAlertOutline, mdiDeleteOutline, mdiEye, mdiEyeOff, mdiWifiOff })
-    this.run('status', this.reload).then(() => {
-      if (this.status.available) {
+    // Admins have the status and the saved networks from the WebSocket (also changes made elsewhere: other clients,
+    // the automatic hotspot). Otherwise (the autologin session while the hotspot runs) they are fetched.
+    const loaded = this.status ? Promise.resolve() : this.run('status', this.reload)
+    loaded.then(() => {
+      if (this.status?.available) {
         this.scan()
       }
     })
-    // follows changes made elsewhere (other clients, the automatic hotspot)
-    this.timer = setInterval(() => {
-      if (!this.busy) {
-        this.reload()
-      }
-    }, 10000)
-  },
-  unmounted () {
-    clearInterval(this.timer)
   },
   computed: {
     ...mapGetters({
       color: 'appearance/getNormalColors',
-      hotspot: 'common/getHotspot'
+      hotspot: 'common/getHotspot',
+      status: 'common/getWifiStatus'
     }),
-    // connected and saved from the polled status and saved networks, not from the last scan
+    known () {
+      return this.$store.getters['common/getWifiKnown'] || []
+    },
+    // connected and saved from the current status and saved networks, not from the last scan
     inRange () {
       const { status, known } = this
       return this.networks.map(network => ({
@@ -430,13 +427,13 @@ export default {
     reload () {
       return WifiService.getStatus().then(this.refresh)
     },
-    // the status, the saved networks and the hotspot (the hotspot screen of all clients updates with it)
+    // the status of an action and the saved networks (admins get both over the WebSocket as well)
     refresh (status) {
-      this.status = status
-      return Promise.all([
-        status.available ? WifiService.getKnownNetworks().then(known => { this.known = known }) : null,
-        this.$store.dispatch('common/fetchHotspot')
-      ])
+      this.$store.commit('common/setWifiStatus', status)
+      return status.available ? this.reloadKnown() : null
+    },
+    reloadKnown () {
+      return WifiService.getKnownNetworks().then(known => this.$store.commit('common/setWifiKnown', known))
     },
     scan () {
       return this.run('scan', () => WifiService.getNetworks()
@@ -466,7 +463,7 @@ export default {
         .then(() => {
           this.forgetDialog = null
           this.$q.notify({ type: 'positive', message: this.$t('component.settings_wifi.notifications.forgotten') })
-          return WifiService.getKnownNetworks().then(known => { this.known = known })
+          return this.reloadKnown()
         }))
     },
     onResetPassword () {

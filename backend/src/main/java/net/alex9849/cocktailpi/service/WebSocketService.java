@@ -6,18 +6,22 @@ import net.alex9849.cocktailpi.model.eventaction.RunningAction;
 import net.alex9849.cocktailpi.model.pump.Pump;
 import net.alex9849.cocktailpi.model.pump.PumpJobState;
 import net.alex9849.cocktailpi.model.system.DispensingAreaState;
+import net.alex9849.cocktailpi.model.user.ERole;
 import net.alex9849.cocktailpi.payload.dto.cocktail.CocktailProgressDto;
 import net.alex9849.cocktailpi.payload.dto.eventaction.EventActionDto;
 import net.alex9849.cocktailpi.payload.dto.pump.PumpDto;
+import net.alex9849.cocktailpi.payload.dto.wifi.WifiDto;
 import net.alex9849.cocktailpi.payload.response.DispensingAreaStateDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.Nullable;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.user.SimpUser;
 import org.springframework.messaging.simp.user.SimpUserRegistry;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.stereotype.Service;
 
+import java.security.Principal;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -38,6 +42,7 @@ public class WebSocketService {
     public static final String WS_DISPENSING_AREA = "/topic/dispensingarea";
     public static final String WS_PUMP_RUNNING_STATE_DESTINATION = "/topic/pump/runningstate";
     public static final String WS_UI_STATE_INFOS =  "/topic/uistateinfos";
+    public static final String WS_WIFI_DESTINATION = "/topic/wifi";
 
     public synchronized void broadcastCurrentCocktailProgress(@Nullable CocktailProgress cocktailprogress) {
         Object cocktailprogressDto = "DELETE";
@@ -151,5 +156,23 @@ public class WebSocketService {
         for(String username : subscribers) {
             sendDetectedGlassToUser(dispensingAreaState, username);
         }
+    }
+
+    public synchronized void broadcastWifi(WifiDto.Response.Update update) {
+        for (SimpUser user : simpUserRegistry.getUsers()) {
+            sendWifiToUser(update, user.getPrincipal());
+        }
+    }
+
+    /** The status and the saved networks only for admins */
+    public synchronized void sendWifiToUser(WifiDto.Response.Update update, Principal user) {
+        if (user != null) {
+            simpMessagingTemplate.convertAndSendToUser(user.getName(), WS_WIFI_DESTINATION, update.forUser(isAdmin(user)));
+        }
+    }
+
+    static boolean isAdmin(Principal user) {
+        return user instanceof Authentication authentication && authentication.getAuthorities().stream()
+                .anyMatch(a -> ERole.ROLE_ADMIN.getAuthority().equals(a.getAuthority()));
     }
 }

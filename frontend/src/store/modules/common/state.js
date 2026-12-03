@@ -24,8 +24,11 @@ export default function () {
       enable: false,
       filter: null
     },
-    // the running WiFi hotspot (null: none), polled by AppHotspot
+    // the running WiFi hotspot (null: none): pushed over the WebSocket, polled by AppHotspot without it (login page)
     hotspot: null,
+    // WiFi status and saved networks (admins get them over the WebSocket, the WiFi settings fetch them otherwise)
+    wifiStatus: null,
+    wifiKnown: null,
     // the hotspot screen (how to join it) is open; opened from the user menu or when the hotspot starts
     hotspotInfoOpen: false
   }
