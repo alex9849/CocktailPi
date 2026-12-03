@@ -2,6 +2,7 @@ package net.alex9849.cocktailpi.service.wifi;
 
 import jakarta.servlet.http.HttpServletRequest;
 import net.alex9849.cocktailpi.config.security.AuthTokenFilter;
+import net.alex9849.cocktailpi.model.user.ERole;
 import net.alex9849.cocktailpi.payload.dto.wifi.WifiDto;
 import net.alex9849.cocktailpi.repository.OptionsRepository;
 import net.alex9849.cocktailpi.service.DefaultUserService;
@@ -14,6 +15,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -218,10 +220,9 @@ public class WifiService {
         if (!(user instanceof Authentication authentication)) {
             return false;
         }
-        Set<String> authorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority)
-                .collect(Collectors.toSet());
-        return authorities.contains("ADMIN") || hotspotState != null
-                && authorities.contains(AuthTokenFilter.DEFAULT_USER_SESSION)
+        Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
+        return authorities.contains(ERole.ROLE_ADMIN) || hotspotState != null
+                && authorities.contains(new SimpleGrantedAuthority(AuthTokenFilter.DEFAULT_USER_SESSION))
                 && origin == DefaultUserService.Origin.LOCAL;
     }
 

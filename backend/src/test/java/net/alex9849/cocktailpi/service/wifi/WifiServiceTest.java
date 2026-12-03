@@ -1,6 +1,8 @@
 package net.alex9849.cocktailpi.service.wifi;
 
 import net.alex9849.cocktailpi.config.security.AuthTokenFilter;
+import net.alex9849.cocktailpi.model.user.ERole;
+import net.alex9849.cocktailpi.model.user.User;
 import net.alex9849.cocktailpi.payload.dto.wifi.WifiDto;
 import net.alex9849.cocktailpi.service.DefaultUserService;
 import net.alex9849.cocktailpi.service.WebSocketService;
@@ -8,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -162,9 +165,11 @@ class WifiServiceTest {
 
     // --- who may change the WiFi ---
 
-    private static Authentication session(boolean passwordLess, String... authorities) {
-        List<SimpleGrantedAuthority> granted = new java.util.ArrayList<>(Arrays.stream(authorities)
-                .map(SimpleGrantedAuthority::new).toList());
+    /** Like a real session: the roles of the user (see User#getAuthorities) and the marker of a password-less session */
+    private static Authentication session(boolean passwordLess, ERole role) {
+        User user = new User();
+        user.setAuthority(role);
+        List<GrantedAuthority> granted = new ArrayList<>(user.getAuthorities());
         if (passwordLess) {
             granted.add(new SimpleGrantedAuthority(AuthTokenFilter.DEFAULT_USER_SESSION));
         }
@@ -194,29 +199,29 @@ class WifiServiceTest {
 
     @Test
     void adminsMayAlwaysManage() {
-        assertThat(service(false).mayManage(session(false, "ADMIN"), from("192.168.1.20"))).isTrue();
+        assertThat(service(false).mayManage(session(false, ERole.ROLE_ADMIN), from("192.168.1.20"))).isTrue();
     }
 
     @Test
     void theDefaultUserAtTheMachineMayManageWhileTheHotspotRuns() {
-        assertThat(service(true).mayManage(session(true, "USER"), from("127.0.0.1"))).isTrue();
-        assertThat(service(false).mayManage(session(true, "USER"), from("127.0.0.1"))).isFalse();
+        assertThat(service(true).mayManage(session(true, ERole.ROLE_USER), from("127.0.0.1"))).isTrue();
+        assertThat(service(false).mayManage(session(true, ERole.ROLE_USER), from("127.0.0.1"))).isFalse();
     }
 
     @Test
     void theSameRuleForWebSocketSessions() {
-        assertThat(service(true).mayManage(session(true, "USER"), DefaultUserService.Origin.LOCAL)).isTrue();
-        assertThat(service(true).mayManage(session(true, "USER"), DefaultUserService.Origin.REMOTE)).isFalse();
-        assertThat(service(false).mayManage(session(true, "USER"), DefaultUserService.Origin.LOCAL)).isFalse();
-        assertThat(service(false).mayManage(session(false, "ADMIN"), (DefaultUserService.Origin) null)).isTrue();
+        assertThat(service(true).mayManage(session(true, ERole.ROLE_USER), DefaultUserService.Origin.LOCAL)).isTrue();
+        assertThat(service(true).mayManage(session(true, ERole.ROLE_USER), DefaultUserService.Origin.REMOTE)).isFalse();
+        assertThat(service(false).mayManage(session(true, ERole.ROLE_USER), DefaultUserService.Origin.LOCAL)).isFalse();
+        assertThat(service(false).mayManage(session(false, ERole.ROLE_ADMIN), (DefaultUserService.Origin) null)).isTrue();
     }
 
     @Test
     void otherSessionsMayNotManage() {
         // the default user of remote devices
-        assertThat(service(true).mayManage(session(true, "USER"), from("10.42.0.23"))).isFalse();
+        assertThat(service(true).mayManage(session(true, ERole.ROLE_USER), from("10.42.0.23"))).isFalse();
         // a password session at the machine
-        assertThat(service(true).mayManage(session(false, "USER"), from("127.0.0.1"))).isFalse();
+        assertThat(service(true).mayManage(session(false, ERole.ROLE_USER), from("127.0.0.1"))).isFalse();
         assertThat(service(true).mayManage(null, from("127.0.0.1"))).isFalse();
     }
 
