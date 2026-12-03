@@ -41,8 +41,9 @@ Forgot the password? Reset it on the [command line](./cli).
 
 ## Autologin (default users)
 
-On a machine in the living room nobody wants to type a password. In the user editor you can mark a user
-for **Autologin (local)** and/or **Autologin (remote)**:
+On a machine in the living room nobody wants to type a password. In the user editor an admin can mark a
+user for **Autologin (local)** and/or **Autologin (remote)**. Only admins can change this, also for their
+own account:
 
 - **Local** means the browser on the Pi itself, i.e. the touchscreen.
 - **Remote** means every other device, e.g. phones in your WiFi.

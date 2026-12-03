@@ -87,7 +87,17 @@ machine's data, see [Backup, import/export & updates](./backup-and-updates#backu
 
 If the touchscreen UI is too small or too large, SSH into the Pi again, become root (`sudo -i`) and
 run the installer command from above. Choose your language and then
-**Configuration: Change size of Touchscreen UI**. The UI restarts automatically.
+**Configuration: Change size of Touchscreen UI**.
+
+The installer asks for a scaling factor like the zoom of a browser: `1` is the normal size, `1.25` makes
+everything 25 % larger, `0.8` 20 % smaller. Any value from `0.25` to `5` works, with a dot or a comma. The
+touchscreen UI restarts with the new size after a few seconds. You can run it again as often as you like
+until the size fits your screen.
+
+::: tip
+Useful values: `1.25` to `1.5` for small screens with a high resolution, `0.8` to `0.9` for large screens
+where the cards should get smaller.
+:::
 
 ## Try it without hardware (Docker)
 
