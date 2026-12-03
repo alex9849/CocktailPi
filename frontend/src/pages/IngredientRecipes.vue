@@ -129,6 +129,7 @@ export default {
       this.orderDialog.show = false
       this.orderDialog.recipe = null
       this.orderDialog.loadingId = null
+      this.$store.commit('cocktailProgress/setShowProgressDialog', true)
     },
     openOrderDialog (recipe) {
       if (this.orderDialog.loadingId !== null) {

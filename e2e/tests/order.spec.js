@@ -25,10 +25,9 @@ test('order a cocktail from the recipe page, watch the progress and cancel it', 
     await expect(makeButton).toBeEnabled()
     await makeButton.click()
 
-    // after ordering the progress card slides in, clicking it opens the production dialog
+    // after ordering the production dialog opens, the progress card stays behind it
     const toast = progressToast(page)
     await expect(toast).toContainText(setup.recipeName)
-    await toast.getByRole('button', { name: 'Show details' }).click()
     const progress = progressDialog(page)
     await expect(progress).toBeVisible()
     await expect(progress.getByText(setup.recipeName)).toBeVisible()

@@ -67,7 +67,6 @@ test('the dialog continues a manual step, cancels and stays open while the user 
     await page.goto(`/recipe/${setup.recipeId}`)
     await page.getByRole('button', { name: 'Make cocktail' }).click()
     await orderButton(orderDialog(page)).click()
-    await progressToast(page).getByRole('button', { name: 'Show details' }).click()
     const dialog = progressDialog(page)
     const steps = dialog.locator('[data-step-index]')
     await expect(steps).toHaveCount(2)
