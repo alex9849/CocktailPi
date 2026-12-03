@@ -1,9 +1,11 @@
 package net.alex9849.cocktailpi.endpoints;
 
+import net.alex9849.cocktailpi.model.pump.Pump;
 import net.alex9849.cocktailpi.model.user.ERole;
 import net.alex9849.cocktailpi.testsupport.ApiClient;
 import net.alex9849.cocktailpi.testsupport.ApiClient.Response;
 import net.alex9849.cocktailpi.utils.SpringUtility;
+import net.alex9849.motorlib.motor.IMotor;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -49,11 +51,26 @@ class DemoModeTest {
     @BeforeAll
     static void rememberContext() {
         previousContext = SpringUtility.getContext();
+        resetMotorDrivers();
     }
 
     @AfterAll
     static void restoreContext() {
         ReflectionTestUtils.setField(SpringUtility.class, "applicationContext", previousContext);
+        resetMotorDrivers();
+    }
+
+    /**
+     * The motor drivers are cached statically by pump id. Both databases have pumps with the same ids, so the drivers
+     * of one context must not be used for the pumps of the other.
+     */
+    @SuppressWarnings("unchecked")
+    private static void resetMotorDrivers() {
+        Map<Long, IMotor> drivers = (Map<Long, IMotor>) ReflectionTestUtils.getField(Pump.class, "motorDrivers");
+        synchronized (drivers) {
+            drivers.values().forEach(IMotor::shutdown);
+            drivers.clear();
+        }
     }
 
     @BeforeEach
