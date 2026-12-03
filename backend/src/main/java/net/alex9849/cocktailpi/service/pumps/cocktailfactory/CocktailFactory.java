@@ -387,11 +387,15 @@ public class CocktailFactory {
         if(this.currentProductionStepWorker instanceof WrittenInstructionProductionStepWorker worker) {
             cocktailprogress.setWrittenInstruction(worker.getProgress().getMessage());
         }
-        // the steps as the user sees them, each with the workers that execute it (pumping up belongs to none)
-        Map<ProductionStep, List<AbstractProductionStepWorker>> workersByStep = this.productionStepWorkers.stream()
+        // the steps as the user sees them, each with the workers that execute it (pumping up belongs to none). Like the
+        // workers, the ingredients of a step added by hand and the automatic ones are two steps: only one is current.
+        record StepPart(ProductionStep productionStep, boolean manual) {}
+        Map<StepPart, List<AbstractProductionStepWorker>> workersByStepPart = this.productionStepWorkers.stream()
                 .filter(x -> x.getProductionStep() != null)
-                .collect(Collectors.groupingBy(AbstractProductionStepWorker::getProductionStep, LinkedHashMap::new, Collectors.toList()));
-        cocktailprogress.setSteps(workersByStep.entrySet().stream().map(x -> toProgressStep(x.getKey(), x.getValue())).toList());
+                .collect(Collectors.groupingBy(x -> new StepPart(x.getProductionStep(), x instanceof ManualProductionStepWorker),
+                        LinkedHashMap::new, Collectors.toList()));
+        cocktailprogress.setSteps(workersByStepPart.entrySet().stream()
+                .map(x -> toProgressStep(x.getKey().productionStep(), x.getValue())).toList());
         return cocktailprogress;
     }
 
@@ -402,18 +406,14 @@ public class CocktailFactory {
             step.setMessage(wIPStep.getMessage());
         } else {
             step.setType(CocktailProgressStep.Type.ADD_INGREDIENTS);
-            List<ProductionStepIngredient> manualIngredients = new ArrayList<>();
-            List<ProductionStepIngredient> automaticIngredients = new ArrayList<>();
-            for(AbstractProductionStepWorker worker : workers) {
-                if(worker instanceof ManualProductionStepWorker manualWorker) {
-                    manualIngredients.addAll(manualWorker.getIngredients());
-                }
-            }
-            for(ProductionStepIngredient psi : ((AddIngredientsProductionStep) productionStep).getStepIngredients()) {
-                if(psi.getAmount() >= 1 && !manualIngredients.contains(psi)) {
-                    automaticIngredients.add(psi);
-                }
-            }
+            List<ProductionStepIngredient> manualIngredients = workers.stream()
+                    .filter(x -> x instanceof ManualProductionStepWorker)
+                    .flatMap(x -> ((ManualProductionStepWorker) x).getIngredients().stream()).toList();
+            // the automatic part: the ingredients of the step that are on a pump
+            List<ProductionStepIngredient> automaticIngredients = !manualIngredients.isEmpty() ? List.of()
+                    : ((AddIngredientsProductionStep) productionStep).getStepIngredients().stream()
+                    .filter(x -> x.getAmount() >= 1 && pumpedAmountByIngredientId.containsKey(x.getIngredient().getId()))
+                    .toList();
             step.setManualIngredients(manualIngredients);
             step.setAutomaticIngredients(automaticIngredients);
         }
