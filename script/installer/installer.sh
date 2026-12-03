@@ -302,42 +302,46 @@ if [ "$modsel" = "3" ]; then
 
   while true; do
     if [ "$langsel" = "1" ]; then
-        read -p "Geben Sie den Skalierungsfaktor an (positive ganze Zahl, oder Kommazahl): " zoomsel
+        read -p "Geben Sie den Skalierungsfaktor der Oberfläche an (z.B. 0.8, 1, 1.25, 1.5): " zoomsel
     else
-        read -p "Enter default scaling level (positive number, may be floating point number): " zoomsel
+        read -p "Enter the scaling factor of the UI (e.g. 0.8, 1, 1.25, 1.5): " zoomsel
     fi
-    # Check if input is a positive number (integer or float)
-    if [[ "$zoomsel" =~ ^[+]?[0-9]+([.][0-9]+)?$ ]] && awk "BEGIN { exit ($zoomsel > 0 ? 0 : 1) }"; then
+    zoomsel="${zoomsel//,/.}"
+    # a factor between 0.25 and 5, like the zoom of the browser
+    if [[ "$zoomsel" =~ ^[0-9]+([.][0-9]+)?$ ]] && awk "BEGIN { exit ($zoomsel >= 0.25 && $zoomsel <= 5 ? 0 : 1) }"; then
       break
     else
       if [ "$langsel" = "1" ]; then
-          color r x "Ungültige Eingabe. Bitte geben Sie eine positive Zahl (z.B. 0.5, 1.0, 3.2, 5) an."
+          color r x "Ungültige Eingabe. Bitte geben Sie eine Zahl zwischen 0.25 und 5 an (1 = normale Größe)."
       else
-          color r x "Invalid input. Please enter a positive number (e.g., 0.5, 1.0, 3.2, 5)."
+          color r x "Invalid input. Please enter a number between 0.25 and 5 (1 = normal size)."
       fi
     fi
   done
-  WAYFIRE_CMD="wayfire -c ~/.config/wayfire.ini"
-  WAYFIRE_EXEC=$(basename $(echo "$WAYFIRE_CMD" | awk '{print $1}'))
+  # the browser stores the zoom as a level: factor = 1.2 ^ level
+  zoomlevel=$(awk "BEGIN { printf \"%.4f\", log($zoomsel) / log(1.2) }")
   FILE="/home/pi/.config/chromium-profile/Default/Preferences"
-  NEW_JSON="{\"partition\": {\"default_zoom_level\": {\"x\": $zoomsel}}}"
 
-  pkill -f wayfire
+  # stop the kiosk and wait until it is gone: the browser writes its preferences when it exits, and a new
+  # compositor can't take over the screen while the old one still runs
+  pkill -x chromium
+  pkill -x wayfire
+  for i in $(seq 1 40); do
+    pgrep -x chromium > /dev/null || pgrep -x wayfire > /dev/null || break
+    sleep 0.5
+  done
 
   sudo -u pi mkdir -p "$(dirname "$FILE")"
-  if [ ! -f "$FILE" ]; then
-    # File does not exist — create with NEW_JSON
-    sudo -u pi echo "$NEW_JSON" > "$FILE"
-  else
-    # File exists — merge NEW_JSON into it
-    TMP_FILE='TempPreferences'
-    touch "$TMP_FILE"
-    echo "$NEW_JSON" | sudo -u pi jq -s '.[0] * .[1]' "$FILE" - > "$TMP_FILE"
-    mv -f "$TMP_FILE" "$FILE"
-    chown pi:pi "$FILE"
-    chmod 600 "$FILE"
-
+  if [ ! -s "$FILE" ]; then
+    echo '{}' | sudo -u pi tee "$FILE" > /dev/null
   fi
+  TMP_FILE=$(sudo -u pi mktemp)
+  if sudo -u pi jq --argjson z "$zoomlevel" '.partition.default_zoom_level.x = $z' "$FILE" | sudo -u pi tee "$TMP_FILE" > /dev/null \
+      && [ -s "$TMP_FILE" ]; then
+    sudo -u pi cp "$TMP_FILE" "$FILE"
+  fi
+  rm -f "$TMP_FILE"
+
   PI_ID=$(id -u pi)
   sudo -u pi XDG_RUNTIME_DIR=/run/user/$PI_ID \
     nohup wayfire -c /home/pi/.config/wayfire.ini > /dev/null 2>&1 < /dev/null & disown
