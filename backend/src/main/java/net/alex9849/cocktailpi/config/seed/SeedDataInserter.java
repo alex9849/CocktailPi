@@ -9,9 +9,13 @@ import net.alex9849.cocktailpi.model.Glass;
 import net.alex9849.cocktailpi.model.gpio.GpioBoard;
 import net.alex9849.cocktailpi.model.gpio.local.LocalGpioBoard;
 import net.alex9849.cocktailpi.model.pump.DcPump;
+import net.alex9849.cocktailpi.model.pump.Pump;
 import net.alex9849.cocktailpi.model.pump.StepperPump;
 import net.alex9849.cocktailpi.model.recipe.Recipe;
+import net.alex9849.cocktailpi.model.system.settings.ReversePumpSettings;
+import net.alex9849.cocktailpi.model.recipe.ingredient.AutomatedIngredient;
 import net.alex9849.cocktailpi.model.recipe.ingredient.Ingredient;
+import net.alex9849.cocktailpi.model.recipe.ingredient.IngredientGroup;
 import net.alex9849.cocktailpi.model.user.ERole;
 import net.alex9849.cocktailpi.model.user.User;
 import net.alex9849.cocktailpi.payload.dto.category.CategoryDto;
@@ -22,8 +26,10 @@ import net.alex9849.cocktailpi.payload.dto.recipe.productionstep.AddIngredientsP
 import net.alex9849.cocktailpi.payload.dto.recipe.productionstep.ProductionStepDto;
 import net.alex9849.cocktailpi.payload.dto.recipe.productionstep.ProductionStepIngredientDto;
 import net.alex9849.cocktailpi.payload.dto.recipe.productionstep.WrittenInstructionProductionStepDto;
+import net.alex9849.cocktailpi.payload.dto.system.settings.PowerLimitSettingsDto;
 import net.alex9849.cocktailpi.service.*;
 import net.alex9849.cocktailpi.service.pumps.PumpDataService;
+import net.alex9849.cocktailpi.service.pumps.PumpMaintenanceService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +42,7 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +51,19 @@ import java.util.stream.Collectors;
 @Component
 @Transactional
 public class SeedDataInserter {
+    /**
+     * Demo mode: the ingredients on the first demo pumps (a group: its alphabetically first automated ingredient).
+     * Chosen so that about ten seeded recipes (screwdriver, martinis, gin & juice, ...) can be made right away, and
+     * a few more with one or two ingredients added by hand.
+     */
+    private static final List<String> DEMO_PUMP_INGREDIENTS = List.of("Vodka", "Dry Gin", "White Vermouth",
+            "Orange Juice", "Pineapple Juice", "Grenadine Syrup");
+    /** Demo mode: every pump uses this much power, the power limit lets 4 of them run at the same time */
+    private static final int DEMO_PUMP_POWER_IN_MW = 6000;
+    private static final int DEMO_POWER_LIMIT_IN_MW = 4 * DEMO_PUMP_POWER_IN_MW;
+    /** Demo mode: the direction pin of the reverse pumping, the first pin after the ones of the demo pumps */
+    private static final int DEMO_DIRECTION_PIN = 12;
+
     @Autowired
     private IngredientService ingredientService;
 
@@ -64,6 +84,12 @@ public class SeedDataInserter {
 
     @Autowired
     private GlassService glassService;
+
+    @Autowired
+    private PumpMaintenanceService pumpMaintenanceService;
+
+    @Autowired
+    private PowerLimitService powerLimitService;
 
     Logger logger = LoggerFactory.getLogger(SeedDataInserter.class);
 
@@ -87,6 +113,9 @@ public class SeedDataInserter {
         this.migrateRecipes(defaultUser, ingredientsOldIdToNewIdMap, categoriesOldIdToNewIdMap, glassesOldIdToNewIdMap);
         if (isDemoMode || isDevMode) {
             this.createDemoPumps(gpioBoard);
+            if (isDemoMode) {
+                this.setUpDemoPumps(gpioBoard);
+            }
         }
         logger.info("Finished inserting seed data into database.");
     }
@@ -189,6 +218,48 @@ public class SeedDataInserter {
             stepperPump.setEnablePin(gpioBoard.getPin(nrDcPumps + ((i - nrDcPumps) * 2)));
             stepperPump.setStepPin(gpioBoard.getPin(nrDcPumps + ((i - nrDcPumps) * 2) + 1));
             this.pumpService.createPump(stepperPump);
+        }
+    }
+
+    /**
+     * Puts {@link #DEMO_PUMP_INGREDIENTS} on the first pumps (one full bottle each, pumped up and ready to order),
+     * gives every pump a power consumption and enables the power limit and the reverse pumping.
+     */
+    private void setUpDemoPumps(GpioBoard gpioBoard) {
+        List<Pump> pumps = pumpService.getAllPumps().stream().sorted(Comparator.comparingLong(Pump::getId)).toList();
+        for (Pump pump : pumps) {
+            pump.setPowerConsumption(DEMO_PUMP_POWER_IN_MW);
+            pumpService.updatePump(pump);
+        }
+        PowerLimitSettingsDto.Duplex.Detailed powerLimit = new PowerLimitSettingsDto.Duplex.Detailed();
+        powerLimit.setEnable(true);
+        powerLimit.setLimit(DEMO_POWER_LIMIT_IN_MW);
+        powerLimitService.setPowerLimit(powerLimit);
+
+        ReversePumpSettings.Config reversePumping = new ReversePumpSettings.Config();
+        reversePumping.setDirectorPin(gpioBoard.getPin(DEMO_DIRECTION_PIN));
+        reversePumping.setOvershoot(20);
+        reversePumping.setAutoPumpBackTimer(30);
+        ReversePumpSettings reversePumpSettings = new ReversePumpSettings();
+        reversePumpSettings.setEnable(true);
+        reversePumpSettings.setSettings(reversePumping);
+        pumpMaintenanceService.setReversePumpingSettings(reversePumpSettings);
+
+        for (int i = 0; i < DEMO_PUMP_INGREDIENTS.size() && i < pumps.size(); i++) {
+            Ingredient ingredient = ingredientService.getByName(DEMO_PUMP_INGREDIENTS.get(i));
+            if (ingredient instanceof IngredientGroup group) {
+                ingredient = group.getChildren().stream().filter(c -> c instanceof AutomatedIngredient)
+                        .min(Comparator.comparing(Ingredient::getName)).orElse(null);
+            }
+            if (!(ingredient instanceof AutomatedIngredient automated)) {
+                logger.warn("Demo pump ingredient {} not found", DEMO_PUMP_INGREDIENTS.get(i));
+                continue;
+            }
+            Pump pump = pumps.get(i);
+            pump.setCurrentIngredient(automated);
+            pump.setFillingLevelInMl(automated.getBottleSize());
+            pump.setPumpedUp(true);
+            pumpService.updatePump(pump);
         }
     }
 
