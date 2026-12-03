@@ -62,6 +62,7 @@ public class WebSecurityConfig {
                                 .requestMatchers("/api/ingredient/*/image").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/api/system/settings/appearance").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/api/system/version").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/wifi/hotspot").permitAll()
                                 .requestMatchers("/api/**").authenticated()
                                 .requestMatchers("/**").permitAll()
                 )

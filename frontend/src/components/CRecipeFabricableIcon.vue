@@ -29,7 +29,10 @@
         {{ $t('component.recipe_fabricable_icon.missing') }}
       </q-chip>
     </div>
-    <div v-else>
+    <div v-else class="row no-wrap items-center">
+      <span class="text-caption q-mr-xs">
+        {{ $t('component.recipe_fabricable_icon.' + (allIngredientsOnPump ? 'fully_automatic' : allIngredientsOwned ? 'semi_automatic' : 'missing')) }}
+      </span>
       <q-icon
         v-if="allIngredientsOnPump"
         :name="mdiCheckBold"

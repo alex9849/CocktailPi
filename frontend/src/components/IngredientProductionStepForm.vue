@@ -1,12 +1,14 @@
 <template>
   <div>
     <c-ingredient-selector
+      :dark="color.cardBodyDark"
       outlined
       :rules="[val => !v.modelValue.ingredient.required.$invalid || $t('errors.field_required')]"
       :selected="modelValue.ingredient"
       @update:selected="onIngredientSelect($event)"
     />
     <q-input
+      :dark="color.cardBodyDark"
       :label="amountLabel"
       type="number"
       outlined
@@ -20,6 +22,7 @@
     <div class="row">
       <div class="col-6">
         <q-checkbox
+          :dark="color.cardBodyDark"
           :label="$t('component.prod_step_editor_ingredient.scale_label')"
           :model-value="modelValue.scale"
           @update:model-value="v.modelValue.scale.$model = $event; $emit('update:modelValue', modelValue)"
@@ -27,6 +30,7 @@
       </div>
       <div class="col-6">
         <q-checkbox
+          :dark="color.cardBodyDark"
           class="col-6"
           :label="$t('component.prod_step_editor_ingredient.boostable_label')"
           :model-value="modelValue.boostable"
@@ -42,6 +46,7 @@
 import { minValue, required } from '@vuelidate/validators'
 import CIngredientSelector from './CIngredientSelector.vue'
 import useVuelidate from '@vuelidate/core'
+import { mapGetters } from 'vuex'
 
 export default {
   name: 'IngredientProductionStepForm',
@@ -90,6 +95,9 @@ export default {
     }
   },
   computed: {
+    ...mapGetters({
+      color: 'appearance/getNormalColors'
+    }),
     amountLabel () {
       if (this.modelValue.ingredient) {
         return this.$t('component.prod_step_editor_ingredient.amount_in',

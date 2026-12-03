@@ -1,7 +1,6 @@
 <template>
   <q-page class="page-content" padding>
-    <h5>{{ $t('page.recipes.my_recipes_headline') }}</h5>
-    <top-button-arranger>
+    <top-button-arranger :title="$t('page.recipes.my_recipes_headline')">
       <q-btn
         v-if="isRecipeCreatorRole"
         color="positive"

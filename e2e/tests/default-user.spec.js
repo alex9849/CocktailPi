@@ -180,7 +180,7 @@ test('switching off the own default user ends the session without password', asy
   await setDefaultUser(api, admin.id)
   await page.goto(`/admin/user/${admin.id}/edit`)
   await expect(page.getByLabel('Username')).toHaveValue(admin.username)
-  await page.getByRole('checkbox', { name: 'Default user (this device)' }).click()
+  await page.getByRole('checkbox', { name: 'Autologin (local)' }).click()
   await page.getByRole('button', { name: 'Save' }).click()
   await expect(page).toHaveURL(/\/login$/)
 })
@@ -188,7 +188,7 @@ test('switching off the own default user ends the session without password', asy
 test.describe('user management', () => {
   test.use({ loginAs: ADMIN })
 
-  const checkbox = page => page.getByRole('checkbox', { name: 'Default user (this device)' })
+  const checkbox = page => page.getByRole('checkbox', { name: 'Autologin (local)' })
   const editUser = (page, user) => page.goto(`/admin/user/${user.id}/edit`)
   const row = (page, user) => page.getByRole('row').filter({ hasText: user.username })
   const marked = '[data-test="default-user-marked"]'

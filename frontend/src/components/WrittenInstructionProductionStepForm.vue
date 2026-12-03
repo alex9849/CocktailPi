@@ -1,12 +1,13 @@
 <template>
   <div>
     <q-input
+      :dark="color.cardBodyDark"
       :model-value="modelValue.message"
       :rules="[
         val => !v.modelValue.message.required.$invalid || $t('errors.field_required'),
         val => !v.modelValue.message.maxLength.$invalid || $t('errors.max_letters', {nr: 500})
       ]"
-      tcype="textarea"
+      type="textarea"
       :label="$t('component.prod_step_editor_instruction.instruction_label')"
       counter
       outlined
@@ -20,6 +21,7 @@
 
 import { maxLength, required } from '@vuelidate/validators'
 import useVuelidate from '@vuelidate/core'
+import { mapGetters } from 'vuex'
 
 export default {
   name: 'WrittenInstructionProductionStepForm',
@@ -30,6 +32,11 @@ export default {
     }
   },
   emits: ['update:modelValue', 'valid', 'invalid'],
+  computed: {
+    ...mapGetters({
+      color: 'appearance/getNormalColors'
+    })
+  },
   setup () {
     return { v: useVuelidate() }
   },

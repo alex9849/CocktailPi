@@ -179,6 +179,17 @@ class EndpointPermissionTest {
             entry("POST /api/transfer/export", ADMIN),
             entry("POST /api/transfer/export/recipes", ADMIN),
 
+            // WiFi: ADMIN, while the hotspot runs also the default user at the machine (in code, see WifiEndpointTest)
+            entry("GET /api/wifi/hotspot", PUBLIC),
+            entry("GET /api/wifi/status", AUTHENTICATED),
+            entry("GET /api/wifi/networks", AUTHENTICATED),
+            entry("GET /api/wifi/known", AUTHENTICATED),
+            entry("DELETE /api/wifi/known/{id}", AUTHENTICATED),
+            entry("POST /api/wifi/connect", AUTHENTICATED),
+            entry("PUT /api/wifi/hotspot", AUTHENTICATED),
+            entry("DELETE /api/wifi/hotspot", AUTHENTICATED),
+            entry("DELETE /api/wifi/hotspot/password", AUTHENTICATED),
+
             entry("GET /api/user/", ADMIN),
             entry("GET /api/user/{id}", AUTHENTICATED),   // other users: ADMIN (in code)
             entry("GET /api/user/current", AUTHENTICATED),

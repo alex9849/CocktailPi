@@ -3,6 +3,7 @@
     class="q-gutter-y-sm"
   >
     <q-input
+      :dark="color.cardBodyDark"
       :label="$t('component.ingredient_form.name')"
       outlined
       :disable="disable"
@@ -15,6 +16,7 @@
       @update:model-value="e => setValue('name', e)"
     />
     <q-input
+      :dark="color.cardBodyDark"
       :label="$t('component.ingredient_form.alc_content')"
       outlined
       :disable="disable"
@@ -34,6 +36,7 @@
     >
       <div class="col">
         <q-toggle :label="$t('component.ingredient_form.remove_img')"
+                  :dark="color.cardBodyDark"
                   color="red"
                   :disable="disable"
                   v-if="modelValue.hasImage && !newImage"
@@ -41,6 +44,7 @@
                   @update:modelValue="onChangeRemoveImage($event)"
         />
         <q-file :label="$t('component.ingredient_form.image')"
+                :dark="color.cardBodyDark"
                 outlined
                 bottom-slots
                 :disable="disable"
@@ -61,7 +65,7 @@
         </q-file>
       </div>
     </div>
-    <q-separator/>
+    <q-separator :dark="color.cardBodyDark" />
     <q-tabs
       class="text-teal"
       inline-label
@@ -80,6 +84,7 @@
       />
     </q-tabs>
     <q-tab-panels
+      class="bg-transparent"
       :model-value="modelValue.type"
       @update:modelValue="$emit('update:modelValue', $event)"
       animated
@@ -89,6 +94,7 @@
         class="q-gutter-y-sm q-pa-none"
       >
         <c-ingredient-selector
+          :dark="color.cardBodyDark"
           outlined
           :selected="parentGroup"
           hide-bottom-space
@@ -99,6 +105,7 @@
           @update:selected="e => setParentGroup(e)"
         />
         <q-input
+          :dark="color.cardBodyDark"
           :label="$t('component.ingredient_form.pump_time_multiplier')"
           outlined
           hide-bottom-space
@@ -113,6 +120,7 @@
           @update:model-value="e => setValue('pumpTimeMultiplier', e)"
         />
         <q-input
+          :dark="color.cardBodyDark"
           :label="$t('component.ingredient_form.bottle_size')"
           outlined
           hide-bottom-space
@@ -126,6 +134,7 @@
           @update:model-value="e => setValue('bottleSize', e)"
         />
         <q-input
+          :dark="color.cardBodyDark"
           :label="$t('component.ingredient_form.bottle_price')"
           outlined
           :disable="disable"
@@ -144,6 +153,7 @@
         class="q-gutter-y-sm q-pa-none"
       >
         <c-ingredient-selector
+          :dark="color.cardBodyDark"
           outlined
           :selected="parentGroup"
           clearable
@@ -155,6 +165,7 @@
           @update:selected="e => setParentGroup(e)"
         />
         <q-select
+          :dark="color.cardBodyDark"
           clearable
           outlined
           hide-bottom-space
@@ -167,6 +178,7 @@
           :disable="disable"
         />
         <q-input
+          :dark="color.cardBodyDark"
           v-if="modelValue.unit === 'ml'"
           :label="$t('component.ingredient_form.bottle_size')"
           outlined
@@ -180,6 +192,7 @@
           @update:model-value="e => setValue('bottleSize', e)"
         />
         <q-input
+          :dark="color.cardBodyDark"
           :label="$t('component.ingredient_form.bottle_price')"
           outlined
           :disable="disable"

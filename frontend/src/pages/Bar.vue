@@ -1,7 +1,6 @@
 <template>
   <q-page class="page-content" padding>
-    <h5>{{ $t('page.bar.headline') }}</h5>
-    <TopButtonArranger>
+    <TopButtonArranger :title="$t('page.bar.headline')">
       <q-btn
         color="positive"
         :label="$t('page.bar.add_btn_label')"
@@ -90,6 +89,7 @@
     >
       <c-ingredient-selector
         outlined
+        :dark="color.cardBodyDark"
         :label="$t('page.bar.add_dialog.ingredient_selector_label')"
         :disable="editOptions.saving"
         filter-ingredient-groups

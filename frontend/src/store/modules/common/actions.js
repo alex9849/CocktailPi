@@ -1,4 +1,5 @@
 import SystemService from '@/services/system.service.js'
+import WifiService from '@/services/wifi.service.js'
 
 export const fetchGlobalSettings = ({ commit }) => {
   return SystemService.getGlobalSettings().then(
@@ -16,4 +17,8 @@ export const fetchDefaultFilter = ({ commit }) => {
       return Promise.resolve(x)
     }
   )
+}
+
+export const fetchHotspot = ({ commit }) => {
+  return WifiService.getHotspot().then(hotspot => commit('setHotspot', hotspot))
 }

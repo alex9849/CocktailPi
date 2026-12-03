@@ -1,7 +1,6 @@
 <template>
   <q-page class="page-content" padding>
-    <h5>{{ $t('page.event_mgmt.headline') }}</h5>
-    <TopButtonArranger>
+    <TopButtonArranger :title="$t('page.event_mgmt.headline')">
       <q-btn
         color="negative"
         :label="$t('page.event_mgmt.delete_btn_label')"

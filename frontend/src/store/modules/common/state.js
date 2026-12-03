@@ -23,6 +23,10 @@ export default function () {
     defaultFilter: {
       enable: false,
       filter: null
-    }
+    },
+    // the running WiFi hotspot (null: none), polled by AppHotspot
+    hotspot: null,
+    // the hotspot screen (how to join it) is open; opened from the user menu or when the hotspot starts
+    hotspotInfoOpen: false
   }
 }

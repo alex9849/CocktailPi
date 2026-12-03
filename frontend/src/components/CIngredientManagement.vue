@@ -1,5 +1,5 @@
 <template>
-  <TopButtonArranger>
+  <TopButtonArranger :title="title" tag="h6">
     <q-btn
       :disable="loading"
       color="positive"
@@ -195,6 +195,12 @@ import { mapGetters } from 'vuex'
 export default {
   name: 'CIngredientManagement',
   components: { CDeleteWarning, IngredientForm, CEditDialog, TopButtonArranger },
+  props: {
+    title: {
+      type: String,
+      default: ''
+    }
+  },
   data () {
     return {
       filter: '',

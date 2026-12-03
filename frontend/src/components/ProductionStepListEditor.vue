@@ -20,6 +20,7 @@
       />
     </q-tabs>
     <q-tab-panels
+      class="bg-transparent"
       :model-value="selectedTab"
     >
       <q-tab-panel

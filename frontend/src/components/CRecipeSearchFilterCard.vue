@@ -28,31 +28,10 @@
                   class="row justify-evenly q-col-gutter-sm q-pa-sm"
                 >
                   <div class="col-12">
-                    <q-card
-                      class="row items-center bg-transparent justify-start"
-                      flat
-                      bordered
-                    >
-                      <div class="col-shrink">
-                        <p class="q-px-sm" :style="{'color': fabricableLabelColor}">
-                          {{ $t('component.recipe_search_filter_card.fabricable_box.headline') }}
-                        </p>
-                      </div>
-                      <div class="col-grow">
-                        <div class="row">
-                          <q-radio
-                            :dark="color.cardItemGroupDark"
-                            v-for="option in fabricable_options"
-                            :key="option.val"
-                            :label="option.label"
-                            :model-value="filter.fabricable"
-                            @update:model-value="$emit('update:filter', {...filter, fabricable: $event})"
-                            :val="option.val"
-                            class="col-12 col-sm-4"
-                          />
-                        </div>
-                      </div>
-                    </q-card>
+                    <c-fabricable-filter
+                      :model-value="filter.fabricable"
+                      @update:model-value="$emit('update:filter', {...filter, fabricable: $event})"
+                    />
                   </div>
                   <c-ingredient-selector
                     outlined
@@ -126,11 +105,11 @@ import { mdiMagnify } from '@mdi/js'
 import CIngredientSelector from '@/components/CIngredientSelector.vue'
 import { recipeOrderOptions } from '../mixins/constants.js'
 import { mapGetters } from 'vuex'
-import { complementColor } from '@/mixins/utils.js'
+import CFabricableFilter from '@/components/CFabricableFilter.vue'
 
 export default {
   name: 'CRecipeSearchFilterCard',
-  components: { CIngredientSelector },
+  components: { CFabricableFilter, CIngredientSelector },
   mixins: [recipeOrderOptions],
   props: {
     filter: {
@@ -140,17 +119,7 @@ export default {
   },
   data () {
     return {
-      isFilterExpanded: false,
-      fabricable_options: [{
-        val: '',
-        label: this.$t('component.recipe_search_filter_card.fabricable_box.show_all')
-      }, {
-        val: 'manual',
-        label: this.$t('component.recipe_search_filter_card.fabricable_box.fabricable_owned')
-      }, {
-        val: 'auto',
-        label: this.$t('component.recipe_search_filter_card.fabricable_box.fabricable_auto')
-      }]
+      isFilterExpanded: false
     }
   },
   emits: ['clickSearch', 'update:filter'],
@@ -160,9 +129,6 @@ export default {
     }
   },
   computed: {
-    fabricableLabelColor () {
-      return complementColor(this.color.cardItemGroup, 70)
-    },
     ...mapGetters({
       color: 'appearance/getNormalColors'
     })

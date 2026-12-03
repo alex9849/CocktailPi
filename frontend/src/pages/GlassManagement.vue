@@ -3,18 +3,17 @@
     padding
     class="page-content"
   >
-    <h5>{{ $t('page.glass_mgmt.headline') }}
-      <q-btn
-        :icon="mdiInformation"
-        dense
-        flat
-        round
-        color="background-info-icon"
-        @click="showHelp = true"
-      >
-      </q-btn>
-    </h5>
-    <TopButtonArranger>
+    <TopButtonArranger :title="$t('page.glass_mgmt.headline')">
+      <template #title-append>
+        <q-btn
+          :icon="mdiInformation"
+          dense
+          flat
+          round
+          color="background-info-icon"
+          @click="showHelp = true"
+        />
+      </template>
       <q-btn
         color="positive"
         :label="$t('page.glass_mgmt.add_glass_btn_label')"

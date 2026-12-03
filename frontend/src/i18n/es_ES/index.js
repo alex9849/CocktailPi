@@ -298,7 +298,7 @@ export default {
     },
     user_mgmt: {
       headline: 'Gestión de usuarios',
-      default_user_off_note: 'Usuario predeterminado: se desactivará el inicio de sesión automático',
+      default_user_off_note: 'Se desactivará el inicio de sesión automático',
       create_user_btn_label: 'Crear usuario',
       login_with_password_only_label: 'Entrar solo con contraseña',
       refresh_users_btn_label: 'Actualizar',
@@ -310,8 +310,8 @@ export default {
           username: 'Usuario',
           active: 'Activo',
           role: 'Rol',
-          default_user_local: 'Usuario predet. (este dispositivo)',
-          default_user_remote: 'Usuario predet. (remoto)',
+          default_user_local: 'Autologin (local)',
+          default_user_remote: 'Autologin (remoto)',
           actions: 'Acciones'
         }
       },
@@ -528,11 +528,15 @@ export default {
       }
     },
     system_mgmt: {
+      general_btn_label: 'General',
+      network_btn_label: 'Red',
+      recipes_btn_label: 'Recetas',
       system: {
         headline: 'Gestión del sistema',
         shutdown_btn_label: 'Apagar sistema',
+        reverse_proxy_headline: 'Proxy inverso',
         reverse_proxy_label: 'Detrás de un proxy inverso',
-        reverse_proxy_hint: 'Toma la dirección del cliente de la cabecera X-Forwarded-For para distinguir este dispositivo de los remotos (usuarios predeterminados). Actívalo solo si los dispositivos remotos solo pueden acceder a CocktailPi a través del proxy.',
+        reverse_proxy_hint: 'Toma la dirección del cliente de la cabecera X-Forwarded-For para distinguir este dispositivo de los remotos (autologin). Actívalo solo si los dispositivos remotos solo pueden acceder a CocktailPi a través del proxy.',
         shutdown_dialog: {
           headline: '¿Apagar?',
           reboot_btn_label: 'Reiniciar',
@@ -540,15 +544,12 @@ export default {
           abort_btn_label: 'Cancelar'
         }
       },
+      wifi: {
+        headline: 'Wi-Fi'
+      },
       default_filter: {
         headline: 'Filtro predeterminado',
-        enable_btn_label: 'Activar filtro predeterminado',
-        fabricable: {
-          headline: 'Preparable:',
-          show_all: 'Mostrar todo',
-          fabricable_owned: 'Preparable con ingredientes del bar',
-          fabricable_auto: 'Preparable de forma automática'
-        },
+        enable_btn_label: 'Activar',
         save_btn_label: 'Guardar',
         notifications: {
           settings_updated: '¡Ajustes actualizados!'
@@ -560,7 +561,7 @@ export default {
       event_mode: {
         headline: 'Modo evento',
         description: 'La colección elegida se convierte en la carta: todos excepto los administradores solo ven y piden sus recetas. Las colecciones y los ingredientes sueltos se ocultan y las recetas nuevas se añaden a la colección.',
-        enable_btn_label: 'Activar modo evento',
+        enable_btn_label: 'Activar',
         collection_label: 'Carta (colección)',
         no_collections: 'Aún no hay colecciones',
         save_btn_label: 'Guardar',
@@ -700,8 +701,8 @@ export default {
           locked: 'Bloqueado'
         },
         default_user: {
-          checkbox_local: 'Usuario predet. (este dispositivo)',
-          checkbox_remote: 'Usuario predet. (remoto)',
+          checkbox_local: 'Autologin (local)',
+          checkbox_remote: 'Autologin (remoto)',
           idle_timeout_label: 'Volver a {username} tras inactividad',
           idle_timeout_off: 'No',
           idle_timeout_minutes: '{minutes} min',
@@ -1724,6 +1725,68 @@ export default {
       no_update: '¡No hay actualizaciones! Ya tienes la versión más reciente. :)',
       performing: '¡Instalando actualización!',
       do_not_power_down: '¡No apagues el sistema!'
+    },
+    settings_wifi: {
+      not_available: 'La configuración Wi-Fi no está disponible en este sistema. Necesita NetworkManager (Raspberry Pi OS Bookworm o posterior).',
+      status_headline: 'Estado',
+      wifi_label: 'Wi-Fi',
+      lan_label: 'LAN',
+      hotspot_label: 'Punto de acceso',
+      wifi_connected: 'Conectado a {ssid}',
+      not_connected: 'No conectado',
+      hotspot_active: 'Activo: {ssid}',
+      hotspot_password: 'contraseña: {password}',
+      hotspot_off: 'Desactivado',
+      hotspot_hint: 'Si CocktailPi no tiene conexión de red (ni Wi-Fi ni LAN) durante 2 minutos, abre su propio punto de acceso Wi-Fi para que puedas configurar el Wi-Fi desde un móvil. En cuanto una red guardada vuelve a estar al alcance, se conecta de nuevo a ella. Un punto de acceso iniciado aquí sigue activo, también tras un reinicio y con conexión de red, hasta que lo detengas.',
+      new_password_btn_label: 'Nueva contraseña',
+      password_dialog: {
+        headline: '¿Dar una nueva contraseña al punto de acceso?',
+        text: 'Los dispositivos conectados al punto de acceso tienen que volver a conectarse con la nueva contraseña.'
+      },
+      start_hotspot_btn_label: 'Iniciar punto de acceso',
+      stop_hotspot_btn_label: 'Detener punto de acceso',
+      networks_headline: 'Redes al alcance',
+      scan_btn_label: 'Buscar',
+      no_networks: 'No se han encontrado redes',
+      connected_badge: 'Conectado',
+      known_badge: 'Guardada',
+      known_headline: 'Redes guardadas',
+      no_known: 'No hay redes guardadas',
+      abort_btn_label: 'Cancelar',
+      connect_dialog: {
+        headline: 'Conectar a {ssid}',
+        password_label: 'Contraseña',
+        password_rule: 'De 8 a 63 caracteres',
+        saved_password: 'Se usa la contraseña guardada.',
+        open_network: 'Esta red no está protegida con contraseña.',
+        hotspot_warning: 'Esto desactiva el punto de acceso: los dispositivos conectados a él pierden la conexión con CocktailPi.',
+        connect_btn_label: 'Conectar'
+      },
+      forget_dialog: {
+        headline: '¿Olvidar {ssid}?',
+        text: 'CocktailPi borra la contraseña guardada y ya no se conecta a esta red.',
+        forget_btn_label: 'Olvidar'
+      },
+      notifications: {
+        forgotten: 'Red olvidada',
+        hotspot_started: 'Punto de acceso iniciado',
+        hotspot_stopped: 'Punto de acceso detenido',
+        hotspot_password_reset: 'El punto de acceso tiene una nueva contraseña'
+      }
+    },
+    hotspot: {
+      menu_item: 'Punto de acceso {ssid}',
+      headline: 'Punto de acceso de CocktailPi',
+      text: 'CocktailPi no tiene conexión de red y ha abierto su propio Wi-Fi. Conecta tu móvil a él para configurar el Wi-Fi.',
+      text_manual: 'CocktailPi ha abierto su propio Wi-Fi. Conecta tu móvil a él para acceder a CocktailPi.',
+      step_join: '1. Conéctate al Wi-Fi',
+      step_setup: '2. Abre la página de configuración',
+      step_open: '2. Abre CocktailPi',
+      ssid_label: 'Red',
+      password_label: 'Contraseña',
+      setup_hint: 'Inicia sesión como administrador y elige tu Wi-Fi.',
+      change_wifi_btn_label: 'Configurar Wi-Fi',
+      close_btn_label: 'Cerrar'
     },
     pump_setup_valve_calibration: {
       explanation: 'Una válvula usa la célula de carga integrada para medir la cantidad de líquido servida. Una vez configurada la célula de carga, no hace falta ajustar más la unidad de servido. Aun así, aquí puedes probar la precisión de tu montaje.',

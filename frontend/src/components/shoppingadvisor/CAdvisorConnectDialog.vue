@@ -15,7 +15,7 @@
       </q-banner>
       <div class="q-mb-md">
         <div class="text-weight-medium q-mb-xs">{{ $t('page.shopping_advisor.connect.pump') }}</div>
-        <q-option-group v-model="pumpId" :options="pumpOptions" type="radio" color="grey-9" :disable="saving" />
+        <q-option-group v-model="pumpId" :options="pumpOptions" type="radio" :dark="colors.cardBodyDark" :disable="saving" />
       </div>
       <div>
         <!-- like the refill of a pump in the order dialog -->
@@ -29,6 +29,7 @@
             outlined
             dense
             hide-bottom-space
+            :dark="colors.cardBodyDark"
             :label="$t('page.shopping_advisor.connect.filling_label')"
             :disable="saving"
           />
@@ -65,6 +66,7 @@ const emit = defineEmits(['update:show'])
 
 const { t } = useI18n()
 const store = useStore()
+const colors = computed(() => store.getters['appearance/getNormalColors'])
 
 const pumpId = ref(null)
 const fillingLevel = ref(0)

@@ -22,3 +22,11 @@ export const openExternalLink = (state, payload) => {
 export const setDefaultFilter = (state, payload) => {
   state.defaultFilter = payload
 }
+
+export const setHotspotInfoOpen = (state, payload) => {
+  state.hotspotInfoOpen = payload
+}
+
+export const setHotspot = (state, payload) => {
+  state.hotspot = payload
+}

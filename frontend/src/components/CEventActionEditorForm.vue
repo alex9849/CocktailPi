@@ -6,6 +6,7 @@
       :showing="initializing"
     />
     <q-input
+      :dark="color.cardBodyDark"
       :disable="disable || initializing"
       :model-value="modelValue.comment"
       :rules="[
@@ -35,6 +36,7 @@
       </q-card>
     </q-dialog>
     <q-select
+      :dark="color.cardBodyDark"
       ref="executionGroupsSelector"
       :disable="disable || initializing"
       :model-value="modelValue.executionGroups"
@@ -74,7 +76,7 @@
           </q-item>
           <q-item v-else>
             <q-item-section>
-              <div class="text-grey-7 text-italic text-center">
+              <div class="text-italic text-center" style="opacity: 0.7">
                 {{ $t('component.event_action_editor_form.execution_groups.write_to_create') }}
               </div>
             </q-item-section>
@@ -97,7 +99,7 @@
           </q-item>
           <q-item v-else>
             <q-item-section>
-              <div class="text-grey-7 text-italic text-center">
+              <div class="text-italic text-center" style="opacity: 0.7">
                 {{ $t('component.event_action_editor_form.execution_groups.write_to_create') }}
               </div>
             </q-item-section>
@@ -106,6 +108,7 @@
       </template>
     </q-select>
     <q-select
+      :dark="color.cardBodyDark"
       :disable="disable || initializing"
       :model-value="modelValue.trigger"
       :options="eventActionTriggerDisplayNames"
@@ -120,6 +123,7 @@
               ]"
     />
     <q-select
+      :dark="color.cardBodyDark"
       :disable="disable || initializing"
       :model-value="modelValue.type"
       :options="existingActions"
@@ -133,14 +137,17 @@
                 val => !v.modelValue.type.required.$invalid || $t('errors.field_required')
               ]"
     />
-    <q-separator />
+    <q-separator :dark="color.cardBodyDark" />
     <q-card
       bordered
       flat
+      class="bg-card-item-group text-card-item-group"
+      :dark="color.cardItemGroupDark"
     >
       <q-card-section
         v-if="!modelValue.type"
-        class="text-italic text-grey-7"
+        class="text-italic"
+        style="opacity: 0.7"
       >
         {{ $t('component.event_action_editor_form.action.select_action') }}
       </q-card-section>
@@ -151,12 +158,14 @@
         <q-tab-panels
           :model-value="modelValue.type"
           animated
+          class="bg-transparent"
         >
           <q-tab-panel
             name="callUrl"
             class="q-gutter-y-md q-px-none"
           >
             <q-select
+              :dark="color.cardItemGroupDark"
               :model-value="modelValue.requestMethod"
               :options="urlRequestMethods"
               outlined
@@ -168,6 +177,7 @@
               ]"
             />
             <q-input
+              :dark="color.cardItemGroupDark"
               :model-value="modelValue.url"
               outlined
               hide-bottom-space
@@ -186,6 +196,7 @@
             class="q-gutter-y-md q-px-none"
           >
             <q-file :model-value="selectedFile"
+                    :dark="color.cardItemGroupDark"
                     accept=".wav"
                     bottom-slots
                     outlined
@@ -212,6 +223,7 @@
               </q-item-section>
               <q-item-section>
                 <q-slider
+                  :dark="color.cardItemGroupDark"
                   :label-value="$t('component.event_action_editor_form.action.audio.volume', {nr: modelValue.volume})"
                   :max="100"
                   :min="0"
@@ -224,6 +236,7 @@
               </q-item-section>
             </q-item>
             <q-select
+              :dark="color.cardItemGroupDark"
               :model-value="modelValue.soundDevice"
               :options="audioDevices"
               :rules="[
@@ -235,6 +248,7 @@
               @update:model-value="setValue('soundDevice', $event)"
             />
             <q-checkbox
+              :dark="color.cardItemGroupDark"
               :model-value="!!modelValue.onRepeat"
               :label="$t('component.event_action_editor_form.action.audio.on_repeat_label')"
               @update:model-value="setValue('onRepeat', $event)"
@@ -251,8 +265,9 @@
               class="q-pa-sm"
               v-html="$t('component.event_action_editor_form.action.python.install_lib_tip')"
             />
-            <q-card bordered flat>
+            <q-card bordered flat class="bg-transparent">
               <q-expansion-item
+                :dark="color.cardItemGroupDark"
                 v-model="installedPythonLibraries.loaded"
                 :label="$t('component.event_action_editor_form.installed_libs_label')"
                 @show="getInstalledPythonLibraries()"
@@ -264,7 +279,7 @@
                   transition-hide="none"
                 />
                 <div v-if="!installedPythonLibraries.loading">
-                  <q-separator />
+                  <q-separator :dark="color.cardItemGroupDark" />
                   <table
                     v-if="installedPythonLibraries.libraries.length !== 0"
                     style="width: 100%"
@@ -299,6 +314,7 @@
               </q-expansion-item>
             </q-card>
             <q-file :model-value="selectedFile"
+                    :dark="color.cardItemGroupDark"
                     accept=".py"
                     bottom-slots
                     outlined
@@ -339,6 +355,7 @@ import SystemService from '../services/system.service.js'
 import { maxLength, maxValue, minValue, required, url } from '@vuelidate/validators'
 import { eventActionTriggerDisplayNames } from '../mixins/constants.js'
 import { mdiInformation } from '@mdi/js'
+import { mapGetters } from 'vuex'
 
 export default {
   name: 'CEventActionEditorForm',
@@ -540,6 +557,9 @@ export default {
     }
   },
   computed: {
+    ...mapGetters({
+      color: 'appearance/getNormalColors'
+    }),
     executionGroupOptions () {
       const executionGroupOptions = []
       if (!this.currentExecutionGroupFilter) {

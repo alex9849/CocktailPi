@@ -58,7 +58,7 @@
               v-if="restoreFailedAt"
               rounded
               dense
-              class="bg-negative text-black text-weight-medium"
+              class="bg-negative text-white text-weight-medium"
             >
               {{ $t('page.transfer.backup.restore.last_restore_failed', { date: new Date(restoreFailedAt).toLocaleString() }) }}
             </q-banner>

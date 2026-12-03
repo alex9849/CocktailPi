@@ -83,7 +83,7 @@
               font-size="38px"
               class="self-center"
               :icon="stateIcon"
-              :class="{ 'bg-positive text-black': progress.state === 'FINISHED', 'bg-negative text-white': progress.state === 'ERROR' }"
+              :class="{ 'bg-positive text-white': progress.state === 'FINISHED', 'bg-negative text-white': progress.state === 'ERROR' }"
               :style="progress.state === 'CANCELLED' && 'box-shadow: inset 0 0 0 3px currentColor'"
             />
             <div class="text-h5 q-mt-sm">{{ stateText }}</div>

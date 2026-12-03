@@ -28,7 +28,7 @@ test('an admin enables the event mode, a user only sees the menu and no collecti
   }
 
   // the admin enables it in the system settings and keeps seeing everything, with a hint in the header
-  await page.goto('/admin/system')
+  await page.goto('/admin/system/recipes')
   const card = page.locator('[data-test="event-mode-card"]')
   await card.locator('[data-test="event-mode-toggle"]').click()
   await card.locator('[data-test="event-mode-collection"]').click()
@@ -38,6 +38,10 @@ test('an admin enables the event mode, a user only sees the menu and no collecti
   await expect(page.locator('[data-test="event-mode-chip"]')).toContainText(collectionName)
   await page.goto('/recipe/public')
   await expect(page.getByRole('main').getByText('20th Century', { exact: true })).toBeVisible()
+  // the hint leads back to the event mode settings
+  await page.locator('[data-test="event-mode-chip"]').click()
+  await expect(page).toHaveURL(/\/admin\/system\/recipes$/)
+  await expect(card).toBeVisible()
 
   // a user only sees the menu
   await page.evaluate(() => localStorage.clear())

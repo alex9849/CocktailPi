@@ -3,6 +3,7 @@
     class="q-gutter-y-sm"
   >
     <q-input
+      :dark="color.cardBodyDark"
       outlined
       :disable="disabled"
       hide-bottom-space
@@ -12,6 +13,7 @@
       :label="$t('component.glass_form.name')"
     />
     <q-input
+      :dark="color.cardBodyDark"
       outlined
       :disable="disabled"
       hide-bottom-space
@@ -22,6 +24,7 @@
       type="number"
     />
     <q-input
+      :dark="color.cardBodyDark"
       outlined
       :disable="disabled"
       hide-bottom-space
@@ -45,11 +48,13 @@
     </q-input>
     <div class="row justify-evenly">
       <q-checkbox
+        :dark="color.cardBodyDark"
         :label="$t('component.glass_form.default_checkbox')"
         :disable="disabled"
         v-model:model-value="v.modelValue.default.$model"
       />
       <q-checkbox
+        :dark="color.cardBodyDark"
         :label="$t('component.glass_form.use_for_single_ingredients_checkbox')"
         :disable="disabled"
         v-model:model-value="v.modelValue.useForSingleIngredients.$model"
@@ -64,6 +69,7 @@ import useVuelidate from '@vuelidate/core'
 import { maxLength, maxValue, minValue, required } from '@vuelidate/validators'
 import { mdiReload } from '@mdi/js'
 import PumpSettingsService from '@/services/pumpsettings.service.js'
+import { mapGetters } from 'vuex'
 
 export default {
   name: 'CGlassForm',
@@ -78,6 +84,11 @@ export default {
     }
   },
   emits: ['invalid'],
+  computed: {
+    ...mapGetters({
+      color: 'appearance/getNormalColors'
+    })
+  },
   data: () => {
     return {
       loadingMeasure: false

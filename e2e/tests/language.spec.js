@@ -4,7 +4,7 @@ test('switch the UI language to German and back', async ({ page, api }) => {
   // The language is a system wide setting -> always restore it, later tests expect English.
   const original = (await api.get('/api/system/settings/appearance')).body
   try {
-    await page.goto('/admin/system')
+    await page.goto('/admin/system/appearance')
     const appearanceForm = page.locator('form').filter({ has: page.getByRole('combobox', { name: 'System language' }) })
     await appearanceForm.getByRole('combobox', { name: 'System language' }).click()
     await page.getByRole('option', { name: /^German/ }).click()

@@ -207,7 +207,27 @@ const routes = [
             path: 'admin/system',
             component: () => import('@/pages/SystemManagement.vue'),
             name: 'systemmanagement',
-            meta: { reqLevel: Role.ADMIN }
+            redirect: { name: 'systemgeneral' },
+            meta: { reqLevel: Role.ADMIN },
+            children: [
+              {
+                path: 'general',
+                component: () => import('@/pages/system/General.vue'),
+                name: 'systemgeneral'
+              }, {
+                path: 'network',
+                component: () => import('@/pages/system/Network.vue'),
+                name: 'systemnetwork'
+              }, {
+                path: 'recipes',
+                component: () => import('@/pages/system/Recipes.vue'),
+                name: 'systemrecipes'
+              }, {
+                path: 'appearance',
+                component: () => import('@/components/CSettingsAppearance.vue'),
+                name: 'systemappearance'
+              }
+            ]
           }, {
             path: 'admin/glass',
             component: () => import('@/pages/GlassManagement.vue'),

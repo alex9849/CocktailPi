@@ -192,7 +192,7 @@ export default {
             ...x,
             group,
             icon: mdiAlertCircle,
-            problemClass: 'bg-negative text-black',
+            problemClass: 'bg-negative text-white',
             caption: t('missing', { nr: x.amountMissing, unit: ingredient.unit })
           }
         }
