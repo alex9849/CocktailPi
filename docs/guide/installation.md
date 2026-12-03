@@ -98,14 +98,3 @@ until the size fits your screen.
 Useful values: `1.25` to `1.5` for small screens with a high resolution, `0.8` to `0.9` for large screens
 where the cards should get smaller.
 :::
-
-## Try it without hardware (Docker)
-
-For testing on a normal computer there is a Docker image that runs CocktailPi in demo mode
-(no GPIO access, pumps are simulated):
-
-```bash
-docker run -p 8080:8080 alex9849/cocktailpi
-```
-
-Then open `http://localhost:8080` in your browser.
