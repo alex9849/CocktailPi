@@ -36,6 +36,10 @@ export default {
         const src = img.dataset.zoomSrc!
         if (!src.startsWith(withBase('/'))) img.dataset.zoomSrc = withBase(src)
       })
+      // screenshots in the guide pages zoom into their high resolution version in /img/screenshots/full
+      document.querySelectorAll<HTMLImageElement>('.vp-doc p > img[src*="/img/screenshots/"]').forEach((img) => {
+        if (!img.dataset.zoomSrc) img.dataset.zoomSrc = img.src.replace('/img/screenshots/', '/img/screenshots/full/')
+      })
       zoom = mediumZoom('.vp-doc img:not(.no-zoom)', { background: 'var(--vp-c-bg)', margin: 24 })
     }
 

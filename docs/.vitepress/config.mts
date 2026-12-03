@@ -27,9 +27,9 @@ export default defineConfig({
     logo: { light: '/logo-light.svg', dark: '/logo-dark.svg' },
 
     nav: [
-      { text: 'Guide', link: '/guide/introduction', activeMatch: '/guide/(introduction|first-steps)' },
+      { text: 'Guide', link: '/guide/introduction', activeMatch: '/guide/(introduction|first-steps|users-and-roles|ingredients-and-recipes|bar|making-cocktails|pumps-in-use|event-mode|network|kiosk|events-and-actions|backup-and-updates|cli|troubleshooting)' },
       { text: 'Installation', link: '/guide/installation' },
-      { text: 'Hardware', link: '/guide/hardware', activeMatch: '/guide/(hardware|pumps)' },
+      { text: 'Hardware', link: '/guide/hardware', activeMatch: '/guide/(hardware|pumps)(?!-)' },
       { text: 'Screenshots', link: '/guide/screenshots' },
       { text: 'Demo', link: 'https://demo.cocktailpi.org/' },
       { text: '♥ Donate', link: 'https://www.paypal.com/donate/?hosted_button_id=FQUPSE8DCXFMC' }
@@ -43,6 +43,28 @@ export default defineConfig({
           { text: 'Screenshots', link: '/guide/screenshots' },
           { text: 'Installation', link: '/guide/installation' },
           { text: 'First steps', link: '/guide/first-steps' }
+        ]
+      },
+      {
+        text: 'Using CocktailPi',
+        items: [
+          { text: 'Users & roles', link: '/guide/users-and-roles' },
+          { text: 'Ingredients & recipes', link: '/guide/ingredients-and-recipes' },
+          { text: 'The bar', link: '/guide/bar' },
+          { text: 'Making cocktails', link: '/guide/making-cocktails' },
+          { text: 'Pumps in daily use', link: '/guide/pumps-in-use' },
+          { text: 'Event mode', link: '/guide/event-mode' },
+          { text: 'Network & hotspot', link: '/guide/network' },
+          { text: 'Kiosk & touchscreen', link: '/guide/kiosk' }
+        ]
+      },
+      {
+        text: 'Advanced',
+        items: [
+          { text: 'Events & actions', link: '/guide/events-and-actions' },
+          { text: 'Backup, import/export & updates', link: '/guide/backup-and-updates' },
+          { text: 'Command line (CLI)', link: '/guide/cli' },
+          { text: 'Troubleshooting & FAQ', link: '/guide/troubleshooting' }
         ]
       },
       {

@@ -50,6 +50,11 @@
   border-radius: 8px;
 }
 
+/* Screenshots in the guide pages: a frame, they often have a white background */
+.vp-doc p > img[src*="/img/screenshots/"] {
+  border: 1px solid var(--vp-c-divider);
+}
+
 /* ---------- Wide pages (frontmatter: pageClass: wide) ---------- */
 @media (min-width: 960px) {
   .wide .VPDoc .container,
