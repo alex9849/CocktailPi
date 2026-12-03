@@ -82,9 +82,8 @@ export default {
       WebsocketService.unsubscribe(this, '/user/topic/uistateinfos')
       WebsocketService.unsubscribe(this, '/user/topic/wifi')
       WebsocketService.disconnectWebsocket()
-      // the status and the saved networks were for the user logged in until now
-      this.$store.commit('common/setWifiStatus', null)
-      this.$store.commit('common/setWifiKnown', null)
+      // only for logged-in sessions
+      this.$store.commit('common/setWifiUpdate', { hotspot: null, status: null, known: null })
     }
   },
   computed: {

@@ -257,6 +257,7 @@
               <q-icon
                 :name="showPassword ? mdiEyeOff : mdiEye"
                 class="cursor-pointer"
+                @mousedown.prevent
                 @click="showPassword = !showPassword"
               />
             </template>
@@ -362,14 +363,14 @@ export default {
   },
   created () {
     Object.assign(this, { mdiAlertOutline, mdiDeleteOutline, mdiEye, mdiEyeOff, mdiWifiOff })
-    // Admins have the status and the saved networks from the WebSocket (also changes made elsewhere: other clients,
-    // the automatic hotspot). Otherwise (the autologin session while the hotspot runs) they are fetched.
-    const loaded = this.status ? Promise.resolve() : this.run('status', this.reload)
-    loaded.then(() => {
-      if (this.status?.available) {
+    // The status and the saved networks come over the WebSocket (also changes made elsewhere: other clients, the
+    // automatic hotspot), for every session that may change the WiFi. The networks in range: scanned when it is available.
+    this.$watch('status', status => {
+      if (status?.available && !this.scanned) {
+        this.scanned = true
         this.scan()
       }
-    })
+    }, { immediate: true })
   },
   computed: {
     ...mapGetters({
@@ -424,16 +425,9 @@ export default {
         this.busy = null
       })
     },
-    reload () {
-      return WifiService.getStatus().then(this.refresh)
-    },
-    // the status of an action and the saved networks (admins get both over the WebSocket as well)
+    // the status an action answers with (the WebSocket brings it, and the saved networks, as well)
     refresh (status) {
       this.$store.commit('common/setWifiStatus', status)
-      return status.available ? this.reloadKnown() : null
-    },
-    reloadKnown () {
-      return WifiService.getKnownNetworks().then(known => this.$store.commit('common/setWifiKnown', known))
     },
     scan () {
       return this.run('scan', () => WifiService.getNetworks()
@@ -454,8 +448,8 @@ export default {
           this.$q.notify({ type: 'positive', message: this.$t('component.settings_wifi.wifi_connected', { ssid }) })
           return this.refresh(status)
         })
-        // e.g. a wrong password: the dialog stays open, the hotspot may have been restarted
-        .catch(this.reload))
+        // e.g. a wrong password (notified): the dialog stays open, a restarted hotspot comes over the WebSocket
+        .catch(() => {}))
     },
     onForget () {
       const id = this.forgetDialog.id
@@ -463,7 +457,6 @@ export default {
         .then(() => {
           this.forgetDialog = null
           this.$q.notify({ type: 'positive', message: this.$t('component.settings_wifi.notifications.forgotten') })
-          return this.reloadKnown()
         }))
     },
     onResetPassword () {

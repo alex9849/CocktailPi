@@ -24,22 +24,12 @@ class WifiEndpointTest {
     @Test
     void withoutNetworkManagerTheFeatureIsNotAvailable() {
         ApiClient admin = ApiClient.login(port, "admin", "123456");
-        Response status = admin.get("/api/wifi/status");
-        assertThat(status.status()).isEqualTo(200);
-        assertThat(status.body().get("available").asBoolean()).isFalse();
-        assertThat(status.body().hasNonNull("hotspot")).isFalse();
-
         Response connect = admin.post("/api/wifi/connect", Map.of("ssid", "Home", "password", "secret123"));
         assertThat(connect.status()).isEqualTo(400);
         assertThat(connect.body().get("message").asString()).isEqualTo("WiFi settings are not available!");
         assertThat(admin.put("/api/wifi/hotspot", null).status()).isEqualTo(400);
         assertThat(admin.delete("/api/wifi/hotspot/password").status()).isEqualTo(400);
         assertThat(admin.get("/api/wifi/networks").status()).isEqualTo(400);
-    }
-
-    @Test
-    void withoutHotspotTheHotspotInfoIsEmpty() {
-        assertThat(ApiClient.anonymous(port).get("/api/wifi/hotspot").status()).isEqualTo(204);
     }
 
     @Test
@@ -57,8 +47,8 @@ class WifiEndpointTest {
                 "adminLevel", ERole.ROLE_PUMP_INGREDIENT_EDITOR.getLevel(), "accountNonLocked", true)).id();
         try {
             ApiClient user = ApiClient.login(port, username, "secret123");
-            assertThat(user.get("/api/wifi/status").status()).isEqualTo(403);
-            assertThat(user.get("/api/wifi/known").status()).isEqualTo(403);
+            assertThat(user.get("/api/wifi/networks").status()).isEqualTo(403);
+            assertThat(user.delete("/api/wifi/known/some-id").status()).isEqualTo(403);
             assertThat(user.put("/api/wifi/hotspot", null).status()).isEqualTo(403);
             assertThat(user.delete("/api/wifi/hotspot").status()).isEqualTo(403);
             assertThat(user.delete("/api/wifi/hotspot/password").status()).isEqualTo(403);

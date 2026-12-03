@@ -6,7 +6,6 @@ import net.alex9849.cocktailpi.model.eventaction.RunningAction;
 import net.alex9849.cocktailpi.model.pump.Pump;
 import net.alex9849.cocktailpi.model.pump.PumpJobState;
 import net.alex9849.cocktailpi.model.system.DispensingAreaState;
-import net.alex9849.cocktailpi.model.user.ERole;
 import net.alex9849.cocktailpi.payload.dto.cocktail.CocktailProgressDto;
 import net.alex9849.cocktailpi.payload.dto.eventaction.EventActionDto;
 import net.alex9849.cocktailpi.payload.dto.pump.PumpDto;
@@ -14,15 +13,20 @@ import net.alex9849.cocktailpi.payload.dto.wifi.WifiDto;
 import net.alex9849.cocktailpi.payload.response.DispensingAreaStateDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.Nullable;
+import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
+import org.springframework.messaging.simp.SimpMessageType;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.user.SimpUser;
 import org.springframework.messaging.simp.user.SimpUserRegistry;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.stereotype.Service;
 
 import java.security.Principal;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiPredicate;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 @Controller
@@ -158,21 +162,46 @@ public class WebSocketService {
         }
     }
 
-    public synchronized void broadcastWifi(WifiDto.Response.Update update) {
-        for (SimpUser user : simpUserRegistry.getUsers()) {
-            sendWifiToUser(update, user.getPrincipal());
+    /** A WebSocket session subscribed to the WiFi state: who it is and where it connects from */
+    record WifiSubscriber(String sessionId, Principal user, DefaultUserService.Origin origin) {
+    }
+
+    /** By session id: the rule who sees the WiFi status is per session (its origin), not per user */
+    private final Map<String, WifiSubscriber> wifiSubscribers = new ConcurrentHashMap<>();
+
+    /**
+     * Registers the session and sends it the current WiFi state.
+     * @param update must not wait for the WiFi service (it is called while sends are serialized)
+     */
+    public synchronized void subscribeWifi(String sessionId, Principal user, DefaultUserService.Origin origin,
+                                           Supplier<WifiDto.Response.Update> update,
+                                           BiPredicate<Principal, DefaultUserService.Origin> mayManage) {
+        if (user == null) {
+            return;
+        }
+        WifiSubscriber subscriber = new WifiSubscriber(sessionId, user, origin);
+        wifiSubscribers.put(sessionId, subscriber);
+        sendWifi(subscriber, update.get(), mayManage);
+    }
+
+    public void removeSession(String sessionId) {
+        wifiSubscribers.remove(sessionId);
+    }
+
+    /** To every subscribed session: the status and the saved networks only where the session may manage the WiFi */
+    public synchronized void broadcastWifi(WifiDto.Response.Update update,
+                                           BiPredicate<Principal, DefaultUserService.Origin> mayManage) {
+        for (WifiSubscriber subscriber : wifiSubscribers.values()) {
+            sendWifi(subscriber, update, mayManage);
         }
     }
 
-    /** The status and the saved networks only for admins */
-    public synchronized void sendWifiToUser(WifiDto.Response.Update update, Principal user) {
-        if (user != null) {
-            simpMessagingTemplate.convertAndSendToUser(user.getName(), WS_WIFI_DESTINATION, update.forUser(isAdmin(user)));
-        }
-    }
-
-    static boolean isAdmin(Principal user) {
-        return user instanceof Authentication authentication && authentication.getAuthorities().stream()
-                .anyMatch(a -> ERole.ROLE_ADMIN.getAuthority().equals(a.getAuthority()));
+    private void sendWifi(WifiSubscriber subscriber, WifiDto.Response.Update update,
+                          BiPredicate<Principal, DefaultUserService.Origin> mayManage) {
+        SimpMessageHeaderAccessor headers = SimpMessageHeaderAccessor.create(SimpMessageType.MESSAGE);
+        headers.setSessionId(subscriber.sessionId());
+        headers.setLeaveMutable(true);
+        simpMessagingTemplate.convertAndSendToUser(subscriber.user().getName(), WS_WIFI_DESTINATION,
+                update.forUser(mayManage.test(subscriber.user(), subscriber.origin())), headers.getMessageHeaders());
     }
 }

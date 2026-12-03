@@ -3,7 +3,6 @@
     <q-page-container>
         <router-view />
     </q-page-container>
-    <app-hotspot />
   </q-layout>
 </template>
 
@@ -11,11 +10,9 @@
 import { mapMutations } from 'vuex'
 import store from '../store/index.js'
 import { setupKeyboard } from '../services/keyboard/content/keyboard/keyboardScript.js'
-import AppHotspot from '@/components/AppHotspot.vue'
 
 export default {
   name: 'RootLayout',
-  components: { AppHotspot },
   beforeRouteEnter (to, from, next) {
     store().dispatch('appearance/fetchAppearanceSettings')
       .then(x => next())

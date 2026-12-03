@@ -7,6 +7,7 @@
     ref="donationDisclaimer"
   />
   <app-qr-link />
+  <app-hotspot />
 </template>
 
 <style scoped>
@@ -16,12 +17,13 @@
 
 import { store } from '../store/index.js'
 import AppSocket from '@/components/AppSocket.vue'
+import AppHotspot from '@/components/AppHotspot.vue'
 import AppQrLink from '@/components/AppQrLink.vue'
 import AppDonationDisclaimer from '@/components/AppDonationDisclaimer.vue'
 
 export default {
   name: 'LoggedInLayout',
-  components: { AppDonationDisclaimer, AppQrLink, AppSocket },
+  components: { AppDonationDisclaimer, AppHotspot, AppQrLink, AppSocket },
   beforeRouteEnter (to, from, next) {
     Promise.all([
       store.dispatch('category/fetchCategories'),

@@ -110,9 +110,9 @@ function qrSvg (text) {
   return text ? QRCode.toString(text, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' }) : Promise.resolve('')
 }
 
-// While CocktailPi runs its WiFi hotspot, every client (also the login page and the kiosk) shows how to join it and
-// where to set up the WiFi. It opens by itself when the hotspot was started automatically or by this client, and from the user menu.
-// "Set up WiFi" only for who may change the WiFi (common/canManageWifi).
+// While CocktailPi runs its WiFi hotspot, every logged-in client (also the kiosk) shows how to join it and where to set
+// up the WiFi; the hotspot comes over the WebSocket. It opens by itself when the hotspot was started automatically or
+// by this client, and from the user menu. "Set up WiFi" only for who may change the WiFi (common/canManageWifi).
 export default {
   name: 'AppHotspot',
   components: { CSettingsWifi },
@@ -127,15 +127,11 @@ export default {
     this.mdiAccessPoint = mdiAccessPoint
     this.mdiWifiCog = mdiWifiCog
   },
-  unmounted () {
-    clearInterval(this.timer)
-  },
   computed: {
     ...mapGetters({
       hotspot: 'common/getHotspot',
       canManageWifi: 'common/canManageWifi',
-      isAdmin: 'auth/isAdmin',
-      socketConnected: 'websocket/isConnected'
+      isAdmin: 'auth/isAdmin'
     }),
     showInfo: {
       get () {
@@ -155,17 +151,6 @@ export default {
     }
   },
   watch: {
-    // Logged in, the hotspot comes over the WebSocket. Without it (login page, reconnecting) it is polled.
-    socketConnected: {
-      immediate: true,
-      handler (connected) {
-        clearInterval(this.timer)
-        if (!connected) {
-          this.poll()
-          this.timer = setInterval(this.poll, 10000)
-        }
-      }
-    },
     wifiQrText (text) {
       qrSvg(text).then(svg => { this.qrWifi = svg })
     },
@@ -182,9 +167,6 @@ export default {
     }
   },
   methods: {
-    poll () {
-      this.$store.dispatch('common/fetchHotspot').catch(() => {})
-    },
     /** Admins go to the network settings. The autologin user at the machine may change the WiFi only while the
      * hotspot runs, without access to the settings pages: for them the WiFi settings open in a dialog. */
     openWifi () {

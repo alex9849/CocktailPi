@@ -11,9 +11,11 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.security.Principal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.BiPredicate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -202,6 +204,14 @@ class WifiServiceTest {
     }
 
     @Test
+    void theSameRuleForWebSocketSessions() {
+        assertThat(service(true).mayManage(session(true, "USER"), DefaultUserService.Origin.LOCAL)).isTrue();
+        assertThat(service(true).mayManage(session(true, "USER"), DefaultUserService.Origin.REMOTE)).isFalse();
+        assertThat(service(false).mayManage(session(true, "USER"), DefaultUserService.Origin.LOCAL)).isFalse();
+        assertThat(service(false).mayManage(session(false, "ADMIN"), (DefaultUserService.Origin) null)).isTrue();
+    }
+
+    @Test
     void otherSessionsMayNotManage() {
         // the default user of remote devices
         assertThat(service(true).mayManage(session(true, "USER"), from("10.42.0.23"))).isFalse();
@@ -235,7 +245,8 @@ class WifiServiceTest {
         final List<WifiDto.Response.Update> sent = new ArrayList<>();
 
         @Override
-        public synchronized void broadcastWifi(WifiDto.Response.Update update) {
+        public synchronized void broadcastWifi(WifiDto.Response.Update update,
+                                               BiPredicate<Principal, DefaultUserService.Origin> mayManage) {
             sent.add(update);
         }
     }

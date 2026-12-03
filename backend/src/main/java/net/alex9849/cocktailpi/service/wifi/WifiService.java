@@ -17,6 +17,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.security.Principal;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.*;
@@ -84,23 +85,27 @@ public class WifiService {
     record Snapshot(NetState state, WifiDto.Response.Update update) {
     }
 
-    /** The status the clients were sent last (it is sent again whenever it changes) */
+    /** The status the clients were sent last (it is sent again whenever it changes): the answer to an action */
     public WifiDto.Response.Status getStatus() {
         return getUpdate().getStatus();
     }
 
-    /** The current state (no nmcli call, except for the very first time): sent to a client when it subscribes */
+    /** The current state (no nmcli call, except for the very first time) */
     public WifiDto.Response.Update getUpdate() {
-        Snapshot current = snapshot;
-        if (current != null) {
-            return current.update();
-        }
-        synchronized (lock) {
-            if (snapshot == null) {
-                refreshQuietly();
+        if (snapshot == null) {
+            synchronized (lock) {
+                if (snapshot == null) {
+                    refreshQuietly();
+                }
             }
-            return snapshot != null ? snapshot.update() : new WifiDto.Response.Update(null, NOT_AVAILABLE, List.of());
         }
+        return getLastUpdate();
+    }
+
+    /** What the clients were sent last, without waiting for anything (no lock, no nmcli call) */
+    public WifiDto.Response.Update getLastUpdate() {
+        Snapshot current = snapshot;
+        return current != null ? current.update() : new WifiDto.Response.Update(null, NOT_AVAILABLE, List.of());
     }
 
     /** Scans (takes a few seconds) and lists the networks in range, the strongest first. */
@@ -109,13 +114,6 @@ public class WifiService {
         String ownSsid = hotspotSsid(state.wifiMac());
         return listNetworks(state.wifiDevice(), true).stream()
                 .filter(n -> !n.getSsid().equals(ownSsid)).toList();
-    }
-
-    /** @return the saved WiFi connections (except the hotspot), the most recently used first */
-    public List<WifiDto.Response.KnownNetwork> getKnownNetworks() {
-        requireState();
-        return readKnownNetworks().stream()
-                .map(k -> new WifiDto.Response.KnownNetwork(k.id(), k.ssid(), k.active())).toList();
     }
 
     /**
@@ -195,8 +193,8 @@ public class WifiService {
         });
     }
 
-    /** The running hotspot from the last check (no nmcli call), null if there is none. */
-    public WifiDto.Response.Hotspot getHotspot() {
+    /** The running hotspot, null if there is none. Only over the WebSocket: logged-in users see it. */
+    private WifiDto.Response.Hotspot hotspotInfo() {
         NetState state = hotspotState;
         if (state == null) {
             return null;
@@ -206,19 +204,25 @@ public class WifiService {
         return new WifiDto.Response.Hotspot(hotspotSsid(state.wifiMac()), hotspotPassword(), setupUrl, hotspotManual);
     }
 
-    /**
-     * WiFi settings are for admins. While the hotspot is active, also the default user at the machine (a password-less
-     * session from this device) may change them: so one gets out of the hotspot on the touchscreen without a login.
-     */
     public boolean mayManage(Authentication authentication, HttpServletRequest request) {
-        if (authentication == null) {
+        return mayManage(authentication, defaultUserService.originOf(request));
+    }
+
+    /**
+     * WiFi settings (also seeing the status and the saved networks) are for admins. While the hotspot is active, also
+     * the default user at the machine (a password-less session from this device) may change them: so one gets out of
+     * the hotspot on the touchscreen without a login. The same rule for requests and WebSocket sessions.
+     * @param origin where the request or the WebSocket session comes from
+     */
+    public boolean mayManage(Principal user, DefaultUserService.Origin origin) {
+        if (!(user instanceof Authentication authentication)) {
             return false;
         }
         Set<String> authorities = authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toSet());
         return authorities.contains("ADMIN") || hotspotState != null
                 && authorities.contains(AuthTokenFilter.DEFAULT_USER_SESSION)
-                && defaultUserService.originOf(request) == DefaultUserService.Origin.LOCAL;
+                && origin == DefaultUserService.Origin.LOCAL;
     }
 
     /**
@@ -333,12 +337,12 @@ public class WifiService {
         hotspotState = state != null && state.hotspotActive() ? state : null;
         WifiDto.Response.Update update = state == null
                 ? new WifiDto.Response.Update(null, NOT_AVAILABLE, List.of())
-                : new WifiDto.Response.Update(getHotspot(), statusOf(state), readKnownNetworks().stream()
+                : new WifiDto.Response.Update(hotspotInfo(), statusOf(state), readKnownNetworks().stream()
                         .map(k -> new WifiDto.Response.KnownNetwork(k.id(), k.ssid(), k.active())).toList());
         Snapshot previous = snapshot;
         snapshot = new Snapshot(state, update);
         if (previous == null || !previous.update().equals(update)) {
-            webSocketService.broadcastWifi(update);
+            webSocketService.broadcastWifi(update, this::mayManage);
         }
         return snapshot;
     }
