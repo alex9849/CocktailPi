@@ -110,19 +110,29 @@ class CocktailFactoryTest {
                 step(stepIngredient(vodka, 0))),  // nothing to do -> not listed
                 null, Set.of(pump), null);
 
+        // the first step is split: first the ingredients added by hand, then the automatic ones
         List<CocktailProgressStep> steps = factory.getCocktailprogress().getSteps();
         assertThat(steps).extracting(CocktailProgressStep::getType).containsExactly(
-                CocktailProgressStep.Type.ADD_INGREDIENTS, CocktailProgressStep.Type.WRITTEN_INSTRUCTION);
-        assertThat(steps.get(0).getAutomaticIngredients()).extracting(x -> x.getIngredient().getName()).containsExactly("Vodka");
+                CocktailProgressStep.Type.ADD_INGREDIENTS, CocktailProgressStep.Type.ADD_INGREDIENTS,
+                CocktailProgressStep.Type.WRITTEN_INSTRUCTION);
         assertThat(steps.get(0).getManualIngredients()).extracting(x -> x.getIngredient().getName()).containsExactly("Grenadine");
-        assertThat(steps.get(1).getMessage()).isEqualTo("Shake it");
+        assertThat(steps.get(0).getAutomaticIngredients()).isEmpty();
+        assertThat(steps.get(1).getAutomaticIngredients()).extracting(x -> x.getIngredient().getName()).containsExactly("Vodka");
+        assertThat(steps.get(1).getManualIngredients()).isEmpty();
+        assertThat(steps.get(2).getMessage()).isEqualTo("Shake it");
         // the pump up worker is current and belongs to no step
         assertThat(steps).extracting(CocktailProgressStep::getState).containsOnly(CocktailProgressStep.State.UPCOMING);
 
-        // the manual worker of the first step becomes current
+        // the manual worker of the first step becomes current: only the part added by hand is current
         ReflectionTestUtils.setField(factory, "currentProductionStepWorker", workers(factory).get(1));
         assertThat(factory.getCocktailprogress().getSteps()).extracting(CocktailProgressStep::getState).containsExactly(
-                CocktailProgressStep.State.CURRENT, CocktailProgressStep.State.UPCOMING);
+                CocktailProgressStep.State.CURRENT, CocktailProgressStep.State.UPCOMING, CocktailProgressStep.State.UPCOMING);
+
+        // then the pumps: the part added by hand is done
+        ReflectionTestUtils.setField(workers(factory).get(1), "finished", true);
+        ReflectionTestUtils.setField(factory, "currentProductionStepWorker", workers(factory).get(2));
+        assertThat(factory.getCocktailprogress().getSteps()).extracting(CocktailProgressStep::getState).containsExactly(
+                CocktailProgressStep.State.DONE, CocktailProgressStep.State.CURRENT, CocktailProgressStep.State.UPCOMING);
     }
 
     @Test
