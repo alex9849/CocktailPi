@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vitepress dev",
     "build": "vitepress build",
-    "preview": "vitepress preview"
+    "preview": "vitepress preview",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "devDependencies": {
     "medium-zoom": "^1.1.2",
