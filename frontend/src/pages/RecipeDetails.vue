@@ -217,7 +217,7 @@
       {{ $t('page.recipe_details.owner', { name: recipe.ownerName, date: new Date(recipe.lastUpdate).toLocaleDateString() }) }}
     </div>
     <!-- phones: "Make cocktail" stays reachable at the bottom of the screen -->
-    <div v-if="isPhone && isUserRole" class="bg-background q-py-sm" style="position: sticky; bottom: 0">
+    <div v-if="isPhone && isUserRole" class="q-mt-sm q-pb-sm" style="position: sticky; bottom: 0">
       <q-btn
         no-caps
         size="lg"

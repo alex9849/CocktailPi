@@ -297,3 +297,10 @@ p
 
 .q-checkbox__inner.text-card-item-group .q-checkbox__svg
   color: var(--q-card-item-group)
+
+// The on-screen keyboard publishes its height as --vk-height: keep dialog cards above it
+.q-dialog__inner--minimized > div
+  max-height: calc(100vh - 48px - var(--vk-height, 0px))
+
+.q-select__dialog
+  max-height: calc(100vh - 70px - var(--vk-height, 0px)) !important

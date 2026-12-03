@@ -7,9 +7,9 @@
 </template>
 
 <script>
-import { mapMutations } from 'vuex'
+import { mapGetters, mapMutations } from 'vuex'
 import store from '../store/index.js'
-import { setupKeyboard } from '../services/keyboard/content/keyboard/keyboardScript.js'
+import { setKeyboardAccent, setupKeyboard } from '../services/keyboard/content/keyboard/keyboardScript.js'
 
 export default {
   name: 'RootLayout',
@@ -30,6 +30,26 @@ export default {
       this.$q.platform.is.mobile = true
     }
     this.setIsKiosk(isKiosk)
+  },
+  computed: {
+    ...mapGetters({
+      normalColors: 'appearance/getNormalColors',
+      svColors: 'appearance/getSvColors'
+    }),
+    // The on-screen keyboard takes the primary button colour of the active mode as accent; light or dark it picks
+    // from the page itself
+    keyboardAccent () {
+      const colors = this.$route.path.startsWith('/simple') ? this.svColors : this.normalColors
+      return { color: colors.btnPrimary, text: colors.btnPrimaryText }
+    }
+  },
+  watch: {
+    keyboardAccent: {
+      immediate: true,
+      handler (accent) {
+        setKeyboardAccent(accent.color, accent.text)
+      }
+    }
   },
   methods: {
     ...mapMutations({

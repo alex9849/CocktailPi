@@ -117,9 +117,10 @@
                 </q-card-section>
                 <q-card-actions align="right" class="q-pt-none q-px-md q-pb-sm" style="margin-top: auto">
                   <q-btn
-                    outline
+                    unelevated
                     dense
                     no-caps
+                    color="positive"
                     class="q-px-sm"
                     :icon="mdiPump"
                     :label="$t('page.shopping_advisor.pumps.connect_btn')"

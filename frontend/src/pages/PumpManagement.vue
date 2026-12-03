@@ -1,8 +1,7 @@
 <template>
   <q-page class="page-content" padding>
-    <h5>{{ $t('component.pump_mgmt.headline') }}</h5>
     <div class="q-gutter-sm">
-      <TopButtonArranger>
+      <TopButtonArranger :title="$t('component.pump_mgmt.headline')">
         <q-btn
           color="positive"
           :label="$t('component.pump_mgmt.add_btn_label')"

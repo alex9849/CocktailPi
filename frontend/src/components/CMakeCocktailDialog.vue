@@ -63,7 +63,6 @@
                 unelevated
                 no-caps
                 color="positive"
-                text-color="black"
                 :size="large ? 'xl' : 'lg'"
                 :icon="mdiPlay"
                 :style="{ borderRadius: '8px', minHeight: large ? '64px' : '52px' }"

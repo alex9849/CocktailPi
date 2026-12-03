@@ -13,3 +13,9 @@ export const showExternalLinksAsQrCode = state => state.externalLink.asQrCode
 export const getExternalLink = state => state.externalLink.destination
 export const getTrigger = state => state.externalLink.trigger
 export const getDefaultFilter = state => state.defaultFilter
+export const getHotspot = state => state.hotspot
+export const getWifiStatus = state => state.wifiStatus
+export const getWifiKnown = state => state.wifiKnown
+// The backend sends the status only to sessions that may change the WiFi (WifiService.mayManage)
+export const canManageWifi = state => !!state.wifiStatus
+export const isHotspotInfoOpen = state => state.hotspotInfoOpen

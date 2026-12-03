@@ -298,7 +298,7 @@ export default {
     },
     user_mgmt: {
       headline: 'Brugerstyring',
-      default_user_off_note: 'Standardbruger: Auto-login bliver slået fra',
+      default_user_off_note: 'Autologin bliver slået fra',
       create_user_btn_label: 'Opret bruger',
       login_with_password_only_label: 'Log ind med adgangskode kun',
       refresh_users_btn_label: 'Opdater',
@@ -310,8 +310,8 @@ export default {
           username: 'Brugernavn',
           active: 'Aktiv',
           role: 'Rolle',
-          default_user_local: 'Standardbruger (denne enhed)',
-          default_user_remote: 'Standardbruger (fjernadgang)',
+          default_user_local: 'Autologin (lokal)',
+          default_user_remote: 'Autologin (fjernadgang)',
           actions: 'Handlinger'
         }
       },
@@ -504,11 +504,15 @@ export default {
       }
     },
     system_mgmt: {
+      general_btn_label: 'Generelt',
+      network_btn_label: 'Netværk',
+      recipes_btn_label: 'Opskrifter',
       system: {
         headline: 'Systemstyring',
         shutdown_btn_label: 'Luk systemet',
+        reverse_proxy_headline: 'Reverse proxy',
         reverse_proxy_label: 'Bag en reverse proxy',
-        reverse_proxy_hint: 'Læser klientadressen fra X-Forwarded-For-headeren for at skelne denne enhed fra andre enheder (standardbrugere). Slå kun til, hvis andre enheder kun kan nå CocktailPi gennem proxyen.',
+        reverse_proxy_hint: 'Læser klientadressen fra X-Forwarded-For-headeren for at skelne denne enhed fra andre enheder (autologin). Slå kun til, hvis andre enheder kun kan nå CocktailPi gennem proxyen.',
         shutdown_dialog: {
           headline: 'Luk ned?',
           reboot_btn_label: 'Genstart',
@@ -516,15 +520,12 @@ export default {
           abort_btn_label: 'Afbryd'
         }
       },
+      wifi: {
+        headline: 'Wi-Fi'
+      },
       default_filter: {
         headline: 'Standardfilter',
-        enable_btn_label: 'Aktivér standardfilter',
-        fabricable: {
-          headline: 'Kan fremstilles:',
-          show_all: 'Vis alle',
-          fabricable_owned: 'Kan fremstilles med de ingredienser, du har',
-          fabricable_auto: 'Kan fremstilles fuldautomatisk'
-        },
+        enable_btn_label: 'Aktivér',
         save_btn_label: 'Gem',
         notifications: {
           settings_updated: 'Indstillinger opdateret!'
@@ -536,7 +537,7 @@ export default {
       event_mode: {
         headline: 'Eventtilstand',
         description: 'Den valgte samling bliver til menukortet: alle undtagen admins ser og bestiller kun dens opskrifter. Samlinger og enkelte ingredienser skjules, nye opskrifter tilføjes til samlingen.',
-        enable_btn_label: 'Aktivér eventtilstand',
+        enable_btn_label: 'Aktivér',
         collection_label: 'Menukort (samling)',
         no_collections: 'Ingen samlinger endnu',
         save_btn_label: 'Gem',
@@ -676,8 +677,8 @@ export default {
           locked: 'Låst'
         },
         default_user: {
-          checkbox_local: 'Standardbruger (denne enhed)',
-          checkbox_remote: 'Standardbruger (fjernadgang)',
+          checkbox_local: 'Autologin (lokal)',
+          checkbox_remote: 'Autologin (fjernadgang)',
           idle_timeout_label: 'Tilbage til {username} efter inaktivitet',
           idle_timeout_off: 'Fra',
           idle_timeout_minutes: '{minutes} min',
@@ -1636,6 +1637,68 @@ export default {
       no_update: 'Ingen opdatering tilgængelig! Du bruger den nyeste version. :)',
       performing: 'Installerer opdatering!',
       do_not_power_down: 'Sluk ikke systemet!'
+    },
+    settings_wifi: {
+      not_available: 'Wi-Fi-indstillinger er ikke tilgængelige på dette system. De kræver NetworkManager (Raspberry Pi OS Bookworm eller nyere).',
+      status_headline: 'Status',
+      wifi_label: 'Wi-Fi',
+      lan_label: 'LAN',
+      hotspot_label: 'Hotspot',
+      wifi_connected: 'Forbundet til {ssid}',
+      not_connected: 'Ikke forbundet',
+      hotspot_active: 'Aktiv: {ssid}',
+      hotspot_password: 'adgangskode: {password}',
+      hotspot_off: 'Fra',
+      hotspot_hint: 'Hvis CocktailPi ikke har nogen netværksforbindelse (hverken Wi-Fi eller LAN) i 2 minutter, åbner den sit eget Wi-Fi-hotspot, så du kan sætte Wi-Fi op fra en telefon. Så snart et gemt netværk er inden for rækkevidde igen, forbinder den sig til det igen. Et hotspot, der startes her, forbliver tændt, også efter en genstart og med netværksforbindelse, indtil du stopper det.',
+      new_password_btn_label: 'Ny adgangskode',
+      password_dialog: {
+        headline: 'Giv hotspottet en ny adgangskode?',
+        text: 'Enheder, der er forbundet til hotspottet, skal forbinde sig igen med den nye adgangskode.'
+      },
+      start_hotspot_btn_label: 'Start hotspot',
+      stop_hotspot_btn_label: 'Stop hotspot',
+      networks_headline: 'Netværk inden for rækkevidde',
+      scan_btn_label: 'Søg',
+      no_networks: 'Ingen netværk fundet',
+      connected_badge: 'Forbundet',
+      known_badge: 'Gemt',
+      known_headline: 'Gemte netværk',
+      no_known: 'Ingen gemte netværk',
+      abort_btn_label: 'Annuller',
+      connect_dialog: {
+        headline: 'Forbind til {ssid}',
+        password_label: 'Adgangskode',
+        password_rule: '8 til 63 tegn',
+        saved_password: 'Den gemte adgangskode bruges.',
+        open_network: 'Dette netværk er ikke beskyttet af en adgangskode.',
+        hotspot_warning: 'Det slår hotspottet fra: enheder på hotspottet mister forbindelsen til CocktailPi.',
+        connect_btn_label: 'Forbind'
+      },
+      forget_dialog: {
+        headline: 'Glem {ssid}?',
+        text: 'CocktailPi sletter den gemte adgangskode og forbinder sig ikke længere til dette netværk.',
+        forget_btn_label: 'Glem'
+      },
+      notifications: {
+        forgotten: 'Netværk glemt',
+        hotspot_started: 'Hotspot startet',
+        hotspot_stopped: 'Hotspot stoppet',
+        hotspot_password_reset: 'Hotspottet har en ny adgangskode'
+      }
+    },
+    hotspot: {
+      menu_item: 'Hotspot {ssid}',
+      headline: 'CocktailPi-hotspot',
+      text: 'CocktailPi har ingen netværksforbindelse og har åbnet sit eget Wi-Fi. Forbind din telefon til det for at sætte Wi-Fi op.',
+      text_manual: 'CocktailPi har åbnet sit eget Wi-Fi. Forbind din telefon til det for at nå CocktailPi.',
+      step_join: '1. Forbind til Wi-Fi',
+      step_setup: '2. Åbn opsætningssiden',
+      step_open: '2. Åbn CocktailPi',
+      ssid_label: 'Netværk',
+      password_label: 'Adgangskode',
+      setup_hint: 'Log ind som admin, og vælg derefter dit Wi-Fi.',
+      change_wifi_btn_label: 'Sæt Wi-Fi op',
+      close_btn_label: 'Luk'
     },
     pump_setup_valve_calibration: {
       explanation: 'En ventil bruger den integrerede vejecelle til at måle den udleverede væskemængde. Når en vejecelle er sat op, kræves der ingen yderligere finjustering af udleveringsenheden. Du kan stadig teste nøjagtigheden af din opsætning her.',

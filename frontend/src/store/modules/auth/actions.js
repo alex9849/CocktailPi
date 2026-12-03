@@ -13,14 +13,21 @@ export const login = ({ commit, getters }, loginRequest) => {
     }
   )
 }
-export const refreshToken = ({ commit }) => {
+export const refreshToken = ({ commit, dispatch, getters }) => {
+  const authToken = getters.getAuthToken
   return AuthService.refreshToken()
     .then(jwtResponse => {
-      commit('updateToken', jwtResponse)
+      // the session may have changed meanwhile (e.g. an invalid stored token was replaced by the default user)
+      if (getters.getAuthToken === authToken) {
+        commit('updateToken', jwtResponse)
+      }
       return Promise.resolve(jwtResponse)
     },
     error => {
-      commit('onTokenInvalid')
+      // the token isn't valid anymore: with a default user, continue as that user
+      if (getters.getAuthToken === authToken) {
+        dispatch('logoutToDefaultUser')
+      }
       return Promise.reject(error)
     })
 }

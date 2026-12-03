@@ -31,7 +31,7 @@ import java.util.Set;
  * <p>
  * Commands:
  * <ul>
- *     <li>{@code java -jar cocktailpi.jar user list} - lists all users with role, locked and default user</li>
+ *     <li>{@code java -jar cocktailpi.jar user list} - lists all users with role, locked and autologin (local, remote)</li>
  *     <li>{@code java -jar cocktailpi.jar user reset-password <username>} - asks twice (hidden) for the new password</li>
  *     <li>{@code java -jar cocktailpi.jar user reset-password <username> --password <password>} - sets the new
  *     password directly, for scripts or when there is no console</li>
@@ -103,8 +103,8 @@ public class UserCli {
     }
 
     private int list() {
-        String format = "%-20s  %-22s  %-6s  %-13s  %s%n";
-        System.out.printf(format, "USERNAME", "ROLE", "LOCKED", "DEFAULT LOCAL", "DEFAULT REMOTE");
+        String format = "%-20s  %-22s  %-6s  %-15s  %s%n";
+        System.out.printf(format, "USERNAME", "ROLE", "LOCKED", "AUTOLOGIN LOCAL", "AUTOLOGIN REMOTE");
         for (User user : userService.getUsers()) {
             System.out.printf(format, user.getUsername(), user.getAuthority().getAuthority(),
                     yesNo(!user.isAccountNonLocked()), yesNo(userService.isDefaultUser(user, DefaultUserService.Origin.LOCAL)),

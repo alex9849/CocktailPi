@@ -28,10 +28,12 @@ export default defineConfig({
   ],
   webServer: {
     // Fresh database for every run. The CLI args override the values of the "prod" Maven profile
-    // (port 80, isRaspberryPi=true) so that GPIO is mocked and no updater/demo mode is active.
+    // (port 80, isRaspberryPi=true) so that GPIO is mocked, no updater/demo mode is active and the WiFi
+    // settings never touch the NetworkManager of the host.
     // Restarted after a backup restore (exit code 75), like systemd does on the Pi.
     command: `rm -f e2e-data.db* && while java -jar ../backend/target/server.jar --server.port=${PORT} ` +
       '--alex9849.app.isRaspberryPi=false --alex9849.app.demoMode=false --alex9849.app.disableUpdater=true ' +
+      '--alex9849.app.wifi.enabled=false ' +
       '--spring.datasource.url=jdbc:sqlite:e2e-data.db; [ $? -eq 75 ]; do :; done',
     url: `${BASE_URL}/api/system/version`,
     timeout: 180_000,

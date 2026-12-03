@@ -37,6 +37,8 @@
               v-model:model-value="v.form.kioskKeyboard.language.$model"
               :options="keyboardLayouts"
               :dark="color.cardItemGroupDark"
+              emit-value
+              map-options
               outlined
               hide-bottom-space
             />
@@ -259,7 +261,7 @@ import { required, minValue } from '@vuelidate/validators'
 import SystemService from '@/services/system.service.js'
 import { mapGetters, mapMutations } from 'vuex'
 import CColorSelectorField from '@/components/CColorSelectorField.vue'
-import { languageLayouts as keyboardLayouts } from '@/services/keyboard/content/keyboard/keyboardScript.js'
+import { languageLayouts as keyboardLayouts, resolveLanguage as resolveKeyboardLanguage } from '@/services/keyboard/content/keyboard/keyboardScript.js'
 
 export default {
   name: 'CSettingsAppearance',
@@ -374,7 +376,8 @@ export default {
       color: 'appearance/getNormalColors'
     }),
     keyboardLayouts () {
-      return Object.keys(keyboardLayouts)
+      // Labels are the languages' own names
+      return Object.entries(keyboardLayouts).map(([value, layout]) => ({ value, label: layout.label }))
     }
   },
   watch: {
@@ -383,6 +386,8 @@ export default {
       immediate: true,
       handler (newVal) {
         this.form = JSON.parse(JSON.stringify(newVal))
+        // Layouts the keyboard no longer has show (and save) the one it falls back to
+        this.form.kioskKeyboard.language = resolveKeyboardLanguage(this.form.kioskKeyboard.language)
       }
     }
   },

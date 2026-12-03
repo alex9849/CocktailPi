@@ -60,6 +60,19 @@
               style="border-radius: 0px"
             >
               <q-item
+                v-if="hotspot"
+                clickable
+                data-test="hotspot-menu-item"
+                @click="$store.commit('common/setHotspotInfoOpen', true)"
+              >
+                <q-item-section avatar>
+                  <q-icon :name="mdiAccessPoint"/>
+                </q-item-section>
+                <q-item-section>
+                  {{ $t('component.hotspot.menu_item', { ssid: hotspot.ssid }) }}
+                </q-item-section>
+              </q-item>
+              <q-item
                 clickable
                 @click="logback()"
                 v-if="allowLogback"
@@ -137,7 +150,7 @@ import { mapGetters } from 'vuex'
 import CCocktailProgressBar from '@/components/CCocktailProgressBar.vue'
 import CQuestion from '@/components/CQuestion.vue'
 import { colors } from 'quasar'
-import { mdiGlassCocktail, mdiAccountSwitchOutline, mdiPower, mdiExitToApp } from '@mdi/js'
+import { mdiGlassCocktail, mdiAccountSwitchOutline, mdiPower, mdiExitToApp, mdiAccessPoint } from '@mdi/js'
 import CLoginCard from '@/components/CLoginCard.vue'
 import { logback } from '@/mixins/logback.js'
 
@@ -156,6 +169,7 @@ export default {
     this.mdiAccountSwitchOutline = mdiAccountSwitchOutline
     this.mdiPower = mdiPower
     this.mdiExitToApp = mdiExitToApp
+    this.mdiAccessPoint = mdiAccessPoint
   },
   methods: {
     clickSwitchUser () {
@@ -169,7 +183,8 @@ export default {
     ...mapGetters({
       hasCocktailProgress: 'cocktailProgress/hasCocktailProgress',
       color: 'appearance/getSvColors',
-      getProjectName: 'common/getProjectName'
+      getProjectName: 'common/getProjectName',
+      hotspot: 'common/getHotspot'
     }),
     progressDetailsColor () {
       if (this.color.cocktailProgressDark) {

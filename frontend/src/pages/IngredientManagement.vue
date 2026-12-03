@@ -11,10 +11,8 @@
       >
       </q-btn>
     </h5>
-    <h6>{{ $t('page.ingredient_mgmt.ingredient_groups.headline') }}</h6>
-    <c-ingredient-group-management/>
-    <h6>{{ $t('page.ingredient_mgmt.ingredients.headline') }}</h6>
-    <c-ingredient-management/>
+    <c-ingredient-group-management :title="$t('page.ingredient_mgmt.ingredient_groups.headline')"/>
+    <c-ingredient-management :title="$t('page.ingredient_mgmt.ingredients.headline')"/>
     <q-dialog
       v-model:model-value="showHelp"
     >

@@ -5,7 +5,10 @@
     :persistent="saving"
     @hide="$emit('clickAbort')"
   >
-    <q-card class="full-width">
+    <q-card
+      class="full-width bg-card-body text-card-body"
+      :dark="color.cardBodyDark"
+    >
       <q-card-section class="text-center q-gutter-y-md">
         <h5
           v-if="title !== ''"
@@ -34,7 +37,7 @@
               @click="() => {$emit('update:show', false); $emit('clickAbort')}"
             />
             <q-btn
-              color="green"
+              color="positive"
               :label="useSaveLabel"
               type="submit"
               style="width: 150px"
@@ -49,6 +52,7 @@
 </template>
 
 <script>
+import { mapGetters } from 'vuex'
 
 export default {
   name: 'CEditDialog',
@@ -90,6 +94,9 @@ export default {
   },
   emits: ['update:show', 'clickAbort', 'clickSave'],
   computed: {
+    ...mapGetters({
+      color: 'appearance/getNormalColors'
+    }),
     useSaveLabel () {
       if (this.saveBtnLabel) {
         return this.saveBtnLabel

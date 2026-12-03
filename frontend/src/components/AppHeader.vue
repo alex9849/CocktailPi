@@ -24,7 +24,7 @@
         class="text-header"
         style="max-width: 320px"
         data-test="event-mode-chip"
-        @click="$router.push({ name: 'systemmanagement' })"
+        @click="$router.push({ name: 'systemrecipes' })"
       >
         <q-tooltip>{{ $t('header.event_mode_tooltip', { name: eventMode.collectionName }) }}</q-tooltip>
       </q-chip>
@@ -36,6 +36,19 @@
           :icon="mdiAccountBox"
         >
           <q-list separator bordered style="border-radius: 0px">
+            <q-item
+              v-if="hotspot"
+              clickable
+              data-test="hotspot-menu-item"
+              @click="$store.commit('common/setHotspotInfoOpen', true)"
+            >
+              <q-item-section avatar>
+                <q-icon :name="mdiAccessPoint"/>
+              </q-item-section>
+              <q-item-section>
+                {{ $t('component.hotspot.menu_item', { ssid: hotspot.ssid }) }}
+              </q-item-section>
+            </q-item>
             <!-- without password only users who manage users may edit their own profile -->
             <q-item
               v-if="!isDefaultUserSession || isAdmin"
@@ -110,7 +123,7 @@
 
 <script>
 import { mapGetters, mapMutations } from 'vuex'
-import { mdiAccountBox, mdiReload, mdiAlert, mdiPower, mdiGlassCocktail, mdiAccountSwitchOutline, mdiPartyPopper } from '@mdi/js'
+import { mdiAccountBox, mdiReload, mdiAlert, mdiPower, mdiGlassCocktail, mdiAccountSwitchOutline, mdiPartyPopper, mdiAccessPoint } from '@mdi/js'
 import CLoginCard from '@/components/CLoginCard.vue'
 import { logback } from '@/mixins/logback.js'
 
@@ -184,7 +197,8 @@ export default {
       isAdmin: 'auth/isAdmin',
       colors: 'appearance/getNormalColors',
       getProjectName: 'common/getProjectName',
-      eventMode: 'common/getEventMode'
+      eventMode: 'common/getEventMode',
+      hotspot: 'common/getHotspot'
     }),
     username () {
       if (this.isLoggedIn) {
@@ -201,7 +215,8 @@ export default {
       mdiGlassCocktail,
       mdiReload,
       mdiAccountSwitchOutline,
-      mdiPartyPopper
+      mdiPartyPopper,
+      mdiAccessPoint
     }
   }
 }

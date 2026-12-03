@@ -97,9 +97,7 @@
                     <div class="text-subtitle1 text-weight-medium" style="line-height: 1.3">
                       <template v-for="(item, i) in step.items" :key="item.id">
                         <span v-if="i > 0"> + </span>
-                        <q-icon :name="item.pumpable ? mdiPump : mdiHandBackRight" size="16px" class="q-mr-xs" style="opacity: 0.7">
-                          <q-tooltip>{{ $t(item.pumpable ? 'page.shopping_advisor.pumpable' : 'page.shopping_advisor.by_hand') }}</q-tooltip>
-                        </q-icon>{{ item.group ? item.group.name : item.name }}
+                        <q-icon :name="item.pumpable ? mdiPump : mdiHandBackRight" size="16px" class="q-mr-xs" style="opacity: 0.7" />{{ item.group ? item.group.name : item.name }}
                       </template>
                     </div>
                     <div v-if="details(step)" class="text-caption" style="opacity: 0.85">{{ details(step) }}</div>
@@ -114,9 +112,10 @@
               </q-card-section>
               <q-card-actions align="right" class="q-pt-none q-px-md q-pb-sm" style="margin-top: auto">
                 <q-btn
-                  outline
+                  unelevated
                   dense
                   no-caps
+                  color="negative"
                   class="q-px-sm"
                   :icon="mdiCancel"
                   :label="$t('page.shopping_advisor.shopping.exclude')"
@@ -133,9 +132,10 @@
                   </q-menu>
                 </q-btn>
                 <q-btn
-                  outline
+                  unelevated
                   dense
                   no-caps
+                  color="positive"
                   class="q-px-sm"
                   :icon="mdiGlassCocktail"
                   :label="$t('page.shopping_advisor.shopping.add_to_bar')"
@@ -222,9 +222,13 @@ const showAllAlmost = ref(false)
 const itemCount = computed(() => result.value.steps.reduce((n, step) => n + step.items.length, 0))
 const gain = computed(() => result.value.makeableAfter - result.value.makeableBefore)
 
-// "e.g. Salitos · Only helps together"
+// "Pumpable · e.g. Salitos · Only helps together" (text, not a tooltip: touchscreen)
 function details (step) {
-  const parts = step.items.filter(item => item.group).map(item => t('page.shopping_advisor.example', { item: item.name }))
+  const how = item => t(item.pumpable ? 'page.shopping_advisor.pumpable' : 'page.shopping_advisor.by_hand')
+  const parts = step.items.length === 1
+    ? [how(step.items[0])]
+    : step.items.map(item => (item.group || item).name + ': ' + how(item))
+  parts.push(...step.items.filter(item => item.group).map(item => t('page.shopping_advisor.example', { item: item.name })))
   if (step.items.length > 1) {
     parts.push(t('page.shopping_advisor.shopping.together'))
   }

@@ -1,39 +1,7 @@
 // Configuration for your app
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file
 
-import { fileURLToPath } from 'node:url'
 import { defineConfig } from '#q-app'
-
-// The keyboard submodule does `import cssURL from './contentScript.css'` and only
-// injects a <link> if the default export is truthy (webpack resolved it to undefined
-// and bundled the CSS globally). Vite has no default export for plain CSS imports,
-// so this plugin keeps the CSS as a regular (bundled) side-effect import and adds
-// an `undefined` default export.
-const keyboardCssFile = fileURLToPath(new URL('./src/services/keyboard/content/keyboard/contentScript.css', import.meta.url))
-const keyboardCssProxyId = '\0keyboard-content-script-css'
-
-function keyboardCssDefaultExport () {
-  return {
-    name: 'cocktailpi:keyboard-css-default-export',
-    enforce: 'pre',
-    async resolveId (source, importer, options) {
-      if (source !== './contentScript.css' || !importer) {
-        return null
-      }
-      const resolved = await this.resolve(source, importer, { ...options, skipSelf: true })
-      if (resolved?.id === keyboardCssFile) {
-        return keyboardCssProxyId
-      }
-      return null
-    },
-    load (id) {
-      if (id === keyboardCssProxyId) {
-        return `import ${JSON.stringify(keyboardCssFile)}\nexport default undefined\n`
-      }
-      return null
-    }
-  }
-}
 
 export default defineConfig((/* ctx */) => {
   return {
@@ -79,8 +47,6 @@ export default defineConfig((/* ctx */) => {
       },
 
       vitePlugins: [
-        keyboardCssDefaultExport(),
-
         // lint during dev (browser overlay + terminal) and fail the build on lint errors
         ['vite-plugin-checker', {
           eslint: {

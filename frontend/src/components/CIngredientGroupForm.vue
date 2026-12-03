@@ -3,6 +3,7 @@
     class="q-gutter-y-sm"
   >
     <q-input
+      :dark="color.cardBodyDark"
       :disable="disable"
       :model-value="modelValue.name"
       :rules="[
@@ -15,6 +16,7 @@
       @update:model-value="e => setValue('name', e)"
     />
     <c-ingredient-selector
+      :dark="color.cardBodyDark"
       :selected="parentGroup"
       clearable
       outlined
@@ -32,6 +34,7 @@
 import CIngredientSelector from '@/components/CIngredientSelector.vue'
 import useVuelidate from '@vuelidate/core'
 import { maxLength, required } from '@vuelidate/validators'
+import { mapGetters } from 'vuex'
 
 export default {
   name: 'CIngredientGroupForm',
@@ -82,6 +85,9 @@ export default {
     }
   },
   computed: {
+    ...mapGetters({
+      color: 'appearance/getNormalColors'
+    }),
     parentGroup () {
       if (!this.modelValue.parentGroupId) {
         return null

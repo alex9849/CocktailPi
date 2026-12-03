@@ -1,7 +1,6 @@
 <template>
   <q-page class="page-content" padding>
-    <h5>{{ $t('page.category_mgmt.headline') }}</h5>
-    <TopButtonArranger>
+    <TopButtonArranger :title="$t('page.category_mgmt.headline')">
       <q-btn
         color="positive"
         :label="$t('page.category_mgmt.create_btn_label')"
@@ -140,6 +139,7 @@
       @clickSave="onClickSaveCategory"
     >
       <q-input
+        :dark="color.cardBodyDark"
         :label="$t('page.category_mgmt.create_dialog.name_field_label')"
         outlined
         :disable="editOptions.editCategorySaving"

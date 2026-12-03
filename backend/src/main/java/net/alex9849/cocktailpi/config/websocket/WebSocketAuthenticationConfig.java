@@ -37,7 +37,8 @@ import java.util.Map;
 @EnableWebSocketMessageBroker
 @Order(Ordered.HIGHEST_PRECEDENCE + 99)
 public class WebSocketAuthenticationConfig implements WebSocketMessageBrokerConfigurer {
-    private static final String ORIGIN_ATTRIBUTE = "defaultUserOrigin";
+    /** session attribute: where the session connects from (DefaultUserService.Origin) */
+    static final String ORIGIN_ATTRIBUTE = "defaultUserOrigin";
 
     @Autowired
     private JwtUtils jwtUtils;

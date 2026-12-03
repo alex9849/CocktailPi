@@ -18,6 +18,7 @@ import java.lang.annotation.Target;
         "alex9849.app.isRaspberryPi=false",
         "alex9849.app.demoMode=false",
         "alex9849.app.disableUpdater=true",
+        "alex9849.app.wifi.enabled=false",
         "spring.jpa.show-sql=false"
 })
 public @interface IntegrationTest {

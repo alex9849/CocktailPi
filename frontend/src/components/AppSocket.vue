@@ -63,6 +63,9 @@ export default {
         })
       }
     }, false)
+    WebsocketService.subscribe(this, '/user/topic/wifi', wifiMessage => {
+      vm.$store.commit('common/setWifiUpdate', JSON.parse(wifiMessage.body))
+    }, true)
   },
   methods: {
     ...mapMutations({
@@ -77,7 +80,10 @@ export default {
       WebsocketService.unsubscribe(this, '/user/topic/cocktailprogress')
       WebsocketService.unsubscribe(this, '/user/topic/pump/layout')
       WebsocketService.unsubscribe(this, '/user/topic/uistateinfos')
+      WebsocketService.unsubscribe(this, '/user/topic/wifi')
       WebsocketService.disconnectWebsocket()
+      // only for logged-in sessions
+      this.$store.commit('common/setWifiUpdate', { hotspot: null, status: null, known: null })
     }
   },
   computed: {

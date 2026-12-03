@@ -142,6 +142,49 @@ export const test = base.extend({
 
 export { expect }
 
+// --- users and the default user (automatic login without password) ---
+
+export const PASSWORD = 'secret123'
+
+/** A user with a random name and the password PASSWORD */
+export async function createUser (api, prefix, adminLevel) {
+  const username = `${prefix}${uid()}`
+  const res = await api.post('/api/user/', { username, password: PASSWORD, adminLevel, accountNonLocked: true })
+  return { id: Api.idOf(res), username }
+}
+
+/**
+ * Saves the user unchanged except for the default user values, like the user editor does (the default user is a
+ * flag of the user, like the default glass).
+ * @param flags e.g. { defaultUserLocal: true }
+ * @param idleTimeoutSeconds undefined: not sent (unchanged)
+ */
+export async function saveDefaultFlag (api, userId, flags, idleTimeoutSeconds) {
+  const user = (await api.get(`/api/user/${userId}`)).body
+  const userDto = {
+    username: user.username,
+    password: 'unchanged',
+    adminLevel: user.adminLevel,
+    accountNonLocked: user.accountNonLocked,
+    ...flags
+  }
+  if (idleTimeoutSeconds !== undefined) {
+    userDto.defaultUserIdleTimeoutSeconds = idleTimeoutSeconds
+  }
+  return api.put(`/api/user/${userId}`, { updatePassword: false, userDto })
+}
+
+/** Sets the local default user. @param userId null: unmark the current one (automatic login off) */
+export async function setDefaultUser (api, userId, idleTimeoutSeconds) {
+  if (userId !== null) {
+    return saveDefaultFlag(api, userId, { defaultUserLocal: true }, idleTimeoutSeconds)
+  }
+  const current = (await api.get('/api/user/')).body.find(u => u.defaultUserLocal)
+  // the idle timeout is a setting of the automatic login: it can be saved with any user
+  const id = current ? current.id : (await api.get('/api/user/current')).body.id
+  return saveDefaultFlag(api, id, { defaultUserLocal: false }, idleTimeoutSeconds)
+}
+
 /** Fills the login form and submits it. */
 export async function loginViaForm (page, { username, password }) {
   await page.getByLabel('Username').fill(username)

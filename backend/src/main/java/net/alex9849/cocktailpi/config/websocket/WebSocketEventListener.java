@@ -1,17 +1,23 @@
 package net.alex9849.cocktailpi.config.websocket;
 
 import lombok.SneakyThrows;
+import net.alex9849.cocktailpi.service.DefaultUserService;
 import net.alex9849.cocktailpi.service.EventService;
 import net.alex9849.cocktailpi.service.GlassService;
 import net.alex9849.cocktailpi.service.WebSocketService;
 import net.alex9849.cocktailpi.service.pumps.CocktailOrderService;
 import net.alex9849.cocktailpi.service.pumps.PumpDataService;
 import net.alex9849.cocktailpi.service.pumps.PumpMaintenanceService;
+import net.alex9849.cocktailpi.service.wifi.WifiService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationListener;
+import org.springframework.context.event.EventListener;
+import org.springframework.messaging.simp.SimpMessageHeaderAccessor;
 import org.springframework.stereotype.Component;
+import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 import org.springframework.web.socket.messaging.SessionSubscribeEvent;
 
+import java.util.Map;
 import java.util.Objects;
 
 @Component
@@ -33,6 +39,8 @@ public class WebSocketEventListener implements ApplicationListener<SessionSubscr
     private CocktailOrderService cocktailOrderService;
     @Autowired
     private GlassService glassService;
+    @Autowired
+    private WifiService wifiService;
 
     @SneakyThrows
     @Override
@@ -60,6 +68,15 @@ public class WebSocketEventListener implements ApplicationListener<SessionSubscr
         if (Objects.equals(simpDestination, "/user" + WebSocketService.WS_DISPENSING_AREA)) {
             webSocketService.sendDetectedGlassToUser(glassService.getDispensingAreaState(), event.getUser().getName());
         }
+        if (Objects.equals(simpDestination, "/user" + WebSocketService.WS_WIFI_DESTINATION)) {
+            Map<String, Object> attributes = SimpMessageHeaderAccessor.getSessionAttributes(event.getMessage().getHeaders());
+            DefaultUserService.Origin origin = attributes == null ? null
+                    : (DefaultUserService.Origin) attributes.get(WebSocketAuthenticationConfig.ORIGIN_ATTRIBUTE);
+            // reads the state the first time, outside of the serialized sends
+            wifiService.getUpdate();
+            webSocketService.subscribeWifi(SimpMessageHeaderAccessor.getSessionId(event.getMessage().getHeaders()),
+                    event.getUser(), origin, wifiService::getLastUpdate, wifiService::mayManage);
+        }
 
         final String userPumpRunningStateDestination = "/user" + WebSocketService.WS_PUMP_RUNNING_STATE_DESTINATION + "/";
         if (simpDestination.startsWith(userPumpRunningStateDestination)) {
@@ -84,5 +101,10 @@ public class WebSocketEventListener implements ApplicationListener<SessionSubscr
             }
             webSocketService.sendEventActionLogToUser(actionId, eventService.getEventActionLog(actionId), event.getUser().getName());
         }
+    }
+
+    @EventListener
+    public void onDisconnect(SessionDisconnectEvent event) {
+        webSocketService.removeSession(event.getSessionId());
     }
 }

@@ -1,7 +1,6 @@
 <template>
   <q-page class="page-content" padding>
-    <h5>{{ $t('page.collections.headline') }}</h5>
-    <top-button-arranger>
+    <top-button-arranger :title="$t('page.collections.headline')">
       <q-btn
         v-if="isUser"
         color="positive"
@@ -60,6 +59,7 @@
         :label="$t('page.collections.create_dialog.name_field_label')"
         v-model:model-value="v.createCollection.name.$model"
         outlined
+        :dark="color.cardBodyDark"
         :rules="[val => !v.createCollection.name.required.$invalid || $t('errors.field_required'),
               val => !v.createCollection.name.minLength.$invalid || $t('errors.min_letters', {nr: 3}),
               val => !v.createCollection.name.maxLength.$invalid || $t('errors.max_letters', {nr: 20})]"
@@ -111,6 +111,7 @@ export default {
   computed: {
     ...mapGetters({
       currentUser: 'auth/getUser',
+      color: 'appearance/getNormalColors',
       isUser: 'auth/isUser'
     })
   },

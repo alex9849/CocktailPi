@@ -1,7 +1,6 @@
 <template>
   <q-page class="page-content" padding>
-    <h5>{{ $t('page.user_mgmt.headline') }}</h5>
-    <TopButtonArranger>
+    <TopButtonArranger :title="$t('page.user_mgmt.headline')">
       <q-btn
         color="positive"
         :label="$t('page.user_mgmt.create_user_btn_label')"

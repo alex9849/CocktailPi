@@ -1,7 +1,7 @@
 <template>
   <q-select
     outlined
-    behavior="menu"
+    :behavior="isKioskKeyboard ? 'dialog' : 'menu'"
     :loading="loading"
     :dense="dense"
     :model-value="selection"
@@ -87,7 +87,8 @@ export default {
   },
   computed: {
     ...mapGetters({
-      user: 'auth/getUser'
+      user: 'auth/getUser',
+      isKioskKeyboard: 'appearance/getIsKioskKeyboard'
     })
   },
   methods: {

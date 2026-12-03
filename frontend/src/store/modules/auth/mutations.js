@@ -21,11 +21,6 @@ export const updateToken = (state, jwtResponse) => {
   setCurrentUser(state, jwtResponse.user)
 }
 
-export const onTokenInvalid = (state) => {
-  state.status.history = []
-  localStorage.removeItem('authToken')
-  localStorage.removeItem('user')
-}
 export const logout = (state) => {
   state.status.history = []
   localStorage.removeItem('authToken')

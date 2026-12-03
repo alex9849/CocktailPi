@@ -23,6 +23,13 @@ export default function () {
     defaultFilter: {
       enable: false,
       filter: null
-    }
+    },
+    // the running WiFi hotspot (null: none): pushed over the WebSocket to every logged-in session
+    hotspot: null,
+    // WiFi status and saved networks: over the WebSocket, only for sessions that may change the WiFi (null otherwise)
+    wifiStatus: null,
+    wifiKnown: null,
+    // the hotspot screen (how to join it) is open; opened from the user menu or when the hotspot starts
+    hotspotInfoOpen: false
   }
 }
