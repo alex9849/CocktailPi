@@ -91,6 +91,11 @@ public class UserEndpoint {
             updateUser.setPassword(beforeUpdate.getPassword());
         }
         UserDto.Request.Create dto = updateUserRequest.getUserDto();
+        if(!principal.getAuthorities().contains(ERole.ROLE_ADMIN)) {
+            // the automatic login applies to the whole machine: only admins configure it, null keeps it unchanged
+            return ResponseEntity.ok(toDto(userService.updateUser(updateUser, updateUserRequest.isUpdatePassword(),
+                    null, null, null)));
+        }
         return ResponseEntity.ok(toDto(userService.updateUser(updateUser, updateUserRequest.isUpdatePassword(),
                 dto.getDefaultUserLocal(), dto.getDefaultUserRemote(), dto.getDefaultUserIdleTimeoutSeconds())));
     }

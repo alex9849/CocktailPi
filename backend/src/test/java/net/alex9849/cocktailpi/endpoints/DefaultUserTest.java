@@ -183,6 +183,24 @@ class DefaultUserTest {
         assertThat(withoutToken()).isNull();
     }
 
+    /** The automatic login applies to the whole machine: a user without admin rights can't turn it on for himself. */
+    @Test
+    void onlyAdminsConfigureTheAutomaticLogin() {
+        long id = createUser("own", ERole.ROLE_USER);
+        ApiClient user = ApiClient.login(port, username("own"), PASSWORD);
+        assertThat(user.put("/api/user/current", map("updatePassword", false, "userDto", map(
+                "username", username("own"), "password", "ignored", "adminLevel", ERole.ROLE_USER.getLevel(),
+                "accountNonLocked", true, "defaultUserLocal", true, "defaultUserRemote", true,
+                "defaultUserIdleTimeoutSeconds", 5))).status()).isEqualTo(200);
+        assertThat(defaultUserService.getActiveDefaultUser(Origin.LOCAL)).isEmpty();
+        assertThat(defaultUserService.getActiveDefaultUser(Origin.REMOTE)).isEmpty();
+        assertThat(optionsRepository.getOption(DefaultUserService.REPO_KEY_IDLE_TIMEOUT)).isEmpty();
+
+        // an admin may
+        setDefaultUser(id);
+        assertThat(withoutToken()).isEqualTo(id);
+    }
+
     /** SQLite may hand out the id again: the next user must not become the default user. */
     @Test
     void deletingTheDefaultUserRemovesTheSetting() {
