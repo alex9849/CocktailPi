@@ -324,11 +324,13 @@ export default {
   },
   methods: {
     onPostOrder () {
+      // after the navigation: dialogs close when the route changes (the order dialog has its own route)
       this.$router.push({
         name: 'recipedetails',
         params: { id: this.$route.params.id }
+      }).then(() => {
+        this.$store.commit('cocktailProgress/setShowProgressDialog', true)
       })
-      this.$store.commit('cocktailProgress/setShowProgressDialog', true)
     },
     async deleteRecipe () {
       this.deleting = true

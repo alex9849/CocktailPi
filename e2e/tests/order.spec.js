@@ -31,6 +31,10 @@ test('order a cocktail from the recipe page, watch the progress and cancel it', 
     const progress = progressDialog(page)
     await expect(progress).toBeVisible()
     await expect(progress.getByText(setup.recipeName)).toBeVisible()
+    // the order dialog has its own route: going back to the recipe must not close the production dialog again
+    await expect(page).toHaveURL(new RegExp(`/recipe/${setup.recipeId}$`))
+    await page.waitForTimeout(1000)
+    await expect(progress).toBeVisible()
     await expect(progress.getByText(/^\d+%$/)).toBeVisible()
     // the backend really produces it: the pump's filling level goes down
     await expect.poll(async () => (await api.get(`/api/pump/${setup.pumpId}`)).body.fillingLevelInMl,
