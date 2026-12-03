@@ -32,15 +32,18 @@ features:
     title: DC pumps, steppers & valves
     details: Mix time-controlled DC pumps, precise stepper pumps and load-cell controlled valves – up to 153 pumps via I²C GPIO expanders.
     link: /guide/pumps
-  - icon: 🌀
-    title: Virtual stirring
-    details: Pump timings are coordinated so that ingredients get mixed evenly while they are dispensed.
+  - icon: 🛒
+    title: Your bar & shopping advisor
+    details: Tell CocktailPi what else you own. It asks you to add those ingredients by hand and suggests what to buy or connect next.
+    link: /guide/bar
   - icon: 👥
-    title: Users & roles
-    details: Create users with different roles and permissions. Users can create their own recipes and share them.
+    title: Users, roles & event mode
+    details: Give guests, recipe writers and admins the right permissions, log in the touchscreen automatically and turn a collection into the menu of your party.
+    link: /guide/users-and-roles
   - icon: ⚡
     title: Event system
-    details: Trigger Python scripts or play sounds when something happens, e.g. when a cocktail is finished.
+    details: Trigger Python scripts, play sounds or call URLs when something happens, e.g. when a cocktail is finished.
+    link: /guide/events-and-actions
 ---
 
 ## Impressions

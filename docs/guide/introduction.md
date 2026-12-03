@@ -13,21 +13,40 @@ same time. The order of the steps can be changed via drag & drop.
 
 ## Features
 
-- Complete configuration from within the UI – no config files to edit
-- Add and edit recipes, categories and collections in the UI
-- Dedicated touchscreen UI ("simple view") for local usage
-- Optimised for touchscreen, desktop and mobile
-- Virtual stirring
-- Multiple UI languages (German, English, Danish, Spanish, French – contributions welcome)
-- Up to 153 pumps using I²C GPIO expanders (no software limit)
-- Support for time-controlled DC pumps, stepper pumps and load-cell-measured valves
-- Written production steps and prompts to add ingredients by hand that are owned but not connected to a pump
-- Ingredient substitution
-- Per-order recipe customisations (e.g. stronger / weaker)
-- Automatic detection of which recipes can currently be made
+**Making cocktails**
+
+- Hundreds of recipes with images included, plus your own recipes, categories and collections
+- Production steps: ingredients in the same step are dispensed at the same time, written instructions and
+  prompts to add ingredients by hand in between
+- Ingredient groups: a recipe asks for "Gin", any gin you have will do
+- Per-order customisation: glass and amount, stronger or weaker, extra ingredients
+- Automatic detection of which recipes can be made fully automatically or with the ingredients you own
+- [The bar](./bar): ingredients you own but that aren't on a pump, and a shopping advisor that tells you what
+  to buy or connect next
+- [Order history and statistics](./making-cocktails#order-history-and-statistics)
+
+**Hardware**
+
+- Time-controlled DC pumps, stepper pumps and valves with a load cell
+- Many pumps through I²C GPIO expanders (MCP23017, XL9535 relay boards)
+- [Reverse pumping](./pumps-in-use#reverse-pumping): empty the tubes back into the bottles, automatically
+  after a period of inactivity
+- [Power limit](./pumps-in-use#power-limit): never run more pumps at once than your power supply can handle
+- Load cell: glass detection and recognising the glass by its weight
 - Manual pump control, e.g. as a cleaning program
-- Multiple users with different roles
-- Event system to run Python scripts or play sounds on events
+
+**Using it**
+
+- Complete configuration from within the UI – no config files to edit
+- Touchscreen UI ("simple view") with a built-in on-screen keyboard, plus a responsive UI for desktop and
+  mobile
+- [Users with six roles](./users-and-roles), from a read-only catalog to the super admin, and autologin for
+  the touchscreen
+- [Event mode](./event-mode): one collection becomes the menu for your party
+- [WiFi setup from the UI](./network) and a setup hotspot when the machine has no network
+- Multiple UI languages (English, German, Danish, Spanish, French – contributions welcome)
+- [Events & actions](./events-and-actions): run Python scripts, play sounds or call URLs on events
+- [Backup and restore, recipe import/export](./backup-and-updates) and a built-in updater
 
 ## Try it
 

@@ -67,25 +67,21 @@ Default login:
 | `admin` | `123456` |
 
 ::: tip
-Change the default password right after the first login.
+Change the default password right after the first login. Forgot it? See [Command line (CLI)](./cli).
 :::
 
 Continue with [First steps](./first-steps).
 
 ## Updating
 
-Re-run the installer as root and choose the same option again – it stops the running instance and
+Use the [built-in updater](./backup-and-updates#updates) under **Administration → System → General**, or
+re-run the installer as root and choose the same option again – it stops the running instance and
 replaces it with the latest release. Your data is kept.
 
 ## Backup and restore
 
-**Administration → Transfer → Backup** (super admins only): **Download backup** saves a complete copy of
-the machine's data: recipes, pumps, users and settings. Passwords are only included as hashes.
-
-**Restore backup** replaces all data with the backup and restarts CocktailPi; you log in again with the
-users of the backup. Backups of older versions are updated automatically, backups of newer versions are
-refused. The previous data is kept as `/root/cocktailpi/cocktailpi-data.db.before-restore`. If CocktailPi
-can't start with the backup, it puts the previous data back and reports the failed restore.
+**Administration → Transfer → Backup** (super admins only) saves and restores a complete copy of the
+machine's data, see [Backup, import/export & updates](./backup-and-updates#backup-and-restore).
 
 ## Resize the touchscreen UI
 
