@@ -110,6 +110,8 @@ export default {
       }
     },
     login: {
+      demo_hint: 'Acceso a la demo: {username} / {password}',
+      demo_hint_password_only: 'Contraseña de la demo: {password}',
       login_btn_label: 'Entrar',
       headline: 'Iniciar sesión',
       password_field_label: 'Contraseña',

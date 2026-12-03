@@ -11,3 +11,6 @@ export const getIsKiosk = (state) => state.isKiosk
 export const getIsKioskKeyboard = (state) => state.isKiosk && !!state.appearance.kioskKeyboard?.enable
 
 export const getPasswordOnlyLogin = (state) => state.passwordOnlyLogin
+
+// Set by the server (the public demo): features that act on the host or on all visitors are not available
+export const isDemoMode = (state) => state.demoMode

@@ -110,6 +110,8 @@ export default {
       }
     },
     login: {
+      demo_hint: 'Demo-login: {username} / {password}',
+      demo_hint_password_only: 'Demo-adgangskode: {password}',
       login_btn_label: 'Log ind',
       headline: 'Log ind',
       password_field_label: 'Adgangskode',

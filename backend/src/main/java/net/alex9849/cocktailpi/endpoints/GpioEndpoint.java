@@ -5,6 +5,7 @@ import net.alex9849.cocktailpi.payload.dto.gpio.GpioBoardDto;
 import net.alex9849.cocktailpi.payload.dto.gpio.PinDto;
 import net.alex9849.cocktailpi.service.GpioService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -20,6 +21,9 @@ public class GpioEndpoint {
 
     @Autowired
     private GpioService gpioService;
+
+    @Value("${alex9849.app.demoMode}")
+    private boolean isDemoMode;
 
     @PreAuthorize("hasAuthority('SUPER_ADMIN')")
     @RequestMapping(path = "", method = RequestMethod.GET)
@@ -46,6 +50,7 @@ public class GpioEndpoint {
     @PreAuthorize("hasAuthority('SUPER_ADMIN')")
     @RequestMapping(path = "", method = RequestMethod.POST)
     public ResponseEntity<?> createGpioBoard(@RequestBody GpioBoardDto.Request.Create gpioBoardDto, UriComponentsBuilder uriBuilder) {
+        failIfDemoMode();
         GpioBoard gpioBoard = gpioService.fromDto(gpioBoardDto);
         gpioBoard = gpioService.createGpioBoard(gpioBoard);
         UriComponents uriComponents = uriBuilder.path("/api/gpio/{id}").buildAndExpand(gpioBoard.getId());
@@ -55,6 +60,7 @@ public class GpioEndpoint {
     @PreAuthorize("hasAuthority('SUPER_ADMIN')")
     @RequestMapping(path = "{id}", method = RequestMethod.PUT)
     public ResponseEntity<?> updateGpioBoard(@RequestBody GpioBoardDto.Request.Create gpioBoardDto, @PathVariable("id") long id) {
+        failIfDemoMode();
         GpioBoard oldGpioBoard = gpioService.getGpioBoard(id);
         if(oldGpioBoard == null) {
             return ResponseEntity.notFound().build();
@@ -68,6 +74,7 @@ public class GpioEndpoint {
     @PreAuthorize("hasAuthority('SUPER_ADMIN')")
     @RequestMapping(path = "{id}", method = RequestMethod.DELETE)
     public ResponseEntity<?> deleteGpioBoard(@PathVariable("id") long id) {
+        failIfDemoMode();
         GpioBoard gpioBoard = gpioService.getGpioBoard(id);
         if(gpioBoard == null) {
             return ResponseEntity.notFound().build();
@@ -95,6 +102,7 @@ public class GpioEndpoint {
     @PreAuthorize("hasAuthority('SUPER_ADMIN')")
     @RequestMapping(path = "{id}/restart", method = RequestMethod.POST)
     public ResponseEntity<?> restartBoard(@PathVariable(value = "id") long boardId) {
+        failIfDemoMode();
         GpioBoard gpioBoard = gpioService.getGpioBoard(boardId);
         if(gpioBoard == null) {
             return ResponseEntity.notFound().build();
@@ -103,4 +111,9 @@ public class GpioEndpoint {
         return ResponseEntity.ok().build();
     }
 
+    private void failIfDemoMode() {
+        if(isDemoMode) {
+            throw new IllegalArgumentException("GPIO boards can't be changed in demo-mode!");
+        }
+    }
 }

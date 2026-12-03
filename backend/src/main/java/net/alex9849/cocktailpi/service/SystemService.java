@@ -362,6 +362,9 @@ public class SystemService {
     }
 
     public DefaultFilterSettings setDefaultFilterSettings(DefaultFilterSettings settings) {
+        if(isDemoMode) {
+            throw new IllegalArgumentException("The default filter can't be changed in demo-mode!");
+        }
         optionsRepository.setOption(REPO_KEY_DF_ENABLE, Boolean.toString(settings.isEnable()));
         if(settings.isEnable()) {
             DefaultFilterSettings.Filter filter = settings.getFilter();
@@ -439,6 +442,7 @@ public class SystemService {
                         .orElse(String.valueOf(24))
                 ));
         settingsDto.setPasswordOnlyLogin(authService.isPasswordOnly());
+        settingsDto.setDemoMode(isDemoMode);
         AppearanceSettingsDto.Duplex.KioskKeyboard kioskKeyboard = new AppearanceSettingsDto.Duplex.KioskKeyboard();
         kioskKeyboard.setEnable(Boolean.parseBoolean(optionsRepository.getOption("KIOSK_KEYBOARD_ENABLE").orElse("true")));
         kioskKeyboard.setLanguage(optionsRepository.getOption("KIOSK_KEYBOARD_LANGUAGE").orElse("english"));

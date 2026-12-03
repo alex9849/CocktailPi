@@ -8,6 +8,7 @@ export const setAppearanceSettings = (state, payload) => {
   i18n.global.locale.value = payload.language.name
   setQuasarLanguage(payload.language.name)
   state.passwordOnlyLogin = payload.passwordOnlyLogin
+  state.demoMode = payload.demoMode
   const settings = {
     language: payload.language,
     recipePageSize: payload.recipePageSize,

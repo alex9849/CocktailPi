@@ -2,6 +2,7 @@ export default function () {
   return {
     isKiosk: false,
     passwordOnlyLogin: false,
+    demoMode: false,
     appearance: {
       language: 'en_US',
       recipePageSize: 12,

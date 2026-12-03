@@ -110,6 +110,8 @@ export default {
       }
     },
     login: {
+      demo_hint: 'Demo login: {username} / {password}',
+      demo_hint_password_only: 'Demo password: {password}',
       login_btn_label: 'Login',
       headline: 'Login',
       password_field_label: 'Password',

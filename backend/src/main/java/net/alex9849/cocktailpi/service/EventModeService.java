@@ -7,6 +7,7 @@ import net.alex9849.cocktailpi.repository.CollectionRepository;
 import net.alex9849.cocktailpi.repository.OptionsRepository;
 import net.alex9849.cocktailpi.repository.RecipeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -23,6 +24,9 @@ import java.util.Set;
 @Transactional
 public class EventModeService {
     public static final String REPO_KEY_COLLECTION_ID = "EVENT_MODE_COLLECTION_ID";
+
+    @Value("${alex9849.app.demoMode}")
+    private boolean isDemoMode;
 
     @Autowired
     private OptionsRepository optionsRepository;
@@ -49,6 +53,9 @@ public class EventModeService {
         if (collectionId == null) {
             optionsRepository.delOption(REPO_KEY_COLLECTION_ID, false);
         } else {
+            if (isDemoMode) {
+                throw new IllegalArgumentException("Event mode isn't available in demo-mode!");
+            }
             if (collectionRepository.findByIds(collectionId).isEmpty()) {
                 throw new IllegalArgumentException("Collection doesn't exist!");
             }

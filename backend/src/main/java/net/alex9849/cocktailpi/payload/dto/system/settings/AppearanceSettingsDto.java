@@ -24,6 +24,8 @@ public class AppearanceSettingsDto {
             Language language;
             int recipePageSize;
             boolean passwordOnlyLogin;
+            /** read only (ignored when saved): public like the rest, the login page shows the demo login */
+            boolean demoMode;
             @NotNull
             Colors colors;
             @NotNull

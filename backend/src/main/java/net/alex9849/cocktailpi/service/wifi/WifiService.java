@@ -431,7 +431,11 @@ public class WifiService {
         }
     }
 
+    /** Every user action starts here: in demo mode it is rejected, also if the host had a WiFi device. */
     private NetState requireState() {
+        if (isDemoMode) {
+            throw new IllegalArgumentException("WiFi settings aren't available in demo-mode!");
+        }
         NetState state = readNetStateOrNull();
         if (state == null) {
             throw new IllegalStateException("WiFi settings are not available!");

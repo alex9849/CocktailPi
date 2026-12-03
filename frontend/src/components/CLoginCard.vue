@@ -74,6 +74,15 @@
           v-if="!$q.platform.is.cordova"
           v-model="loginRequest.remember"
         />
+        <p
+          v-if="isDemoMode"
+          class="text-caption q-mt-sm q-mb-none"
+          data-test="demo-login-hint"
+        >
+          {{ passwordOnlyLogin
+            ? $t('page.login.demo_hint_password_only', DEMO_LOGIN)
+            : $t('page.login.demo_hint', DEMO_LOGIN) }}
+        </p>
       </q-card-section>
       <q-separator/>
       <q-card-section align="center">
@@ -99,6 +108,9 @@ import { helpers, required, requiredIf } from '@vuelidate/validators'
 import useVuelidate from '@vuelidate/core'
 import { mapGetters } from 'vuex'
 
+// The admin created by the SeedDataInserter. It can't be edited in demo mode (UserService), so this stays valid.
+const DEMO_LOGIN = { username: 'Admin', password: '123456' }
+
 export default {
   name: 'CLoginCard',
   emits: ['loginSuccess'],
@@ -117,7 +129,8 @@ export default {
       mdiEmail,
       mdiOnepassword,
       mdiAlert,
-      mdiServer
+      mdiServer,
+      DEMO_LOGIN
     }
   },
   validations () {
@@ -179,7 +192,8 @@ export default {
     ...mapGetters({
       getLogbackUser: 'auth/getLogbackUser',
       getUser: 'auth/getUser',
-      passwordOnlyLogin: 'appearance/getPasswordOnlyLogin'
+      passwordOnlyLogin: 'appearance/getPasswordOnlyLogin',
+      isDemoMode: 'appearance/isDemoMode'
     }),
     serverAddress: {
       get () {
