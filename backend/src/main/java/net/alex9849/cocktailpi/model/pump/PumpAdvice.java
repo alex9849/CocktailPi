@@ -7,7 +7,9 @@ import jakarta.validation.constraints.NotNull;
 
 public class PumpAdvice {
     public enum Type {
-        RUN, PUMP_UP, PUMP_DOWN, PUMP_ML, PUMP_TIME, PUMP_STEPS
+        RUN, PUMP_UP, PUMP_DOWN, PUMP_ML, PUMP_TIME, PUMP_STEPS,
+        // runs a pump with an empty tube until liquid arrives in the glass on the load cell
+        MEASURE_TUBE
     }
 
     @NotNull

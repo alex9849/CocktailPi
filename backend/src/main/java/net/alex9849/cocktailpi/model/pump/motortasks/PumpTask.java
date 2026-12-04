@@ -1,6 +1,7 @@
 package net.alex9849.cocktailpi.model.pump.motortasks;
 
 import lombok.Getter;
+import net.alex9849.cocktailpi.model.pump.ILoadCellReader;
 import net.alex9849.cocktailpi.model.pump.JobMetrics;
 import net.alex9849.cocktailpi.model.pump.Pump;
 import net.alex9849.cocktailpi.model.pump.PumpJobState;
@@ -9,12 +10,16 @@ import net.alex9849.motorlib.motor.Direction;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
 public abstract class PumpTask implements Runnable {
     public enum State {
         READY, RUNNING, ERROR, FINISHED, SUSPENDING, SUSPENDED
     }
+    private static final long DRIPPING_MS = 2000;
+    private static final long LIQUID_ARRIVED_GRAMS = 2;
+    private static final long LIQUID_ARRIVED_MS = 500;
     private static long maxId;
     @Getter
     private final long jobId;
@@ -40,6 +45,9 @@ public abstract class PumpTask implements Runnable {
     private Future<?> future;
     protected final Object signalLock;
     protected final Object stateLock;
+    private ILoadCellReader scale;
+    private boolean untilLiquidArrives;
+    private volatile Long mlMeasured;
 
 
     public PumpTask(Long prevJobId, Pump pump, boolean runInfinity, boolean isPumpUpDown, Direction direction) {
@@ -164,14 +172,22 @@ public abstract class PumpTask implements Runnable {
         try {
             cdl.await();
             this.startTime = System.currentTimeMillis();
+            Long tare = scale == null ? null : scale.readFromNow(7).get();
+            if(tare != null && untilLiquidArrives) {
+                stopWhenLiquidArrives(tare);
+            }
             runPump();
 
             if(isPumpUpDown && !isCancelledExecutionThread()) {
                 pump.setPumpedUp(getDirection() == Direction.FORWARD);
             }
 
-            this.stopTime = System.currentTimeMillis();
             stopRunTimeTrack();
+            if(tare != null && !untilLiquidArrives && !isCancelledExecutionThread()) {
+                Thread.sleep(DRIPPING_MS);
+                mlMeasured = scale.readFromNow(7).get() - tare;
+            }
+            this.stopTime = System.currentTimeMillis();
             PumpJobState.RunningState runningState = getRunningState();
             this.finishedJobMetrics = getJobMetrics();
             this.finishedRunningState = runningState;
@@ -207,6 +223,7 @@ public abstract class PumpTask implements Runnable {
                     break;
                 }
             }
+            this.finishedJobMetrics.setMlMeasured(mlMeasured);
             synchronized (stateLock) {
                 if(this.state != State.ERROR) {
                     this.state = State.FINISHED;
@@ -214,6 +231,40 @@ public abstract class PumpTask implements Runnable {
             }
             triggerCallbacks();
         }
+    }
+
+    /**
+     * Weighs the liquid the job pumps into the glass (1 g = 1 ml): what has arrived once the job has finished, or,
+     * {@code untilLiquidArrives}, stops the job as soon as liquid arrives and reports that. Then the pump has filled its
+     * empty tube.
+     */
+    public void weighWith(ILoadCellReader scale, boolean untilLiquidArrives) {
+        this.scale = scale;
+        this.untilLiquidArrives = untilLiquidArrives;
+    }
+
+    private void stopWhenLiquidArrives(long tare) {
+        Thread watcher = new Thread(() -> {
+            try {
+                long arrivedSince = 0;
+                while (!isFinished()) {
+                    long grams = scale.readCurrent(5).get() - tare;
+                    if (grams < LIQUID_ARRIVED_GRAMS) {
+                        arrivedSince = 0;
+                    } else if (arrivedSince == 0) {
+                        arrivedSince = System.currentTimeMillis();
+                    } else if (System.currentTimeMillis() - arrivedSince >= LIQUID_ARRIVED_MS) {
+                        // a peak from touching the glass is shorter
+                        mlMeasured = grams;
+                        cancel();
+                        return;
+                    }
+                    Thread.sleep(50);
+                }
+            } catch (InterruptedException | ExecutionException ignored) {}
+        });
+        watcher.setDaemon(true);
+        watcher.start();
     }
 
     public PumpJobState.RunningState getRunningState() {

@@ -1,6 +1,7 @@
 package net.alex9849.cocktailpi.service.pumps;
 
 import com.pi4j.exception.Pi4JException;
+import net.alex9849.cocktailpi.model.LoadCell;
 import net.alex9849.cocktailpi.model.gpio.PinResource;
 import net.alex9849.cocktailpi.model.pump.*;
 import net.alex9849.cocktailpi.model.pump.motortasks.DcMotorTask;
@@ -12,6 +13,7 @@ import net.alex9849.cocktailpi.model.system.settings.ReversePumpSettings;
 import net.alex9849.cocktailpi.payload.dto.system.settings.ReversePumpSettingsDto;
 import net.alex9849.cocktailpi.repository.OptionsRepository;
 import net.alex9849.cocktailpi.service.GpioService;
+import net.alex9849.cocktailpi.service.LoadCellService;
 import net.alex9849.cocktailpi.service.WebSocketService;
 import net.alex9849.cocktailpi.utils.PinUtils;
 import net.alex9849.motorlib.motor.Direction;
@@ -48,6 +50,9 @@ public class PumpMaintenanceService {
 
     @Autowired
     private OptionsRepository optionsRepository;
+
+    @Autowired
+    private LoadCellService loadCellService;
 
     private final Logger logger = LoggerFactory.getLogger(PumpMaintenanceService.class);
 
@@ -203,6 +208,15 @@ public class PumpMaintenanceService {
             };
         }
 
+        // test runs of DC and stepper pumps get weighed, if nothing else pours into the glass
+        LoadCell loadCell = loadCellService.getLoadCell();
+        boolean weigh = Set.of(PumpAdvice.Type.PUMP_ML, PumpAdvice.Type.PUMP_TIME, PumpAdvice.Type.PUMP_STEPS, PumpAdvice.Type.MEASURE_TUBE)
+                .contains(advice.getType()) && !anyPumpsRunning() && loadCell != null && loadCell.isCalibrated();
+        if (advice.getType() == PumpAdvice.Type.MEASURE_TUBE && !weigh) {
+            callback.run();
+            throw new IllegalArgumentException("Measuring the tube requires a calibrated load cell and no other pumps running!");
+        }
+
         Future<?> jobFuture;
         PumpTask pumpTask;
         Long prevJobId = jobIdByPumpId.get(pump.getId());
@@ -229,6 +243,10 @@ public class PumpMaintenanceService {
                 case PUMP_TIME:
                     timeToRun = advice.getAmount();
                     break;
+                case MEASURE_TUBE:
+                    // stops once liquid arrives, at the latest after 100 ml
+                    timeToRun = dcPump.getTimePerClInMs() * 10L;
+                    break;
                 case RUN:
                     timeToRun = Long.MAX_VALUE;
                     break;
@@ -238,6 +256,9 @@ public class PumpMaintenanceService {
             }
 
             pumpTask = new DcMotorTask(prevJobId, dcPump, this.direction, isPumpUpDown, timeToRun);
+            if (weigh) {
+                pumpTask.weighWith(loadCell.getLoadCellReader(), advice.getType() == PumpAdvice.Type.MEASURE_TUBE);
+            }
             pumpTask.addCompletionCallBack(callback);
             pumpTaskExecutor.submit(pumpTask);
 
@@ -262,6 +283,9 @@ public class PumpMaintenanceService {
                 case PUMP_STEPS:
                     stepsToRun = advice.getAmount();
                     break;
+                case MEASURE_TUBE:
+                    stepsToRun = stepperPump.getStepsPerCl() * 10L;
+                    break;
                 case RUN:
                     stepsToRun = Long.MAX_VALUE;
                     break;
@@ -271,6 +295,9 @@ public class PumpMaintenanceService {
             }
 
             pumpTask = new StepperMotorTask(prevJobId, stepperPump, this.direction, isPumpUpDown, stepsToRun);
+            if (weigh) {
+                pumpTask.weighWith(loadCell.getLoadCellReader(), advice.getType() == PumpAdvice.Type.MEASURE_TUBE);
+            }
             pumpTask.addCompletionCallBack(callback);
             pumpTaskExecutor.submit(pumpTask);
 

@@ -15,6 +15,8 @@ public class JobMetrics {
     long startTime;
     Long stopTime;
     Long timeElapsed;
+    // weighed by the load cell, null without one
+    Long mlMeasured;
     @JsonIgnore
     Exception exception;
 
@@ -25,12 +27,13 @@ public class JobMetrics {
         JobMetrics that = (JobMetrics) o;
         return id == that.id && mlPumped == that.mlPumped && stepsMade == that.stepsMade && startTime == that.startTime
                 && Objects.equals(stopTime, that.stopTime) && Objects.equals(timeElapsed, that.timeElapsed)
+                && Objects.equals(mlMeasured, that.mlMeasured)
                 && Objects.equals(exception, that.exception);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, mlPumped, stepsMade, startTime, stopTime, timeElapsed, exception);
+        return Objects.hash(id, mlPumped, stepsMade, startTime, stopTime, timeElapsed, mlMeasured, exception);
     }
 
     @JsonGetter
