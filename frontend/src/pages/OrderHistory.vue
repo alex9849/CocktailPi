@@ -28,52 +28,11 @@
           separator
           :dark="color.cardBodyDark"
         >
-          <q-item
+          <c-order-history-item
             v-for="entry in entries"
             :key="entry.id"
-          >
-            <q-item-section>
-              <q-item-label class="text-subtitle1">
-                <router-link
-                  v-if="entry.recipeId"
-                  class="text-card-body"
-                  :to="{ name: 'recipedetails', params: { id: entry.recipeId } }"
-                >
-                  {{ entry.recipeName }}
-                </router-link>
-                <!-- the recipe (or the ingredient) was deleted meanwhile -->
-                <span v-else :class="{ 'text-strike': !entry.ingredientId }">{{ entry.recipeName }}</span>
-              </q-item-label>
-              <q-item-label :style="{ color: captionColor }">
-                {{ orderLabel(entry) }}
-              </q-item-label>
-              <q-item-label
-                caption
-                :style="{ color: captionColor }"
-              >
-                {{ new Date(entry.orderedAt).toLocaleString() }}
-                · {{ entry.username || $t('page.order_history.deleted_user') }}
-              </q-item-label>
-            </q-item-section>
-            <q-item-section side>
-              <div class="column items-end q-gutter-xs">
-                <q-badge
-                  :color="stateColors[entry.state]"
-                  :label="$t('page.order_history.state.' + entry.state.toLowerCase())"
-                />
-                <q-btn
-                  color="positive"
-                  no-caps
-                  dense
-                  class="q-px-sm"
-                  :label="$t('page.order_history.repeat_btn_label')"
-                  :loading="repeat.loadingId === entry.id"
-                  :disable="repeat.loadingId !== null || !(entry.recipeId || entry.ingredientId)"
-                  @click="onRepeat(entry)"
-                />
-              </div>
-            </q-item-section>
-          </q-item>
+            :entry="entry"
+          />
           <q-item v-if="total === 0">
             <q-item-section>{{ $t('page.order_history.no_orders') }}</q-item-section>
           </q-item>
@@ -90,34 +49,22 @@
         </div>
       </template>
     </q-infinite-scroll>
-    <c-make-cocktail-dialog
-      v-if="repeat.show"
-      show
-      v-model:show="repeat.show"
-      :recipe="repeat.recipe"
-      :initial-order="repeat.order"
-      @postOrder="onPostOrder"
-    />
   </div>
 </template>
 
 <script>
 import CocktailService from '@/services/cocktail.service.js'
-import RecipeService from '@/services/recipe.service.js'
-import CMakeCocktailDialog from '@/components/CMakeCocktailDialog.vue'
+import COrderHistoryItem from '@/components/COrderHistoryItem.vue'
 import { mapGetters } from 'vuex'
-import { complementColor } from '@/mixins/utils.js'
 
 export default {
   name: 'OrderHistory',
-  components: { CMakeCocktailDialog },
+  components: { COrderHistoryItem },
   data () {
     return {
       entries: [],
       total: null,
-      refreshing: false,
-      repeat: { loadingId: null, show: false, recipe: null, order: null },
-      stateColors: { FINISHED: 'positive', CANCELLED: 'grey-7', ERROR: 'negative' }
+      refreshing: false
     }
   },
   watch: {
@@ -151,48 +98,13 @@ export default {
         .finally(() => {
           this.refreshing = false
         })
-    },
-    orderLabel (entry) {
-      const config = entry.orderConfiguration
-      const parts = [config.amountOrderedInMl + ' ml']
-      if (entry.glassName) {
-        parts.push(entry.glassName)
-      }
-      if (config.boost !== 100) {
-        parts.push(this.$t('page.order_history.boost', { nr: (config.boost > 100 ? '+' : '') + (config.boost - 100) }))
-      }
-      for (const x of config.additionalIngredients) {
-        parts.push('+ ' + x.ingredient.name + ' ' + x.amount + ' ml')
-      }
-      for (const x of config.ingredientGroupReplacements) {
-        parts.push(x.ingredientGroup.name + ': ' + (x.selectedReplacement?.name || '-'))
-      }
-      return parts.join(' · ')
-    },
-    onRepeat (entry) {
-      this.repeat.loadingId = entry.id
-      RecipeService.getRecipe(entry.recipeId || entry.ingredientId, !entry.recipeId)
-        .then(recipe => {
-          this.repeat.order = { ...entry.orderConfiguration, glassId: entry.glassId }
-          this.repeat.recipe = recipe
-          this.repeat.show = true
-        }).finally(() => {
-          this.repeat.loadingId = null
-        })
-    },
-    onPostOrder () {
-      this.repeat.show = false
-      this.$store.commit('cocktailProgress/setShowProgressDialog', true)
     }
   },
   computed: {
     ...mapGetters({
       hasCocktailProgress: 'cocktailProgress/hasCocktailProgress',
       color: 'appearance/getNormalColors'
-    }),
-    captionColor () {
-      return complementColor(this.color.cardBody, 60)
-    }
+    })
   }
 }
 </script>
