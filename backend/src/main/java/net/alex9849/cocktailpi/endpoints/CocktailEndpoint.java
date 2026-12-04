@@ -103,7 +103,9 @@ public class CocktailEndpoint {
         if(entry == null) {
             return ResponseEntity.notFound().build();
         }
-        if(entry.getUserId() != user.getId() && !user.getAuthorities().contains(ERole.ROLE_ADMIN)) {
+        // catalog users can't: guests share them
+        boolean ownEntry = entry.getUserId() == user.getId() && user.getAuthorities().contains(ERole.ROLE_USER);
+        if(!ownEntry && !user.getAuthorities().contains(ERole.ROLE_ADMIN)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
         orderQueueService.delete(id);

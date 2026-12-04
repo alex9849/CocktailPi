@@ -46,7 +46,7 @@
             <q-item-section side>
               <q-spinner v-if="loadingId === entry.id" color="info" size="24px" />
               <q-btn
-                v-else-if="entry.userId === user.id || isAdmin"
+                v-else-if="(entry.userId === user.id && isUser) || isAdmin"
                 flat
                 round
                 color="negative"

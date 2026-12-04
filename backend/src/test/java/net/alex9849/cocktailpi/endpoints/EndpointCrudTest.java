@@ -474,12 +474,14 @@ class EndpointCrudTest {
             assertThat(user.put("/api/cocktail/" + recipeId + "?queueEntryId=" + entry.getId(), order).status()).isEqualTo(409);
 
             // the numbers aren't reused
-            long own = catalog.post("/api/cocktail/queue/" + recipeId, map("name", "Ben", "orderConfiguration", order)).id();
+            long own = user.post("/api/cocktail/queue/" + recipeId, map("name", "Ben", "orderConfiguration", order)).id();
             assertThat(own).isGreaterThan(entry.getId());
-            assertThat(catalog.delete("/api/cocktail/queue/" + own).status()).isEqualTo(200);
-            long other = catalog.post("/api/cocktail/queue/" + recipeId, map("name", "Cleo", "orderConfiguration", order)).id();
-            assertThat(admin.delete("/api/cocktail/queue/" + other).status()).isEqualTo(200);
-            assertThat(orderQueueService.getById(other)).isNull();
+            assertThat(user.delete("/api/cocktail/queue/" + own).status()).isEqualTo(200);
+            // catalog users share their user with other guests
+            long guests = catalog.post("/api/cocktail/queue/" + recipeId, map("name", "Cleo", "orderConfiguration", order)).id();
+            assertThat(catalog.delete("/api/cocktail/queue/" + guests).status()).isEqualTo(403);
+            assertThat(admin.delete("/api/cocktail/queue/" + guests).status()).isEqualTo(200);
+            assertThat(orderQueueService.getById(guests)).isNull();
         } finally {
             superAdmin.put("/api/pump/stop", null);
             superAdmin.delete("/api/pump/" + pumpId);
