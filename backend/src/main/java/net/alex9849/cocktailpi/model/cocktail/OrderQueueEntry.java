@@ -6,7 +6,6 @@ import lombok.Setter;
 /** An order that was configured in advance and gets started later at the machine. */
 @Getter @Setter
 public class OrderQueueEntry {
-    // short enough to be called out at the machine
     private long id;
     // who queued it: may delete it
     private long userId;

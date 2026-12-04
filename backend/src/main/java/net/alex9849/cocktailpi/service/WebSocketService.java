@@ -8,6 +8,7 @@ import net.alex9849.cocktailpi.model.pump.Pump;
 import net.alex9849.cocktailpi.model.pump.PumpJobState;
 import net.alex9849.cocktailpi.model.system.DispensingAreaState;
 import net.alex9849.cocktailpi.payload.dto.cocktail.CocktailProgressDto;
+import net.alex9849.cocktailpi.payload.dto.cocktail.OrderQueueEntryDto;
 import net.alex9849.cocktailpi.payload.dto.eventaction.EventActionDto;
 import net.alex9849.cocktailpi.payload.dto.pump.PumpDto;
 import net.alex9849.cocktailpi.payload.dto.wifi.WifiDto;
@@ -95,7 +96,8 @@ public class WebSocketService {
     }
 
     public synchronized void sendOrderQueueToUser(List<OrderQueueEntry> queue, String username) {
-        simpMessagingTemplate.convertAndSendToUser(username, WS_ORDER_QUEUE_DESTINATION, queue);
+        simpMessagingTemplate.convertAndSendToUser(username, WS_ORDER_QUEUE_DESTINATION,
+                queue.stream().map(OrderQueueEntryDto.Response.Detailed::new).toList());
     }
 
     public synchronized void broadcastPumpLayout(List<Pump> pumps) {

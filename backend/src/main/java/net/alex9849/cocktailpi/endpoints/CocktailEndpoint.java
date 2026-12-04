@@ -92,7 +92,7 @@ public class CocktailEndpoint {
         }
         CocktailOrderConfiguration orderConfig = cocktailOrderService.fromDto(queueEntryDto.getOrderConfiguration());
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(orderQueueService.add(user, queueEntryDto.getName(), recipe, orderConfig));
+                .body(new OrderQueueEntryDto.Response.Detailed(orderQueueService.add(user, queueEntryDto.getName(), recipe, orderConfig)));
     }
 
     @PreAuthorize("hasAuthority('CATALOG')")
