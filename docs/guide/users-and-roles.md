@@ -12,7 +12,7 @@ Users are managed under **Administration → Users** (admins only).
 
 | Role | Typical use | Can additionally… |
 |---|---|---|
-| **Catalog** | A menu to browse, e.g. on a screen in the room | Browse recipes, categories and collections, use the simple view. **Can't order.** |
+| **Catalog** | A menu to browse, e.g. on a screen in the room | Browse recipes, categories and collections, use the simple view. **Can't order**, but [queue](./making-cocktails#order-queue). |
 | **User** | Guests and family | Order cocktails and single ingredients, cancel their own order, create collections and edit their own, see the bar (read only) and the order history |
 | **Recipe-Creator** | People who write recipes | Create recipes, edit and delete **their own** recipes |
 | **Pump-Ingredient-Editor** | The person who refills the machine | Change which ingredients are in the [bar](./bar), use the [shopping advisor](./bar#shopping-advisor) and the order statistics, and in the order dialog: set the ingredient and filling level of a pump, pump up, pump back, turn pumps on and off |
