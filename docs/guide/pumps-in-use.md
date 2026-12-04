@@ -117,7 +117,8 @@ With a load cell, two more options are available:
   valve counts as empty once the glass doesn't get heavier at all.
 - **Fine-tune the calibration of the pumps by weighing while dispensing** – whenever a DC or stepper pump runs
   alone for a few seconds, its *Time per cl* or *Steps per cl* moves a quarter of the way towards the measured
-  flow. Deviations of more than 50 % are ignored; 1 g counts as 1 ml.
+  flow. Deviations of more than 50 % are ignored, and so are ingredients with a *Pump time multiplier* other
+  than 1 (syrups etc.); for all others 1 g counts as 1 ml.
 
 Both compare the weight with the calibration of the pumps and ignore short bumps, such as touching or lifting
 the glass for a moment.

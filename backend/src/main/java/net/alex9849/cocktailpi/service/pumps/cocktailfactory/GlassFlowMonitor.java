@@ -69,7 +69,7 @@ public class GlassFlowMonitor {
         boolean primed = expectedMl >= ignoreUntilMl;
         if (learn) {
             Pump single = mlPerMsByRunningPump.size() == 1 ? mlPerMsByRunningPump.keySet().iterator().next() : null;
-            trackSolo(primed && (single instanceof DcPump || single instanceof StepperPump) ? single : null, sample);
+            trackSolo(primed && isLearnable(single) ? single : null, sample);
         }
         if (!detectEmpty) {
             return Map.of();
@@ -144,6 +144,14 @@ public class GlassFlowMonitor {
         }
         Double flow = robustFlow(window.stream().filter(x -> x.time() >= now - WINDOW_MS).toList());
         return flow != null && flow * WINDOW_MS < OUTLIER_GRAMS;
+    }
+
+    /**
+     * DC and stepper pumps, unless their ingredient has a pump time multiplier: a syrup's grams aren't its ml, and its
+     * flow says nothing about the pump's calibration with water.
+     */
+    private static boolean isLearnable(Pump pump) {
+        return (pump instanceof DcPump || pump instanceof StepperPump) && pump.getCurrentIngredient().getPumpTimeMultiplier() == 1;
     }
 
     private void trackSolo(Pump pump, Sample sample) {

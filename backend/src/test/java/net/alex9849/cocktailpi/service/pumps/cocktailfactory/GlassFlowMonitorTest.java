@@ -117,9 +117,11 @@ class GlassFlowMonitorTest {
     }
 
     @Test
-    void learnsNothingWhileOtherPumpsRunFromImplausibleFlowsOrARunThatEndedDry() {
+    void learnsNothingWhileOtherPumpsRunFromImplausibleFlowsARunThatEndedDryOrASyrup() {
         DcPump pump = pump(1000);
         DcPump other = pump(1000);
+        DcPump syrup = pump(1000);
+        syrup.getCurrentIngredient().setPumpTimeMultiplier(2);
         GlassFlowMonitor monitor = new GlassFlowMonitor(false, true);
 
         run(monitor, 0, 10000, t -> 0.016 * t, Map.of(pump, 0.01, other, 0.01));
@@ -127,9 +129,11 @@ class GlassFlowMonitorTest {
         monitor.onSample(20500, 20, Map.of());
         // a plausible 80 % of the promised flow, but the container runs dry for the last 5 s
         run(monitor, 21000, 35000, t -> 0.008 * (Math.min(t, 30000) - 21000), Map.of(pump, 0.01));
+        run(monitor, 36000, 46000, t -> 0.008 * (t - 36000), Map.of(syrup, 0.01));
         monitor.finish();
 
         assertThat(pump.getTimePerClInMs()).isEqualTo(1000);
         assertThat(other.getTimePerClInMs()).isEqualTo(1000);
+        assertThat(syrup.getTimePerClInMs()).isEqualTo(1000);
     }
 }
