@@ -240,12 +240,12 @@ export default {
       if (!this.isUser) {
         return
       }
-      // the last three different orders, customisations included
+      // the last three different finished orders, customisations included
       CocktailService.getHistory(0, this.user.id).then(history => {
         const seen = new Set()
         this.lastOrders = history.content.filter(x => {
           const key = JSON.stringify([x.recipeId, x.ingredientId, x.glassId, x.orderConfiguration])
-          return (x.recipeId || x.ingredientId) && !seen.has(key) && seen.add(key)
+          return x.state === 'FINISHED' && (x.recipeId || x.ingredientId) && !seen.has(key) && seen.add(key)
         }).slice(0, 3)
       })
       if (this.isPumpIngredientEditor) {
