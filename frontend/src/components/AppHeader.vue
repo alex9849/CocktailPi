@@ -6,12 +6,12 @@
   >
     <q-toolbar>
       <slot name="left" />
-      <q-toolbar-title class="items-center flex no-wrap">
+      <q-toolbar-title class="items-center flex">
         <q-icon
           size="md"
           :name="mdiGlassCocktail"
         />
-        <span class="ellipsis">{{ getProjectName }}</span>
+        {{ getProjectName }}
       </q-toolbar-title>
 
       <!-- admins are exempt from the event mode: remind them that the others only see its collection -->
@@ -30,10 +30,12 @@
       </q-chip>
       <c-order-queue-button flat dense class="q-px-sm" />
       <div>
+        <!-- phones: icon only, so that the project name fits -->
         <q-btn-dropdown
           size="md"
           flat
-          :label="username"
+          :label="$q.screen.gt.xs ? username : undefined"
+          :aria-label="username"
           :icon="mdiAccountBox"
         >
           <q-list separator bordered style="border-radius: 0px">

@@ -1,5 +1,6 @@
 <template>
   <q-btn
+    v-if="queue.length"
     v-bind="$attrs"
     no-caps
     :icon="mdiTrayFull"
@@ -7,7 +8,7 @@
     :aria-label="$t('component.order_queue.btn_label')"
     @click="show = true"
   >
-    <q-badge v-if="queue.length" color="info" text-color="dark" floating rounded :label="queue.length" />
+    <q-badge color="info" text-color="dark" floating rounded :label="queue.length" />
   </q-btn>
   <q-dialog v-model="show">
     <q-card
