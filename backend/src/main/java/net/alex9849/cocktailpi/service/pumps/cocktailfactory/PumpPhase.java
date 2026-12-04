@@ -58,6 +58,11 @@ public class PumpPhase {
         }
     }
 
+    /** Leaves out a pause of the running phase from the time it has been pumping. */
+    public void shiftStartedTime(long ms) {
+        this.startedTime += ms;
+    }
+
     public double getLiquidPumped() {
         if(getStartedTime() == null) {
             return 0;

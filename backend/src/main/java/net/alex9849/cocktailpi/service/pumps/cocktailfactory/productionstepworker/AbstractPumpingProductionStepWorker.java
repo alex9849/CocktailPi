@@ -5,6 +5,7 @@ import net.alex9849.cocktailpi.config.seed.SeedDataInserter;
 import net.alex9849.cocktailpi.model.pump.*;
 import net.alex9849.cocktailpi.model.recipe.productionstep.ProductionStep;
 import net.alex9849.cocktailpi.service.pumps.cocktailfactory.CocktailFactory;
+import net.alex9849.cocktailpi.service.pumps.cocktailfactory.GlassFlowMonitor;
 import net.alex9849.cocktailpi.service.pumps.cocktailfactory.PumpPhase;
 import net.alex9849.motorlib.motor.AcceleratingStepper;
 import net.alex9849.motorlib.motor.MultiStepper;
@@ -16,7 +17,8 @@ import org.slf4j.LoggerFactory;
 import java.util.*;
 import java.util.concurrent.*;
 
-public abstract class AbstractPumpingProductionStepWorker extends AbstractProductionStepWorker {
+public abstract class AbstractPumpingProductionStepWorker extends AbstractProductionStepWorker implements ManualFinishable {
+    private static final long GLASS_CHECK_INTERVAL_MS = 200;
     private final ScheduledExecutorService scheduler;
     private Thread runner;
     private Set<PumpPhase> pumpPhases;
@@ -26,6 +28,16 @@ public abstract class AbstractPumpingProductionStepWorker extends AbstractProduc
     private Map<Pump, Integer> notUsedLiquid;
     private Set<Pump> usedPumps;
     private final Set<ScheduledFuture<?>> scheduledPumpFutures;
+    private CountDownLatch pumpPhasesStopped;
+    private ILoadCellReader glassReader;
+    private GlassFlowMonitor glassFlowMonitor;
+    private volatile Valve openValve;
+    // paused while the containers of the empty pumps get refilled
+    private volatile boolean paused;
+    private final Object pauseLock = new Object();
+    private Set<Pump> emptyPumps = Set.of();
+    private long pausedAt;
+    private long pausedTotalMs;
 
     private int requiredWorkTime;
     private long startTime;
@@ -86,6 +98,12 @@ public abstract class AbstractPumpingProductionStepWorker extends AbstractProduc
         this.steppersToSteps.putAll(steppersToSteps);
         this.usedPumps.addAll(steppersToSteps.keySet());
     }
+
+    protected synchronized void setGlassFlowMonitor(ILoadCellReader glassReader, GlassFlowMonitor glassFlowMonitor) {
+        this.glassReader = glassReader;
+        this.glassFlowMonitor = glassFlowMonitor;
+    }
+
     protected Set<PumpPhase> getDcPumpPhases() {
         return pumpPhases;
     }
@@ -96,48 +114,41 @@ public abstract class AbstractPumpingProductionStepWorker extends AbstractProduc
             super.start();
             this.startTime = System.currentTimeMillis();
             this.endTime = this.startTime + this.getRequiredPumpingTime();
-            CountDownLatch cl = new CountDownLatch(this.pumpPhases.size());
-
-            for (PumpPhase pumpPhase : this.pumpPhases) {
-                scheduledPumpFutures.add(scheduler.schedule(() -> {
-                    try {
-                        pumpPhase.getPump().getMotorDriver().setRunning(true);
-                        pumpPhase.setStarted();
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        new Thread(() -> getCocktailFactory().cancelCocktail(true)).start();
-                    }
-                }, pumpPhase.getStartTime(), TimeUnit.MILLISECONDS));
-
-                scheduledPumpFutures.add(scheduler.schedule(() -> {
-                    try {
-                        pumpPhase.getPump().getMotorDriver().setRunning(false);
-                        pumpPhase.setStopped();
-                        cl.countDown();
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        new Thread(() -> getCocktailFactory().cancelCocktail(true)).start();
-                    }
-                }, pumpPhase.getStopTime(), TimeUnit.MILLISECONDS));
-            }
+            this.pumpPhasesStopped = new CountDownLatch(this.pumpPhases.size());
+            schedulePumpPhases(0);
 
             this.scheduler.scheduleAtFixedRate(this::notifySubscribers, 1, 1, TimeUnit.SECONDS);
+            if(this.glassFlowMonitor != null) {
+                this.scheduler.scheduleAtFixedRate(this::checkGlass, GLASS_CHECK_INTERVAL_MS, GLASS_CHECK_INTERVAL_MS, TimeUnit.MILLISECONDS);
+            }
             Runnable runTask = () -> {
-                MultiStepper multiStepper = new MultiStepper();
                 for(Map.Entry<StepperPump, Long> entry : steppersToSteps.entrySet()) {
-                    AcceleratingStepper driver = entry.getKey().getMotorDriver();
-                    driver.move(entry.getValue());
-                    multiStepper.addStepper(driver);
-                }
-                try (AffinityLock al = AffinityLock.acquireCore()) {
-                    while (multiStepper.runRound()) {
-                        if(Thread.interrupted()) {
-                            return;
-                        }
-                    }
+                    entry.getKey().getMotorDriver().move(entry.getValue());
                 }
                 try {
-                    cl.await();
+                    while (true) {
+                        MultiStepper multiStepper = new MultiStepper();
+                        steppersToSteps.keySet().forEach(x -> multiStepper.addStepper(x.getMotorDriver()));
+                        try (AffinityLock al = AffinityLock.acquireCore()) {
+                            while (!paused && multiStepper.runRound()) {
+                                if(Thread.interrupted()) {
+                                    return;
+                                }
+                            }
+                        }
+                        if(!paused) {
+                            break;
+                        }
+                        // continue from standstill, so that the steppers accelerate again
+                        for(StepperPump stepperPump : steppersToSteps.keySet()) {
+                            AcceleratingStepper driver = stepperPump.getMotorDriver();
+                            long distanceToGo = driver.distanceToGo();
+                            driver.setCurrentPosition(0);
+                            driver.moveTo(distanceToGo);
+                        }
+                        awaitResume();
+                    }
+                    pumpPhasesStopped.await();
                 } catch (InterruptedException e) {
                     return;
                 }
@@ -156,10 +167,13 @@ public abstract class AbstractPumpingProductionStepWorker extends AbstractProduc
 
                         long valveStartTime = System.currentTimeMillis();
                         long valveEndTime = System.currentTimeMillis();
+                        long pausedBeforeMs = pausedTotalMs;
                         try {
                             while (currentGrams < initialReadGrams + goalGrams) {
+                                awaitResume();
                                 driver.setOpen(true);
-                                while (currentGrams < initialReadGrams + goalGrams) {
+                                openValve = valve;
+                                while (currentGrams < initialReadGrams + goalGrams && !paused) {
                                     currentGrams = lcReader.readCurrent(1).get();
                                     if(Thread.interrupted()) {
                                         throw new InterruptedException();
@@ -167,6 +181,7 @@ public abstract class AbstractPumpingProductionStepWorker extends AbstractProduc
                                 }
                                 valveEndTime = System.currentTimeMillis();
                                 driver.setOpen(false);
+                                openValve = null;
                                 currentGrams = lcReader.readFromNow(7).get();
                             }
                         } catch (InterruptedException | ExecutionException e) {
@@ -178,7 +193,7 @@ public abstract class AbstractPumpingProductionStepWorker extends AbstractProduc
                             return;
                         }
                         initialReadGrams = currentGrams;
-                        long valveTimeElapsed = valveEndTime - valveStartTime;
+                        long valveTimeElapsed = valveEndTime - valveStartTime - (pausedTotalMs - pausedBeforeMs);
                         if(entry.getValue() > 0) {
                             valve.setTimePerClInMs((10 * valveTimeElapsed) / entry.getValue());
                         }
@@ -199,6 +214,130 @@ public abstract class AbstractPumpingProductionStepWorker extends AbstractProduc
             runner.start();
         }
         this.notifySubscribers();
+    }
+
+    /** Schedules what is left of the DC pump phases, {@code elapsedMs} into the step. */
+    private void schedulePumpPhases(long elapsedMs) {
+        for (PumpPhase pumpPhase : this.pumpPhases) {
+            if (pumpPhase.getState() == PumpPhase.State.FINISHED) {
+                continue;
+            }
+            scheduledPumpFutures.add(scheduler.schedule(() -> {
+                try {
+                    pumpPhase.getPump().getMotorDriver().setRunning(true);
+                    pumpPhase.setStarted();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    new Thread(() -> getCocktailFactory().cancelCocktail(true)).start();
+                }
+            }, Math.max(0, pumpPhase.getStartTime() - elapsedMs), TimeUnit.MILLISECONDS));
+
+            scheduledPumpFutures.add(scheduler.schedule(() -> {
+                try {
+                    pumpPhase.getPump().getMotorDriver().setRunning(false);
+                    pumpPhase.setStopped();
+                    pumpPhasesStopped.countDown();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    new Thread(() -> getCocktailFactory().cancelCocktail(true)).start();
+                }
+            }, Math.max(0, pumpPhase.getStopTime() - elapsedMs), TimeUnit.MILLISECONDS));
+        }
+    }
+
+    /** Runs on the scheduler, like the pump phases: pauses all pumps if the glass stopped filling. */
+    private void checkGlass() {
+        if (paused) {
+            return;
+        }
+        Map<Pump, Double> mlPerMsByRunningPump = new HashMap<>();
+        for (PumpPhase pumpPhase : this.pumpPhases) {
+            if (pumpPhase.getState() == PumpPhase.State.RUNNING) {
+                mlPerMsByRunningPump.put(pumpPhase.getPump(), pumpPhase.getPump().getConvertRuntimeToMl(1000) / 1000);
+            }
+        }
+        for (StepperPump stepperPump : this.steppersToSteps.keySet()) {
+            double stepsPerSecond = Math.abs(stepperPump.getMotorDriver().getSpeed());
+            if (stepsPerSecond > 0) {
+                mlPerMsByRunningPump.put(stepperPump, stepsPerSecond * 10 / stepperPump.getStepsPerCl() / 1000);
+            }
+        }
+        Valve valve = this.openValve;
+        if (valve != null) {
+            mlPerMsByRunningPump.put(valve, 10d / valve.getTimePerClInMs());
+        }
+        long grams;
+        try {
+            grams = this.glassReader.readCurrent(5).get();
+        } catch (InterruptedException | ExecutionException e) {
+            // shutting down, or the load cell failed: stops checking
+            throw new RuntimeException(e);
+        }
+        Set<Pump> empty = this.glassFlowMonitor.onSample(System.currentTimeMillis(), grams, mlPerMsByRunningPump);
+        if (empty.isEmpty()) {
+            return;
+        }
+        this.pausedAt = System.currentTimeMillis();
+        this.emptyPumps = empty;
+        this.paused = true;
+        this.scheduledPumpFutures.forEach(x -> x.cancel(false));
+        this.scheduledPumpFutures.clear();
+        for (PumpPhase pumpPhase : this.pumpPhases) {
+            if (pumpPhase.getState() == PumpPhase.State.RUNNING) {
+                pumpPhase.getPump().getMotorDriver().setRunning(false);
+            }
+        }
+        // the runner stops the steppers and closes the valve itself
+        this.notifySubscribers();
+    }
+
+    /** The containers have been refilled: continues where the step has been paused. */
+    @Override
+    public void continueProduction() {
+        if (this.paused && !this.scheduler.isShutdown()) {
+            this.scheduler.execute(this::resume);
+        }
+    }
+
+    private void resume() {
+        if (!this.paused) {
+            return;
+        }
+        long pausedMs = System.currentTimeMillis() - this.pausedAt;
+        long elapsedMs = this.pausedAt - this.startTime;
+        this.startTime += pausedMs;
+        this.endTime += pausedMs;
+        this.pausedTotalMs += pausedMs;
+        for (PumpPhase pumpPhase : this.pumpPhases) {
+            if (pumpPhase.getState() == PumpPhase.State.RUNNING) {
+                pumpPhase.shiftStartedTime(pausedMs);
+            }
+        }
+        this.glassFlowMonitor.onResume(this.emptyPumps);
+        this.emptyPumps = Set.of();
+        schedulePumpPhases(elapsedMs);
+        synchronized (this.pauseLock) {
+            this.paused = false;
+            this.pauseLock.notifyAll();
+        }
+        this.notifySubscribers();
+    }
+
+    private void awaitResume() throws InterruptedException {
+        synchronized (this.pauseLock) {
+            while (this.paused) {
+                this.pauseLock.wait();
+            }
+        }
+    }
+
+    public boolean isPaused() {
+        return this.paused;
+    }
+
+    /** The pumps whose containers are probably empty while paused. */
+    public Set<Pump> getEmptyPumps() {
+        return this.emptyPumps;
     }
 
     @Override
@@ -245,7 +384,8 @@ public abstract class AbstractPumpingProductionStepWorker extends AbstractProduc
     public StepProgress getProgress() {
         StepProgress progress = new StepProgress();
         if(this.isStarted()) {
-            progress.setPercentCompleted(Math.min(100, (int) (((System.currentTimeMillis() - this.startTime) / ((double) (Math.max(1, this.endTime - this.startTime)))) * 100)));
+            long now = this.paused ? this.pausedAt : System.currentTimeMillis();
+            progress.setPercentCompleted(Math.min(100, (int) (((now - this.startTime) / ((double) (Math.max(1, this.endTime - this.startTime)))) * 100)));
         } else {
             progress.setPercentCompleted(0);
         }
@@ -286,6 +426,9 @@ public abstract class AbstractPumpingProductionStepWorker extends AbstractProduc
     protected void onFinish() {
         this.shutdown();
         this.stopAllPumps();
+        if (this.glassFlowMonitor != null) {
+            this.glassFlowMonitor.finish();
+        }
         this.setFinished();
     }
 

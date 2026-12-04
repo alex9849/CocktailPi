@@ -38,6 +38,8 @@ public class CocktailFactory {
     private final Integer powerLimit;
     private final Map<Long, Integer> pumpedAmountByIngredientId = new HashMap<>();
     private RelativeLoadCellReader relativeLoadCellReader;
+    private boolean detectEmptyContainers;
+    private boolean learnFlowRates;
 
     private CocktailProgress.State previousState = null;
     // a continue that arrived during the pause before a manual step, applied once that step has started
@@ -59,6 +61,8 @@ public class CocktailFactory {
         if (loadCell != null && loadCell.isCalibrated()) {
             loadCell.getLoadCellReader().readCurrent();
             this.relativeLoadCellReader = new RelativeLoadCellReader(loadCell.getLoadCellReader());
+            this.detectEmptyContainers = lcs.getDispensingAreaSettings().isDetectEmptyContainers();
+            this.learnFlowRates = lcs.getDispensingAreaSettings().isLearnFlowRates();
         }
         Map<Long, List<Pump>> pumpsByIngredientId = pumps.stream()
                 .filter(x -> x.getCurrentIngredient() != null)
@@ -179,7 +183,9 @@ public class CocktailFactory {
                     automaticProductionSteps, MINIMAL_PUMP_OPERATION_TIME_IN_MS, MINIMAL_PUMP_BREAK_TIME_IN_MS, remainingFillingLevelByPump, powerLimit);
 
             for(PumpTimingStepCalculator stepCalculator : stepCalculators) {
-                workers.add(new AutomaticProductionStepWorker(this, pStep, stepCalculator));
+                GlassFlowMonitor glassFlowMonitor = detectEmptyContainers || learnFlowRates
+                        ? new GlassFlowMonitor(detectEmptyContainers, learnFlowRates) : null;
+                workers.add(new AutomaticProductionStepWorker(this, pStep, stepCalculator, relativeLoadCellReader, glassFlowMonitor));
             }
         }
         return workers;
@@ -230,6 +236,8 @@ public class CocktailFactory {
             setState(CocktailProgress.State.MANUAL_INGREDIENT_ADD);
         } else if(stepProgress instanceof WrittenInstructionStepProgress) {
             setState(CocktailProgress.State.MANUAL_ACTION_REQUIRED);
+        } else if(this.currentProductionStepWorker instanceof AbstractPumpingProductionStepWorker worker && worker.isPaused()) {
+            setState(CocktailProgress.State.CONTAINER_EMPTY);
         } else {
             setState(CocktailProgress.State.RUNNING);
         }
@@ -356,7 +364,7 @@ public class CocktailFactory {
 
     public boolean isRunning() {
         return this.state == CocktailProgress.State.RUNNING || this.state == CocktailProgress.State.MANUAL_ACTION_REQUIRED
-                || this.state == CocktailProgress.State.MANUAL_INGREDIENT_ADD;
+                || this.state == CocktailProgress.State.MANUAL_INGREDIENT_ADD || this.state == CocktailProgress.State.CONTAINER_EMPTY;
     }
 
     public CocktailFactory subscribeProgress(Consumer<CocktailProgress> consumer) {
@@ -386,6 +394,11 @@ public class CocktailFactory {
         }
         if(this.currentProductionStepWorker instanceof WrittenInstructionProductionStepWorker worker) {
             cocktailprogress.setWrittenInstruction(worker.getProgress().getMessage());
+        }
+        if(this.state == CocktailProgress.State.CONTAINER_EMPTY
+                && this.currentProductionStepWorker instanceof AbstractPumpingProductionStepWorker worker) {
+            cocktailprogress.setEmptyContainerIngredients(worker.getEmptyPumps().stream()
+                    .map(x -> x.getCurrentIngredient().getName()).sorted().toList());
         }
         // the steps as the user sees them, each with the workers that execute it (pumping up belongs to none). Like the
         // workers, the ingredients of a step added by hand and the automatic ones are two steps: only one is current.

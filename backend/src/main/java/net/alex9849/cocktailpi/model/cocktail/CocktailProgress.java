@@ -20,6 +20,7 @@ public class CocktailProgress {
     private long loadCellValue;
     private boolean isShowLoadCellValue;
     private List<CocktailProgressStep> steps;
+    private List<String> emptyContainerIngredients;
 
 
     public void setCurrentWrittenInstruction(String message) {
@@ -28,6 +29,6 @@ public class CocktailProgress {
 
 
     public enum State {
-        RUNNING, MANUAL_INGREDIENT_ADD, MANUAL_ACTION_REQUIRED, CANCELLED, FINISHED, ERROR, READY_TO_START
+        RUNNING, MANUAL_INGREDIENT_ADD, MANUAL_ACTION_REQUIRED, CONTAINER_EMPTY, CANCELLED, FINISHED, ERROR, READY_TO_START
     }
 }

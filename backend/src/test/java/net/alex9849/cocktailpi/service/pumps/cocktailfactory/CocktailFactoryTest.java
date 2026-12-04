@@ -1,8 +1,10 @@
 package net.alex9849.cocktailpi.service.pumps.cocktailfactory;
 
+import net.alex9849.cocktailpi.model.LoadCell;
 import net.alex9849.cocktailpi.model.cocktail.CocktailProgress;
 import net.alex9849.cocktailpi.model.cocktail.CocktailProgressStep;
 import net.alex9849.cocktailpi.model.pump.DcPump;
+import net.alex9849.cocktailpi.model.pump.LoadCellReader;
 import net.alex9849.cocktailpi.model.pump.Pump;
 import net.alex9849.cocktailpi.model.pump.StepperPump;
 import net.alex9849.cocktailpi.model.pump.Valve;
@@ -14,28 +16,36 @@ import net.alex9849.cocktailpi.model.recipe.productionstep.AddIngredientsProduct
 import net.alex9849.cocktailpi.model.recipe.productionstep.ProductionStep;
 import net.alex9849.cocktailpi.model.recipe.productionstep.ProductionStepIngredient;
 import net.alex9849.cocktailpi.model.recipe.productionstep.WrittenInstructionProductionStep;
+import net.alex9849.cocktailpi.payload.dto.system.settings.LoadCellSettingsDto;
+import net.alex9849.cocktailpi.service.LoadCellService;
 import net.alex9849.cocktailpi.service.pumps.cocktailfactory.productionstepworker.*;
 import net.alex9849.cocktailpi.testsupport.SpringBeans;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.context.ApplicationContext;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Duration;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
 import static net.alex9849.cocktailpi.testsupport.TestData.*;
 import static org.assertj.core.api.Assertions.*;
+import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 class CocktailFactoryTest {
 
+    private ApplicationContext context;
+
     @BeforeEach
     void setUp() {
-        SpringBeans.install(); // LoadCellService mock -> no load cell
+        context = SpringBeans.install(); // LoadCellService mock -> no load cell
     }
 
     @AfterEach
@@ -330,5 +340,42 @@ class CocktailFactoryTest {
                 step(stepIngredient(juice, 50))));
 
         assertThat(needed).containsOnly(Map.entry(juice, 150), Map.entry(vodka, 40));
+    }
+
+    @Test
+    void pausesWhileTheGlassDoesNotFillAndContinuesOnceRefilled() {
+        // a calibrated load cell under a glass that stays empty
+        LoadCellReader reader = Mockito.mock(LoadCellReader.class);
+        Mockito.when(reader.readCurrent(Mockito.anyInt())).thenReturn(CompletableFuture.completedFuture(0L));
+        LoadCell loadCell = Mockito.mock(LoadCell.class);
+        Mockito.when(loadCell.isCalibrated()).thenReturn(true);
+        Mockito.when(loadCell.getLoadCellReader()).thenReturn(reader);
+        LoadCellSettingsDto.Duplex.DispensingArea settings = new LoadCellSettingsDto.Duplex.DispensingArea();
+        settings.setDetectEmptyContainers(true);
+        LoadCellService loadCellService = Mockito.mock(LoadCellService.class);
+        Mockito.when(loadCellService.getLoadCell()).thenReturn(loadCell);
+        Mockito.when(loadCellService.getDispensingAreaSettings()).thenReturn(settings);
+        SpringBeans.register(context, LoadCellService.class, loadCellService);
+        AutomatedIngredient gin = automated("Gin");
+        StepperPump pump = stepperPump(gin, 1000, 1000, 2000, 100000); // 20 ml/s, 25 s for 500 ml
+
+        CocktailFactory factory = new CocktailFactory(feasible(step(stepIngredient(gin, 500))), null, Set.of(pump), null);
+        factory.makeCocktail();
+        try {
+            await().atMost(Duration.ofSeconds(15)).until(() -> factory.getCocktailprogress().getState() == CocktailProgress.State.CONTAINER_EMPTY);
+            assertThat(factory.getCocktailprogress().getEmptyContainerIngredients()).containsExactly("Gin");
+            // the pump stands still
+            await().pollDelay(Duration.ofMillis(300)).until(() -> true);
+            long position = pump.getMotorDriver().getCurrentPosition();
+            await().pollDelay(Duration.ofMillis(300)).until(() -> true);
+            assertThat(pump.getMotorDriver().getCurrentPosition()).isEqualTo(position);
+
+            factory.continueProduction();
+
+            await().atMost(Duration.ofSeconds(2)).until(() -> factory.getCocktailprogress().getState() == CocktailProgress.State.RUNNING);
+            await().atMost(Duration.ofSeconds(2)).until(() -> pump.getMotorDriver().getCurrentPosition() != 0);
+        } finally {
+            factory.cancelCocktail(false);
+        }
     }
 }

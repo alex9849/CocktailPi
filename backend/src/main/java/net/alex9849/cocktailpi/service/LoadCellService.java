@@ -25,6 +25,8 @@ public class LoadCellService {
     private static final String REPO_KEY_LOAD_CELL_REFERENCE_WEIGHT = "LC_REF_WEIGHT";
     private static final String REPO_KEY_LOAD_CELL_CHECK_GLASS_PLACED = "LC_CHECK_GLASS_PLACED";
     private static final String REPO_KEY_LOAD_CELL_MATCH_GLASS = "LC_MATCH_GLASS";
+    private static final String REPO_KEY_LOAD_CELL_DETECT_EMPTY_CONTAINERS = "LC_DETECT_EMPTY_CONTAINERS";
+    private static final String REPO_KEY_LOAD_CELL_LEARN_FLOW_RATES = "LC_LEARN_FLOW_RATES";
 
     @Autowired
     private PumpLockService lockService;
@@ -109,6 +111,8 @@ public class LoadCellService {
                 optionsRepository.delOption(REPO_KEY_LOAD_CELL_REFERENCE_WEIGHT, false);
                 optionsRepository.delOption(REPO_KEY_LOAD_CELL_CHECK_GLASS_PLACED, false);
                 optionsRepository.delOption(REPO_KEY_LOAD_CELL_MATCH_GLASS, false);
+                optionsRepository.delOption(REPO_KEY_LOAD_CELL_DETECT_EMPTY_CONTAINERS, false);
+                optionsRepository.delOption(REPO_KEY_LOAD_CELL_LEARN_FLOW_RATES, false);
             } else {
                 LoadCell old = getLoadCell();
                 if (old != null) {
@@ -123,6 +127,8 @@ public class LoadCellService {
                 optionsRepository.setOption(REPO_KEY_LOAD_CELL_ZERO_VALUE, String.valueOf(loadCell.getZeroForceValue()));
                 optionsRepository.setOption(REPO_KEY_LOAD_CELL_CHECK_GLASS_PLACED, String.valueOf(dispensingAreaSettings.isCheckGlassPlaced()));
                 optionsRepository.setOption(REPO_KEY_LOAD_CELL_MATCH_GLASS, String.valueOf(dispensingAreaSettings.isMatchGlass()));
+                optionsRepository.setOption(REPO_KEY_LOAD_CELL_DETECT_EMPTY_CONTAINERS, String.valueOf(dispensingAreaSettings.isDetectEmptyContainers()));
+                optionsRepository.setOption(REPO_KEY_LOAD_CELL_LEARN_FLOW_RATES, String.valueOf(dispensingAreaSettings.isLearnFlowRates()));
                 if (loadCell.getReferenceForceValue() != null) {
                     optionsRepository.setOption(REPO_KEY_LOAD_CELL_REFERENCE_VALUE, String.valueOf(loadCell.getReferenceForceValue()));
                 }
@@ -147,10 +153,7 @@ public class LoadCellService {
                 loadCell.shutdown();
                 loadCell = null;
             }
-            LoadCellSettingsDto.Duplex.DispensingArea settings = new LoadCellSettingsDto.Duplex.DispensingArea();
-            settings.setMatchGlass(false);
-            settings.setCheckGlassPlaced(false);
-            this.dispensingAreaSettings = settings;
+            this.dispensingAreaSettings = new LoadCellSettingsDto.Duplex.DispensingArea();
             return;
         }
         LoadCell loadCell = new LoadCell();
@@ -169,6 +172,12 @@ public class LoadCellService {
         ));
         settings.setCheckGlassPlaced(Boolean.parseBoolean(
                 optionsRepository.getOption(REPO_KEY_LOAD_CELL_CHECK_GLASS_PLACED).orElse(String.valueOf(false))
+        ));
+        settings.setDetectEmptyContainers(Boolean.parseBoolean(
+                optionsRepository.getOption(REPO_KEY_LOAD_CELL_DETECT_EMPTY_CONTAINERS).orElse(String.valueOf(false))
+        ));
+        settings.setLearnFlowRates(Boolean.parseBoolean(
+                optionsRepository.getOption(REPO_KEY_LOAD_CELL_LEARN_FLOW_RATES).orElse(String.valueOf(false))
         ));
         this.dispensingAreaSettings = settings;
     }

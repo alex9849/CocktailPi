@@ -128,6 +128,12 @@ public class CocktailOrderService {
             case MANUAL_INGREDIENT_ADD:
                 eventService.triggerActions(EventTrigger.COCKTAIL_PRODUCTION_MANUAL_INTERACTION_REQUESTED);
                 break;
+            case CONTAINER_EMPTY:
+                // reported every second while paused
+                if (progress.getPreviousState() != CocktailProgress.State.CONTAINER_EMPTY) {
+                    eventService.triggerActions(EventTrigger.COCKTAIL_PRODUCTION_MANUAL_INTERACTION_REQUESTED);
+                }
+                break;
             case CANCELLED:
             case ERROR:
                 eventService.triggerActions(EventTrigger.COCKTAIL_PRODUCTION_CANCELED);
@@ -138,7 +144,8 @@ public class CocktailOrderService {
         }
         if(prevCocktailProgress != null) {
             if(prevCocktailProgress.getState() == CocktailProgress.State.MANUAL_ACTION_REQUIRED
-                    || prevCocktailProgress.getState() == CocktailProgress.State.MANUAL_INGREDIENT_ADD) {
+                    || prevCocktailProgress.getState() == CocktailProgress.State.MANUAL_INGREDIENT_ADD
+                    || prevCocktailProgress.getState() == CocktailProgress.State.CONTAINER_EMPTY) {
                 if(progress.getState() == CocktailProgress.State.RUNNING) {
                     eventService.triggerActions(EventTrigger.COCKTAIL_PRODUCTION_MANUAL_INTERACTION_COMPLETED);
                 }

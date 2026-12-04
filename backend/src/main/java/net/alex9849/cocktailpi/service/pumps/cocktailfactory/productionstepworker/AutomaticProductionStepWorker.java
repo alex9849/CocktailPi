@@ -1,10 +1,12 @@
 package net.alex9849.cocktailpi.service.pumps.cocktailfactory.productionstepworker;
 
+import net.alex9849.cocktailpi.model.pump.ILoadCellReader;
 import net.alex9849.cocktailpi.model.recipe.productionstep.ProductionStep;
 import net.alex9849.cocktailpi.model.pump.Pump;
 import net.alex9849.cocktailpi.model.recipe.ingredient.AutomatedIngredient;
 import net.alex9849.cocktailpi.model.recipe.productionstep.ProductionStepIngredient;
 import net.alex9849.cocktailpi.service.pumps.cocktailfactory.CocktailFactory;
+import net.alex9849.cocktailpi.service.pumps.cocktailfactory.GlassFlowMonitor;
 import net.alex9849.cocktailpi.service.pumps.cocktailfactory.PumpTimingStepCalculator;
 
 import java.util.*;
@@ -12,8 +14,11 @@ import java.util.stream.Collectors;
 
 public class AutomaticProductionStepWorker extends AbstractPumpingProductionStepWorker {
 
-    public AutomaticProductionStepWorker(CocktailFactory cocktailFactory, ProductionStep productionStep, PumpTimingStepCalculator calculator) {
+    /** @param glassFlowMonitor null if the glass isn't watched while pumping */
+    public AutomaticProductionStepWorker(CocktailFactory cocktailFactory, ProductionStep productionStep, PumpTimingStepCalculator calculator,
+                                         ILoadCellReader glassReader, GlassFlowMonitor glassFlowMonitor) {
         super(cocktailFactory, productionStep);
+        this.setGlassFlowMonitor(glassReader, glassFlowMonitor);
         this.setDcPumpPhases(calculator.getPumpPhases());
         this.setSteppersToComplete(calculator.getSteppersToComplete());
         this.setValvesToRequestedGrams(calculator.getValvesToRequestedGrams());

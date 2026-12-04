@@ -19,6 +19,7 @@ public class CocktailProgressDto {
     public interface LoadCellValue { long getLoadCellValue(); }
     public interface ShowLoadCellValue { boolean isShowLoadCellValue(); }
     public interface Steps { List<Response.Step> getSteps(); }
+    public interface EmptyContainerIngredients { List<String> getEmptyContainerIngredients(); }
 
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -26,7 +27,7 @@ public class CocktailProgressDto {
 
         @Getter @Setter @EqualsAndHashCode
         public static class Detailed implements Recipe, Progress, State, CurrentIngredientsToAddManually, WrittenInstruction,
-                LoadCellValue, ShowLoadCellValue, Steps {
+                LoadCellValue, ShowLoadCellValue, Steps, EmptyContainerIngredients {
             RecipeDto.Response.SearchResult recipe;
             int progress;
             long userId;
@@ -36,8 +37,10 @@ public class CocktailProgressDto {
             long loadCellValue;
             boolean showLoadCellValue;
             List<Step> steps;
+            List<String> emptyContainerIngredients;
 
             public Detailed(CocktailProgress cocktailprogress) {
+                this.emptyContainerIngredients = cocktailprogress.getEmptyContainerIngredients();
                 this.progress = cocktailprogress.getProgress();
                 this.state = cocktailprogress.getState();
                 this.loadCellValue = cocktailprogress.getLoadCellValue();

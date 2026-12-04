@@ -15,6 +15,8 @@ public class LoadCellSettingsDto {
     private interface ICalibrated { boolean isCalibrated(); }
     private interface ICheckGlassPlaced { boolean isCheckGlassPlaced(); }
     private interface IMatchGlass { boolean isMatchGlass(); }
+    private interface IDetectEmptyContainers { boolean isDetectEmptyContainers(); }
+    private interface ILearnFlowRates { boolean isLearnFlowRates(); }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     public static class Request {
@@ -52,9 +54,11 @@ public class LoadCellSettingsDto {
     public static class Duplex {
 
         @Getter @Setter @EqualsAndHashCode
-        public static class DispensingArea implements ICheckGlassPlaced, IMatchGlass {
+        public static class DispensingArea implements ICheckGlassPlaced, IMatchGlass, IDetectEmptyContainers, ILearnFlowRates {
             boolean checkGlassPlaced;
             boolean matchGlass;
+            boolean detectEmptyContainers;
+            boolean learnFlowRates;
         }
     }
 }
