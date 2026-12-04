@@ -74,6 +74,10 @@ public class RecipeEndpoint {
             case "nameDesc":
                 sort = Sort.by(Sort.Direction.DESC, "lower(name)");
                 break;
+            case "mostOrdered":
+                sort = Sort.by(Sort.Direction.DESC, "(SELECT count(*) FROM order_history oh " +
+                        "WHERE oh.recipe_id = recipes.id AND oh.state = 'FINISHED')").and(Sort.by("lower(name)"));
+                break;
             default:
                 sort = Sort.by(Sort.Direction.ASC, "lower(name)");
                 break;

@@ -1803,7 +1803,8 @@ export default {
       name_asc: 'Nombre (A-Z)',
       name_desc: 'Nombre (Z-A)',
       last_update_asc: 'Más antiguas primero',
-      last_update_desc: 'Más recientes primero'
+      last_update_desc: 'Más recientes primero',
+      most_ordered: 'Más pedidos primero'
     },
     event_action_trigger_display_names: {
       cocktail_prod_started: 'Preparación de cóctel iniciada',

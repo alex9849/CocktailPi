@@ -1729,7 +1729,8 @@ export default {
       name_asc: 'Name aufsteigend',
       name_desc: 'Name absteigend',
       last_update_asc: 'Älteste Änderung zuerst',
-      last_update_desc: 'Neueste Änderung zuerst'
+      last_update_desc: 'Neueste Änderung zuerst',
+      most_ordered: 'Am häufigsten bestellt'
     },
     event_action_trigger_display_names: {
       cocktail_prod_started: 'Cocktail-Produktion gestartet',

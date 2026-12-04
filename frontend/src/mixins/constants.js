@@ -49,6 +49,9 @@ export const recipeOrderOptions = {
       }, {
         label: this.$t('constants.recipe_order_options.last_update_desc'),
         value: 'lastUpdateDesc'
+      }, {
+        label: this.$t('constants.recipe_order_options.most_ordered'),
+        value: 'mostOrdered'
       }]
     }
   }

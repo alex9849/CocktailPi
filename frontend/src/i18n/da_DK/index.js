@@ -1715,7 +1715,8 @@ export default {
       name_asc: 'Navn stigende',
       name_desc: 'Navn faldende',
       last_update_asc: 'Ældste opdatering først',
-      last_update_desc: 'Nyeste opdatering først'
+      last_update_desc: 'Nyeste opdatering først',
+      most_ordered: 'Oftest bestilt først'
     },
     event_action_trigger_display_names: {
       cocktail_prod_started: 'Cocktailproduktion startet',

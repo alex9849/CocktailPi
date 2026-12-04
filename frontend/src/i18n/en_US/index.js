@@ -1803,7 +1803,8 @@ export default {
       name_asc: 'Name asc',
       name_desc: 'Name desc',
       last_update_asc: 'Oldest update first',
-      last_update_desc: 'Newest update first'
+      last_update_desc: 'Newest update first',
+      most_ordered: 'Most ordered first'
     },
     event_action_trigger_display_names: {
       cocktail_prod_started: 'Cocktail production started',
