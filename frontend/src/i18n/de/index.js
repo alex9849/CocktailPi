@@ -1348,8 +1348,7 @@ export default {
       run_btn_label: 'Start',
       stop_btn_label: 'Stop',
       cancel_job_btn_label: 'Job abbrechen',
-      should_value: '(Sollwert)',
-      steps_per_cl_label: 'Schritte/cl'
+      should_value: '(Sollwert)'
     },
     pump_setup_dc_hw_pins: {
       control_pin_label: 'Steuerungs-Pin',

@@ -244,9 +244,9 @@
                 class="q-mt-sm"
                 outline
                 no-caps
-                :icon="mdiScale"
-                :label="$t('page.pump_setup.calibration.tube_capacity_measure_btn_label')"
-                :loading="measuringTube"
+                :color="measuringTube ? 'negative' : undefined"
+                :icon="measuringTube ? mdiStop : mdiScale"
+                :label="measuringTube ? $t('component.pump_tester.stop_btn_label') : $t('page.pump_setup.calibration.tube_capacity_measure_btn_label')"
                 :disable="pump.state === 'INCOMPLETE'"
                 @click="onClickMeasureTube"
               />
@@ -488,6 +488,7 @@ export default {
       stepper: 0,
       hasCalibratedLoadCell: false,
       measuringTube: false,
+      tubeMeasureStopped: false,
       deleteDialog: {
         show: false,
         loading: false
@@ -633,6 +634,9 @@ export default {
         })
     }
   },
+  unmounted () {
+    this.measuringTube = false
+  },
   methods: {
     nextStep () {
       this.modifyStep(+1)
@@ -697,14 +701,24 @@ export default {
     },
     // pumps until liquid arrives in the glass: what has been pumped until then filled the empty tube
     onClickMeasureTube () {
+      if (this.measuringTube) {
+        this.tubeMeasureStopped = true
+        PumpService.stopPump(this.pump.id)
+        return
+      }
       this.measuringTube = true
-      const awaitMetrics = jobId => PumpService.getMetrics(jobId)
-        .then(metrics => metrics.stopTime
+      this.tubeMeasureStopped = false
+      // the job ends by itself after 100 ml at the latest; leaving the page ends the polling
+      const awaitMetrics = (jobId, tries) => PumpService.getMetrics(jobId)
+        .then(metrics => metrics.stopTime || !tries || !this.measuringTube
           ? metrics
-          : new Promise(resolve => setTimeout(resolve, 500)).then(() => awaitMetrics(jobId)))
+          : new Promise(resolve => setTimeout(resolve, 500)).then(() => awaitMetrics(jobId, tries - 1)))
       PumpService.dispatchPumpAdvice(this.pump.id, { type: 'MEASURE_TUBE', amount: 1 })
-        .then(awaitMetrics)
+        .then(jobId => awaitMetrics(jobId, 600))
         .then(metrics => {
+          if (!metrics.stopTime || !this.measuringTube || this.tubeMeasureStopped) {
+            return
+          }
           if (metrics.mlMeasured === null) {
             this.$q.notify({ type: 'negative', message: this.$t('page.pump_setup.calibration.tube_capacity_measure_failed') })
             return

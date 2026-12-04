@@ -168,7 +168,7 @@
                   readonly
                   outlined
                   disable
-                  :label="$t('component.pump_tester.steps_per_cl_label')"
+                  :label="$t(pump.type === 'dc' ? 'component.pump_setup_dc_calibration.time_per_cl_pin_label' : 'component.pump_setup_stepper_calibration.steps_per_cl_label')"
                   :model-value="calcedPerClMetricValue.val"
                 >
                   <template v-slot:append>

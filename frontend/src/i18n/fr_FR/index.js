@@ -1401,8 +1401,7 @@ export default {
       run_btn_label: 'Lancer',
       stop_btn_label: 'Arrêter',
       cancel_job_btn_label: 'Annuler la tâche',
-      should_value: '(valeur cible)',
-      steps_per_cl_label: 'pas/cl'
+      should_value: '(valeur cible)'
     },
     pump_setup_dc_hw_pins: {
       control_pin_label: 'Pin de commande',

@@ -1335,8 +1335,7 @@ export default {
       run_btn_label: 'Kør',
       stop_btn_label: 'Stop',
       cancel_job_btn_label: 'Annuller job',
-      should_value: '(målværdi)',
-      steps_per_cl_label: 'steps/cl'
+      should_value: '(målværdi)'
     },
     pump_setup_dc_hw_pins: {
       control_pin_label: 'Kontrol Pin',

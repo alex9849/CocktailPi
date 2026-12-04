@@ -1401,8 +1401,7 @@ export default {
       run_btn_label: 'Iniciar',
       stop_btn_label: 'Parar',
       cancel_job_btn_label: 'Cancelar tarea',
-      should_value: '(valor objetivo)',
-      steps_per_cl_label: 'pasos/cl'
+      should_value: '(valor objetivo)'
     },
     pump_setup_dc_hw_pins: {
       control_pin_label: 'Pin de control',
