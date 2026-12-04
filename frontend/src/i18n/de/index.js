@@ -910,8 +910,8 @@ export default {
       statistics_btn_label: 'Statistik',
       notices: {
         headline: 'Maschine',
-        low: '{pump}: nur noch {amount} ml {ingredient}',
-        empty: '{pump}: {ingredient} ist leer',
+        low: '{ingredient}: nur noch {amount} ml',
+        empty: '{ingredient} ist leer',
         incomplete: '{n} Pumpe ist nicht eingerichtet | {n} Pumpen sind nicht eingerichtet',
         load_cell: 'Die Wägezelle ist nicht kalibriert',
         refill_btn_label: 'Auffüllen',

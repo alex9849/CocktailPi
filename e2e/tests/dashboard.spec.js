@@ -25,7 +25,8 @@ test('the dashboard shows each role the blocks it can act on', async ({ page, ap
     await expect.poll(async () => (await userApi.get(`/api/cocktail/history?userId=${user.id}`)).body.content
       .some(x => x.state === 'FINISHED'), { timeout: 15_000 }).toBe(true)
     await api.patch(`/api/pump/${setup.pumpId}`, { type: 'dc', fillingLevelInMl: 50 })
-    const pumpNotice = page.getByRole('listitem').filter({ hasText: `E2E Order Pump ${setup.suffix}: only 50 ml` })
+    const pumpNotice = page.getByRole('listitem').filter({ hasText: `${setup.ingredientName}: only 50 ml left` })
+      .filter({ hasText: `E2E Order Pump ${setup.suffix}` })
 
     await page.goto('/')
     await openDashboardAs(page, request, { username: catalog.username, password: PASSWORD })

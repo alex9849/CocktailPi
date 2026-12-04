@@ -23,7 +23,10 @@
             <q-item-section side>
               <q-icon :name="mdiAlert" :color="notice.color" />
             </q-item-section>
-            <q-item-section>{{ notice.text }}</q-item-section>
+            <q-item-section>
+              <q-item-label>{{ notice.text }}</q-item-label>
+              <q-item-label v-if="notice.caption" caption :style="{ color: captionColor }">{{ notice.caption }}</q-item-label>
+            </q-item-section>
             <q-item-section side>
               <q-btn
                 v-if="notice.label"
@@ -110,6 +113,7 @@ import TopButtonArranger from '@/components/TopButtonArranger.vue'
 import { mapGetters } from 'vuex'
 import WebsocketService from '@/services/websocket.service.js'
 import { mdiAlert } from '@mdi/js'
+import { complementColor } from '@/mixins/utils.js'
 
 const QUOTE_COUNT = 16
 // a pump is low below this share of the bottle size of its ingredient
@@ -176,6 +180,9 @@ export default {
       hasCocktailProgress: 'cocktailProgress/hasCocktailProgress',
       color: 'appearance/getNormalColors'
     }),
+    captionColor () {
+      return complementColor(this.color.cardBody, 60)
+    },
     dispensedMlToday () {
       return this.today.ingredients.filter(x => x.unit === 'ml').reduce((sum, x) => sum + x.amount, 0)
     },
@@ -197,8 +204,9 @@ export default {
           key: 'low' + pump.id,
           color: pump.fillingLevelInMl === 0 ? 'negative' : 'warning',
           text: this.$t('page.dashboard.notices.' + (pump.fillingLevelInMl === 0 ? 'empty' : 'low'), {
-            pump: pump.printName, ingredient: pump.currentIngredient.name, amount: pump.fillingLevelInMl
+            ingredient: pump.currentIngredient.name, amount: pump.fillingLevelInMl
           }),
+          caption: pump.printName,
           ...(this.refillablePumpIds.includes(pump.id) && {
             label: this.$t('page.dashboard.notices.refill_btn_label'),
             loading: this.refilling.has(pump.id),

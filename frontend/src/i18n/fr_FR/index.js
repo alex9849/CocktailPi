@@ -963,8 +963,8 @@ export default {
       statistics_btn_label: 'Statistiques',
       notices: {
         headline: 'Machine',
-        low: '{pump} : plus que {amount} ml de {ingredient}',
-        empty: '{pump} : {ingredient} est vide',
+        low: '{ingredient} : plus que {amount} ml',
+        empty: '{ingredient} est vide',
         incomplete: '{n} pompe n’est pas configurée | {n} pompes ne sont pas configurées',
         load_cell: 'La cellule de pesée n’est pas calibrée',
         refill_btn_label: 'Remplir',

@@ -963,8 +963,8 @@ export default {
       statistics_btn_label: 'Estadísticas',
       notices: {
         headline: 'Máquina',
-        low: '{pump}: solo quedan {amount} ml de {ingredient}',
-        empty: '{pump}: {ingredient} está vacío',
+        low: '{ingredient}: solo quedan {amount} ml',
+        empty: '{ingredient} está vacío',
         incomplete: '{n} bomba no está configurada | {n} bombas no están configuradas',
         load_cell: 'La celda de carga no está calibrada',
         refill_btn_label: 'Rellenar',
