@@ -482,6 +482,7 @@ class EndpointCrudTest {
                     });
             assertThat(statistics.get("recipes").valueStream().filter(x -> x.get("recipeName").asString().equals(name("Stats"))))
                     .singleElement().satisfies(x -> assertThat(x.get("count").asInt()).isEqualTo(1));
+            assertThat(statistics.get("finishedOrders").asInt()).isEqualTo(1);
         } finally {
             superAdmin.put("/api/pump/stop", null);
             superAdmin.delete("/api/pump/" + pumpId);

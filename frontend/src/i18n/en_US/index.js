@@ -955,6 +955,23 @@ export default {
       }
     },
     dashboard: {
+      headline: 'Dashboard',
+      makeable_headline: 'Ready to make',
+      show_all_btn_label: 'Show all',
+      order_again_headline: 'Order again',
+      today: 'Today: {cocktails} · {amount} ml dispensed',
+      cocktails: '{n} cocktail made | {n} cocktails made',
+      statistics_btn_label: 'Statistics',
+      notices: {
+        headline: 'Machine',
+        low: '{pump}: only {amount} ml {ingredient} left',
+        empty: '{pump}: {ingredient} is empty',
+        incomplete: '{pump} is not set up completely',
+        load_cell: 'The load cell is not calibrated',
+        refill_btn_label: 'Refill',
+        setup_btn_label: 'Set up',
+        calibrate_btn_label: 'Calibrate'
+      },
       quotes: {
         q1: 'What a wonderful day for a cocktail!',
         q2: 'Let the evening beGIN...',

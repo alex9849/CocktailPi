@@ -889,6 +889,23 @@ export default {
       }
     },
     dashboard: {
+      headline: 'Dashboard',
+      makeable_headline: 'Klar til at lave',
+      show_all_btn_label: 'Vis alle',
+      order_again_headline: 'Bestil igen',
+      today: 'I dag: {cocktails} · {amount} ml skænket',
+      cocktails: '{n} cocktail lavet | {n} cocktails lavet',
+      statistics_btn_label: 'Statistik',
+      notices: {
+        headline: 'Maskine',
+        low: '{pump}: kun {amount} ml {ingredient} tilbage',
+        empty: '{pump}: {ingredient} er tom',
+        incomplete: '{pump} er ikke sat helt op',
+        load_cell: 'Vejecellen er ikke kalibreret',
+        refill_btn_label: 'Fyld op',
+        setup_btn_label: 'Sæt op',
+        calibrate_btn_label: 'Kalibrer'
+      },
       quotes: {
         q1: 'Hvilken skøn dag til en cocktail!',
         q2: 'Lad aftenen beGINde...',

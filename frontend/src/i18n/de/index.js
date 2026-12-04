@@ -902,6 +902,23 @@ export default {
       }
     },
     dashboard: {
+      headline: 'Dashboard',
+      makeable_headline: 'Jetzt machbar',
+      show_all_btn_label: 'Alle anzeigen',
+      order_again_headline: 'Nochmal bestellen',
+      today: 'Heute: {cocktails} · {amount} ml ausgeschenkt',
+      cocktails: '{n} Cocktail gemacht | {n} Cocktails gemacht',
+      statistics_btn_label: 'Statistik',
+      notices: {
+        headline: 'Maschine',
+        low: '{pump}: nur noch {amount} ml {ingredient}',
+        empty: '{pump}: {ingredient} ist leer',
+        incomplete: '{pump} ist nicht vollständig eingerichtet',
+        load_cell: 'Die Wägezelle ist nicht kalibriert',
+        refill_btn_label: 'Auffüllen',
+        setup_btn_label: 'Einrichten',
+        calibrate_btn_label: 'Kalibrieren'
+      },
       quotes: {
         q1: 'Was für ein wunderbarer Tag für einen Cocktail!',
         q2: 'Lasst den Abend beGINnen...',

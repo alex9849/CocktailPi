@@ -20,12 +20,13 @@
         :style="{ color: captionColor }"
       >
         {{ new Date(entry.orderedAt).toLocaleString() }}
-        · {{ entry.username || $t('page.order_history.deleted_user') }}
+        <template v-if="!own">· {{ entry.username || $t('page.order_history.deleted_user') }}</template>
       </q-item-label>
     </q-item-section>
     <q-item-section side>
       <div class="column items-end q-gutter-xs">
         <q-badge
+          v-if="!own"
           :color="stateColors[entry.state]"
           :label="$t('page.order_history.state.' + entry.state.toLowerCase())"
         />
@@ -65,6 +66,11 @@ export default {
     entry: {
       type: Object,
       required: true
+    },
+    // an order of the current user: without the user and the state
+    own: {
+      type: Boolean,
+      default: false
     }
   },
   data () {

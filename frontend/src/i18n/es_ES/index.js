@@ -955,6 +955,23 @@ export default {
       }
     },
     dashboard: {
+      headline: 'Inicio',
+      makeable_headline: 'Listos para preparar',
+      show_all_btn_label: 'Ver todos',
+      order_again_headline: 'Pedir de nuevo',
+      today: 'Hoy: {cocktails} · {amount} ml servidos',
+      cocktails: '{n} cóctel preparado | {n} cócteles preparados',
+      statistics_btn_label: 'Estadísticas',
+      notices: {
+        headline: 'Máquina',
+        low: '{pump}: solo quedan {amount} ml de {ingredient}',
+        empty: '{pump}: {ingredient} está vacío',
+        incomplete: '{pump} no está configurada por completo',
+        load_cell: 'La celda de carga no está calibrada',
+        refill_btn_label: 'Rellenar',
+        setup_btn_label: 'Configurar',
+        calibrate_btn_label: 'Calibrar'
+      },
       quotes: {
         q1: '¡Qué día tan bonito para un cóctel!',
         q2: 'Que empiece la noche... ¡con GINebra!',

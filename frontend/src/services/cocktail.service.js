@@ -22,8 +22,9 @@ class CocktailService {
       .then(response => response.data)
   }
 
-  getHistory (page) {
-    return axios.get(API_PATH + 'history', { params: { page } })
+  // userId: only the orders of that user
+  getHistory (page, userId) {
+    return axios.get(API_PATH + 'history', { params: { page, userId } })
       .then(response => response.data)
   }
 

@@ -1,34 +1,239 @@
 <template>
-  <q-page class="row justify-center items-center page-content">
-    <b class="quote" style="max-width: 100%">
-      {{ randomQuote() }}
-    </b>
+  <q-page class="page-content" padding>
+    <h5 class="q-mb-none">{{ $t('page.dashboard.headline') }}</h5>
+    <div class="text-subtitle1 q-mb-md" style="opacity: 0.7">{{ quote }}</div>
+
+    <!-- blocks without content are hidden; each one is shown from the role on that can act on it -->
+    <template v-if="notices.length">
+      <h6 class="q-mb-sm">{{ $t('page.dashboard.notices.headline') }}</h6>
+      <q-card
+        flat
+        bordered
+        :dark="color.cardBodyDark"
+        class="bg-card-body text-card-body q-mb-lg"
+      >
+        <q-list
+          separator
+          :dark="color.cardBodyDark"
+        >
+          <q-item
+            v-for="notice in notices"
+            :key="notice.key"
+          >
+            <q-item-section side>
+              <q-icon :name="mdiAlert" :color="notice.color" />
+            </q-item-section>
+            <q-item-section>{{ notice.text }}</q-item-section>
+            <q-item-section side>
+              <q-btn
+                v-if="notice.pump"
+                color="positive"
+                no-caps
+                dense
+                class="q-px-sm"
+                :label="$t('page.dashboard.notices.refill_btn_label')"
+                :loading="refilling.has(notice.pump.id)"
+                @click="onRefill(notice.pump)"
+              />
+              <q-btn
+                v-else
+                color="info"
+                no-caps
+                dense
+                class="q-px-sm"
+                :label="notice.label"
+                :to="notice.to"
+              />
+            </q-item-section>
+          </q-item>
+        </q-list>
+      </q-card>
+    </template>
+
+    <div
+      v-if="today"
+      class="row items-center q-gutter-sm q-mb-lg"
+    >
+      <div class="col text-subtitle1">
+        {{ $t('page.dashboard.today', { cocktails: $t('page.dashboard.cocktails', today.finishedOrders), amount: today.dispensedMl }) }}
+      </div>
+      <q-btn
+        color="info"
+        no-caps
+        :label="$t('page.dashboard.statistics_btn_label')"
+        :to="{ name: 'orderstatistics' }"
+      />
+    </div>
+
+    <template v-if="lastOrders.length">
+      <h6 class="q-mb-sm">{{ $t('page.dashboard.order_again_headline') }}</h6>
+      <q-card
+        flat
+        bordered
+        :dark="color.cardBodyDark"
+        class="bg-card-body text-card-body q-mb-lg"
+      >
+        <q-list
+          separator
+          :dark="color.cardBodyDark"
+        >
+          <c-order-history-item
+            v-for="entry in lastOrders"
+            :key="entry.id"
+            :entry="entry"
+            own
+          />
+        </q-list>
+      </q-card>
+    </template>
+
+    <template v-if="makeableRecipes.length">
+      <TopButtonArranger
+        :title="$t('page.dashboard.makeable_headline')"
+        tag="h6"
+        class="q-mb-sm"
+      >
+        <q-btn
+          color="info"
+          no-caps
+          :label="$t('page.dashboard.show_all_btn_label')"
+          :to="{ name: 'publicrecipes', query: { fabricable: 'auto', orderBy: 'mostOrdered' } }"
+        />
+      </TopButtonArranger>
+      <!-- on phones only two, the cards are tall there -->
+      <c-recipe-list :recipes="makeableRecipes.slice(0, $q.screen.lt.sm ? 2 : 4)" />
+    </template>
   </q-page>
 </template>
 
 <script>
+import CocktailService from '@/services/cocktail.service.js'
+import RecipeService from '@/services/recipe.service.js'
+import PumpService from '@/services/pump.service.js'
+import PumpSettingsService from '@/services/pumpsettings.service.js'
+import COrderHistoryItem from '@/components/COrderHistoryItem.vue'
+import CRecipeList from '@/components/CRecipeList.vue'
+import TopButtonArranger from '@/components/TopButtonArranger.vue'
+import { mapGetters } from 'vuex'
+import { mdiAlert } from '@mdi/js'
+
+const QUOTE_COUNT = 16
+// a pump is low below this share of the bottle size of its ingredient
+const LOW_FILLING_LEVEL = 0.2
 
 export default {
   name: 'Dashboard',
+  components: { COrderHistoryItem, CRecipeList, TopButtonArranger },
   data () {
     return {
-      quoteCount: 16
+      quote: this.$t('page.dashboard.quotes.q' + (Math.floor(Math.random() * QUOTE_COUNT) + 1)),
+      makeableRecipes: [],
+      lastOrders: [],
+      today: null,
+      loadCellUncalibrated: false,
+      refilling: new Set()
+    }
+  },
+  created () {
+    this.mdiAlert = mdiAlert
+    RecipeService.getRecipes(1, null, null, 'auto', null, null, null, 'mostOrdered')
+      .then(page => {
+        this.makeableRecipes = page.content
+      })
+    if (this.isAdmin) {
+      PumpSettingsService.getLoadCell().then(loadCell => {
+        this.loadCellUncalibrated = !!loadCell && !loadCell.calibrated
+      })
+    }
+    this.loadOrders()
+  },
+  watch: {
+    // an order has ended
+    hasCocktailProgress (newVal) {
+      if (!newVal) {
+        this.loadOrders()
+      }
+    }
+  },
+  computed: {
+    ...mapGetters({
+      user: 'auth/getUser',
+      isUser: 'auth/isUser',
+      isPumpIngredientEditor: 'auth/isPumpIngredientEditor',
+      isAdmin: 'auth/isAdmin',
+      pumps: 'pumpLayout/getLayout',
+      hasCocktailProgress: 'cocktailProgress/hasCocktailProgress',
+      color: 'appearance/getNormalColors'
+    }),
+    notices () {
+      const notices = []
+      if (this.isPumpIngredientEditor) {
+        for (const pump of this.pumps) {
+          if (pump.currentIngredient && pump.fillingLevelInMl < pump.currentIngredient.bottleSize * LOW_FILLING_LEVEL) {
+            notices.push({
+              key: 'low' + pump.id,
+              color: pump.fillingLevelInMl === 0 ? 'negative' : 'warning',
+              text: this.$t('page.dashboard.notices.' + (pump.fillingLevelInMl === 0 ? 'empty' : 'low'), {
+                pump: pump.printName, ingredient: pump.currentIngredient.name, amount: pump.fillingLevelInMl
+              }),
+              pump
+            })
+          }
+        }
+      }
+      if (this.isAdmin) {
+        for (const pump of this.pumps.filter(x => x.state !== 'READY')) {
+          notices.push({
+            key: 'setup' + pump.id,
+            color: 'negative',
+            text: this.$t('page.dashboard.notices.incomplete', { pump: pump.printName }),
+            label: this.$t('page.dashboard.notices.setup_btn_label'),
+            to: { name: 'editpump', params: { pumpId: pump.id } }
+          })
+        }
+        if (this.loadCellUncalibrated) {
+          notices.push({
+            key: 'loadcell',
+            color: 'warning',
+            text: this.$t('page.dashboard.notices.load_cell'),
+            label: this.$t('page.dashboard.notices.calibrate_btn_label'),
+            to: { name: 'loadcellsettings' }
+          })
+        }
+      }
+      return notices
     }
   },
   methods: {
-    randomQuote () {
-      return this.$t('page.dashboard.quotes.q' + (Math.floor(Math.random() * this.quoteCount) + 1))
+    loadOrders () {
+      if (!this.isUser) {
+        return
+      }
+      // the last three different orders, customisations included
+      CocktailService.getHistory(0, this.user.id).then(history => {
+        const seen = new Set()
+        this.lastOrders = history.content.filter(x => {
+          const key = JSON.stringify([x.recipeId, x.ingredientId, x.glassId, x.orderConfiguration])
+          return (x.recipeId || x.ingredientId) && !seen.has(key) && seen.add(key)
+        }).slice(0, 3)
+      })
+      if (this.isPumpIngredientEditor) {
+        const startOfDay = new Date().setHours(0, 0, 0, 0)
+        CocktailService.getStatistics(startOfDay, Date.now()).then(statistics => {
+          this.today = statistics.finishedOrders === 0
+            ? null
+            : {
+                finishedOrders: statistics.finishedOrders,
+                dispensedMl: statistics.ingredients.filter(x => x.unit === 'ml').reduce((sum, x) => sum + x.amount, 0)
+              }
+        })
+      }
+    },
+    onRefill (pump) {
+      this.refilling.add(pump.id)
+      PumpService.patchPump(pump.id, { type: pump.type, fillingLevelInMl: pump.currentIngredient.bottleSize })
+        .finally(() => this.refilling.delete(pump.id))
     }
   }
 }
 </script>
-
-<style scoped>
-.quote {
-  margin-left: -100%;
-  margin-right: -100%;
-  text-align: center;
-  font-size: large;
-  max-width: 100%;
-}
-</style>

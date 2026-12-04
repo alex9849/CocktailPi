@@ -955,6 +955,23 @@ export default {
       }
     },
     dashboard: {
+      headline: 'Tableau de bord',
+      makeable_headline: 'Prêts à préparer',
+      show_all_btn_label: 'Tout afficher',
+      order_again_headline: 'Commander à nouveau',
+      today: 'Aujourd’hui : {cocktails} · {amount} ml servis',
+      cocktails: '{n} cocktail préparé | {n} cocktails préparés',
+      statistics_btn_label: 'Statistiques',
+      notices: {
+        headline: 'Machine',
+        low: '{pump} : plus que {amount} ml de {ingredient}',
+        empty: '{pump} : {ingredient} est vide',
+        incomplete: '{pump} n’est pas entièrement configurée',
+        load_cell: 'La cellule de pesée n’est pas calibrée',
+        refill_btn_label: 'Remplir',
+        setup_btn_label: 'Configurer',
+        calibrate_btn_label: 'Calibrer'
+      },
       quotes: {
         q1: 'Quelle belle journée pour un cocktail !',
         q2: 'Que la soirée commence... au GIN !',
