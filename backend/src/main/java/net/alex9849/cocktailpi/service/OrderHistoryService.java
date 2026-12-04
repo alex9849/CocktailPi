@@ -59,7 +59,8 @@ public class OrderHistoryService {
     /** During the event mode only of the orders of recipes on the menu, like the history */
     public OrderStatistics getStatistics(long from, long to) {
         Long menuCollectionId = menuCollectionId();
-        return new OrderStatistics(orderHistoryRepository.findDispensedIngredients(menuCollectionId, from, to),
+        return new OrderStatistics(orderHistoryRepository.countFinished(menuCollectionId, from, to),
+                orderHistoryRepository.findDispensedIngredients(menuCollectionId, from, to),
                 orderHistoryRepository.findMostOrderedRecipes(menuCollectionId, from, to, 10));
     }
 
@@ -67,11 +68,11 @@ public class OrderHistoryService {
         return new OrderHistoryEntry.Ref(ingredient.getId(), ingredient.getName());
     }
 
-    /** The orders of all users, during the event mode only those of recipes on the menu */
-    public Page<OrderHistoryEntry> getHistory(int page) {
+    /** The orders of the user (null: of all users), during the event mode only those of recipes on the menu */
+    public Page<OrderHistoryEntry> getHistory(int page, Long userId) {
         Long menuCollectionId = menuCollectionId();
-        return new PageImpl<>(orderHistoryRepository.find(menuCollectionId, PAGE_SIZE, page * PAGE_SIZE),
-                PageRequest.of(page, PAGE_SIZE), orderHistoryRepository.count(menuCollectionId));
+        return new PageImpl<>(orderHistoryRepository.find(menuCollectionId, userId, PAGE_SIZE, page * PAGE_SIZE),
+                PageRequest.of(page, PAGE_SIZE), orderHistoryRepository.count(menuCollectionId, userId));
     }
 
     /** @return the event mode collection if the current request is restricted to it, otherwise null */

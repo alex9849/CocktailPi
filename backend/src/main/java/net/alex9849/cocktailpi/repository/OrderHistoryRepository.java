@@ -89,16 +89,21 @@ public class OrderHistoryRepository extends JdbcDaoSupport {
     private static final String IN_MENU = "(? IS NULL OR oh.recipe_id IN " +
             "(SELECT recipe_id FROM collection_recipes WHERE collection_id = ?))";
 
+    // userId: only the orders of that user, null: of all users
+    private static final String OF_USER = "(? IS NULL OR oh.user_id = ?)";
+
     /** Newest first */
-    public List<OrderHistoryEntry> find(Long menuCollectionId, int limit, int offset) {
+    public List<OrderHistoryEntry> find(Long menuCollectionId, Long userId, int limit, int offset) {
         return getJdbcTemplate().execute((ConnectionCallback<List<OrderHistoryEntry>>) con -> {
             PreparedStatement pstmt = con.prepareStatement("SELECT oh.*, u.username, g.name AS glass_name FROM order_history oh " +
                     "LEFT JOIN users u ON u.id = oh.user_id LEFT JOIN glasses g ON g.id = oh.glass_id " +
-                    "WHERE " + IN_MENU + " ORDER BY oh.ordered_at DESC, oh.id DESC LIMIT ? OFFSET ?");
+                    "WHERE " + IN_MENU + " AND " + OF_USER + " ORDER BY oh.ordered_at DESC, oh.id DESC LIMIT ? OFFSET ?");
             pstmt.setObject(1, menuCollectionId);
             pstmt.setObject(2, menuCollectionId);
-            pstmt.setInt(3, limit);
-            pstmt.setInt(4, offset);
+            pstmt.setObject(3, userId);
+            pstmt.setObject(4, userId);
+            pstmt.setInt(5, limit);
+            pstmt.setInt(6, offset);
             ResultSet rs = pstmt.executeQuery();
             List<OrderHistoryEntry> entries = new ArrayList<>();
             while (rs.next()) {
@@ -128,11 +133,27 @@ public class OrderHistoryRepository extends JdbcDaoSupport {
         });
     }
 
-    public long count(Long menuCollectionId) {
+    public long count(Long menuCollectionId, Long userId) {
         return getJdbcTemplate().execute((ConnectionCallback<Long>) con -> {
-            PreparedStatement pstmt = con.prepareStatement("SELECT count(*) FROM order_history oh WHERE " + IN_MENU);
+            PreparedStatement pstmt = con.prepareStatement("SELECT count(*) FROM order_history oh WHERE " + IN_MENU + " AND " + OF_USER);
             pstmt.setObject(1, menuCollectionId);
             pstmt.setObject(2, menuCollectionId);
+            pstmt.setObject(3, userId);
+            pstmt.setObject(4, userId);
+            ResultSet rs = pstmt.executeQuery();
+            rs.next();
+            return rs.getLong(1);
+        });
+    }
+
+    public long countFinished(Long menuCollectionId, long from, long to) {
+        return getJdbcTemplate().execute((ConnectionCallback<Long>) con -> {
+            PreparedStatement pstmt = con.prepareStatement("SELECT count(*) FROM order_history oh " +
+                    "WHERE state = 'FINISHED' AND ordered_at BETWEEN ? AND ? AND " + IN_MENU);
+            pstmt.setLong(1, from);
+            pstmt.setLong(2, to);
+            pstmt.setObject(3, menuCollectionId);
+            pstmt.setObject(4, menuCollectionId);
             ResultSet rs = pstmt.executeQuery();
             rs.next();
             return rs.getLong(1);

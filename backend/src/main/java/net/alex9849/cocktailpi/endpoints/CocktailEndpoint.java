@@ -39,9 +39,10 @@ public class CocktailEndpoint {
     private OrderHistoryService orderHistoryService;
 
     @RequestMapping(value = "history", method = RequestMethod.GET)
-    public ResponseEntity<?> getOrderHistory(@RequestParam(value = "page", defaultValue = "0") int page) {
+    public ResponseEntity<?> getOrderHistory(@RequestParam(value = "page", defaultValue = "0") int page,
+                                             @RequestParam(value = "userId", required = false) Long userId) {
         // every user sees the orders of all users
-        return ResponseEntity.ok(orderHistoryService.getHistory(Math.max(page, 0)));
+        return ResponseEntity.ok(orderHistoryService.getHistory(Math.max(page, 0), userId));
     }
 
     @RequestMapping(value = "{recipeId}", method = RequestMethod.PUT)
