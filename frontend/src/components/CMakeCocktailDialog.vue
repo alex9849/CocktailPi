@@ -86,7 +86,7 @@
                 :style="{ borderRadius: '8px' }"
                 :label="$t('component.make_cocktail_dialog.queue_btn_label')"
                 :disable="ordering || v.amountToProduce.$invalid"
-                @click="queueDialog = { show: true, name: user.username, saving: false }"
+                @click="onOpenQueueDialog"
               />
               <div
                 v-if="feasibilityReportValid && feasibilityReport.totalPrice != null"
@@ -362,10 +362,16 @@ export default {
           this.ordering = false
         })
     },
+    // without password many guests share the user: their last name instead
+    onOpenQueueDialog () {
+      const name = this.isDefaultUserSession ? localStorage.getItem('orderQueueName') || '' : this.user.username
+      this.queueDialog = { show: true, name, saving: false }
+    },
     onQueue () {
       this.queueDialog.saving = true
       CocktailService.queue(this.recipe.id, this.queueDialog.name, this.getCurrentOrderConfigurationDto(), this.isIngredientRecipe)
         .then(response => {
+          localStorage.setItem('orderQueueName', this.queueDialog.name.trim())
           this.$q.notify({
             type: 'positive',
             message: this.$t('component.make_cocktail_dialog.queue_dialog.queued_msg', { nr: response.data.id })
@@ -382,6 +388,7 @@ export default {
     ...mapGetters({
       user: 'auth/getUser',
       isUser: 'auth/isUser',
+      isDefaultUserSession: 'auth/isDefaultUserSession',
       isUserPumpIngredientEditor: 'auth/isPumpIngredientEditor',
       hasCocktailProgress: 'cocktailProgress/hasCocktailProgress',
       getPumpLayout: 'pumpLayout/getLayout',
