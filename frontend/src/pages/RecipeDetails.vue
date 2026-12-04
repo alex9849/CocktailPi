@@ -51,12 +51,12 @@
           :disable="deleting"
         />
         <q-btn
-          v-if="!isPhone && isUserRole"
+          v-if="!isPhone"
           no-caps
           color="primary"
           text-color="primary"
-          icon="play_arrow"
-          :label="$t('page.recipe_details.produce_btn_label')"
+          :icon="orderBtn.icon"
+          :label="orderBtn.label"
           :disable="deleting"
           @click="showMakeCocktailDialog = true"
         />
@@ -217,15 +217,15 @@
       {{ $t('page.recipe_details.owner', { name: recipe.ownerName, date: new Date(recipe.lastUpdate).toLocaleDateString() }) }}
     </div>
     <!-- phones: "Make cocktail" stays reachable at the bottom of the screen -->
-    <div v-if="isPhone && isUserRole" class="q-mt-sm q-pb-sm" style="position: sticky; bottom: 0">
+    <div v-if="isPhone" class="q-mt-sm q-pb-sm" style="position: sticky; bottom: 0">
       <q-btn
         no-caps
         size="lg"
         color="primary"
         text-color="primary"
-        icon="play_arrow"
+        :icon="orderBtn.icon"
         class="full-width"
-        :label="$t('page.recipe_details.produce_btn_label')"
+        :label="orderBtn.label"
         :disable="deleting"
         @click="showMakeCocktailDialog = true"
       />
@@ -257,7 +257,7 @@ import CQuestion from '../components/CQuestion.vue'
 import { mapGetters } from 'vuex'
 import CMakeCocktailDialog from '../components/CMakeCocktailDialog.vue'
 import CRecipeCollectionsButton from '../components/CRecipeCollectionsButton.vue'
-import { mdiCheckBold, mdiClose, mdiHandBackRight } from '@mdi/js'
+import { mdiCheckBold, mdiClose, mdiHandBackRight, mdiTrayPlus } from '@mdi/js'
 
 // the colors of the ingredient chips on the recipe cards
 const STATUS = {
@@ -364,6 +364,12 @@ export default {
       color: 'appearance/getNormalColors',
       isEventModeRestricted: 'common/isEventModeRestricted'
     }),
+    // catalog users can't order, but queue an order in the same dialog
+    orderBtn () {
+      return this.isUserRole
+        ? { icon: 'play_arrow', label: this.$t('page.recipe_details.produce_btn_label') }
+        : { icon: mdiTrayPlus, label: this.$t('component.make_cocktail_dialog.queue_btn_label') }
+    },
     canEdit () {
       return this.isAdminRole || (this.user?.id === this.recipe.ownerId && this.isRecipeCreatorRole)
     },

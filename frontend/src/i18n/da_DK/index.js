@@ -1020,10 +1020,25 @@ export default {
       alc_content: '{nr}% alkoholindhold',
       alc_content_range: '{min} - {max}% alkoholindhold'
     },
+    order_queue: {
+      btn_label: 'Kø',
+      headline: 'Bestillingskø',
+      close_btn_label: 'Luk',
+      pick_hint: 'Tryk på en bestilling for at lave den.',
+      delete_btn_label: 'Fjern #{nr}',
+      empty: 'Ingen bestillinger i køen.'
+    },
     make_cocktail_dialog: {
       previous_cocktail_finishing_msg: 'Den forrige cocktail er ved at blive afsluttet. Prøv igen om et par sekunder.',
       headline: 'Bestil Cocktail',
       order_btn_label: 'Lav cocktail · {nr} ml',
+      queue_btn_label: 'Sæt i kø',
+      queue_dialog: {
+        headline: 'Sæt i kø',
+        name_label: 'Dit navn',
+        name_hint: 'Vises i køen ved maskinen',
+        queued_msg: 'Sat i kø som #{nr}. Vælg den i køen ved maskinen.'
+      },
       price_value: 'Pris: {price}',
       close_btn_label: 'Luk',
       ingredients_headline: 'Ingredienser',

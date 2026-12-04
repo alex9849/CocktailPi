@@ -51,7 +51,7 @@
             />
             <div class="od-order" :class="surface.class">
               <div
-                v-if="blockedHint"
+                v-if="isUser && blockedHint"
                 class="row no-wrap items-center q-mb-sm"
                 :class="large ? 'text-body1' : 'text-body2'"
               >
@@ -59,6 +59,7 @@
                 {{ blockedHint }}
               </div>
               <q-btn
+                v-if="isUser"
                 class="full-width"
                 unelevated
                 no-caps
@@ -70,6 +71,21 @@
                 :disable="!cocktailOrderable"
                 :loading="ordering"
                 @click="onMakeCocktail"
+              />
+              <!-- catalog users can only queue: then it's the main button -->
+              <q-btn
+                v-if="!queueEntryId"
+                class="full-width"
+                :class="{ 'q-mt-sm': isUser }"
+                unelevated
+                no-caps
+                color="info"
+                :size="isUser ? 'md' : (large ? 'xl' : 'lg')"
+                :icon="mdiTrayPlus"
+                :style="{ borderRadius: '8px' }"
+                :label="$t('component.make_cocktail_dialog.queue_btn_label')"
+                :disable="ordering || v.amountToProduce.$invalid"
+                @click="queueDialog = { show: true, name: user.username, saving: false }"
               />
               <div
                 v-if="feasibilityReportValid && feasibilityReport.totalPrice != null"
@@ -120,13 +136,32 @@
         </div>
       </div>
     </q-card>
+    <c-edit-dialog
+      v-model:show="queueDialog.show"
+      :title="$t('component.make_cocktail_dialog.queue_dialog.headline')"
+      :save-btn-label="$t('component.make_cocktail_dialog.queue_btn_label')"
+      :saving="queueDialog.saving"
+      :valid="!!queueDialog.name.trim()"
+      @clickSave="onQueue"
+    >
+      <q-input
+        v-model="queueDialog.name"
+        outlined
+        autofocus
+        maxlength="30"
+        :dark="normalColors.cardBodyDark"
+        :disable="queueDialog.saving"
+        :label="$t('component.make_cocktail_dialog.queue_dialog.name_label')"
+        :hint="$t('component.make_cocktail_dialog.queue_dialog.name_hint')"
+      />
+    </c-edit-dialog>
   </q-dialog>
 </template>
 
 <script>
 import CocktailService from '../services/cocktail.service.js'
 import { mapGetters } from 'vuex'
-import { mdiAlertCircle, mdiClose, mdiPlay } from '@mdi/js'
+import { mdiAlertCircle, mdiClose, mdiPlay, mdiTrayPlus } from '@mdi/js'
 import { maxValue, minValue, required } from '@vuelidate/validators'
 import useVuelidate from '@vuelidate/core'
 import cocktailPlaceholder from '@/assets/cocktail-solid.png'
@@ -135,6 +170,7 @@ import CMakeCocktailDialogAmountToProduce from '@/components/CMakeCocktailDialog
 import CMakeCocktailDialogIngredients from '@/components/CMakeCocktailDialogIngredients.vue'
 import CMakeCocktailDialogRecipeCustomiser from '@/components/CMakeCocktailDialogRecipeCustomiser.vue'
 import CMakeCocktailDialogPumpEditor from '@/components/CMakeCocktailDialogPumpEditor.vue'
+import CEditDialog from '@/components/CEditDialog.vue'
 
 /** `simple`: opened from the simple view (kiosk), uses its colours. */
 export default {
@@ -143,7 +179,8 @@ export default {
     CMakeCocktailDialogAmountToProduce,
     CMakeCocktailDialogIngredients,
     CMakeCocktailDialogRecipeCustomiser,
-    CMakeCocktailDialogPumpEditor
+    CMakeCocktailDialogPumpEditor,
+    CEditDialog
   },
   props: {
     show: {
@@ -161,6 +198,11 @@ export default {
     // pre-fills the dialog (order history): { amountOrderedInMl, glassId, boost, additionalIngredients, ingredientGroupReplacements }
     initialOrder: {
       type: Object,
+      required: false
+    },
+    // the queued order that gets made: it leaves the queue when the production starts
+    queueEntryId: {
+      type: Number,
       required: false
     }
   },
@@ -182,6 +224,7 @@ export default {
       },
       checkingFeasibility: true,
       ordering: false,
+      queueDialog: { show: false, name: '', saving: false },
       customisations: {
         boost: 100,
         additionalIngredients: []
@@ -194,7 +237,8 @@ export default {
       v: useVuelidate(),
       mdiAlertCircle,
       mdiClose,
-      mdiPlay
+      mdiPlay,
+      mdiTrayPlus
     }
   },
   mounted () {
@@ -295,7 +339,7 @@ export default {
     },
     onMakeCocktail () {
       this.ordering = true
-      CocktailService.order(this.recipe.id, this.getCurrentOrderConfigurationDto(), this.isIngredientRecipe)
+      CocktailService.order(this.recipe.id, this.getCurrentOrderConfigurationDto(), this.isIngredientRecipe, this.queueEntryId)
         .then(() => {
           this.$emit('postOrder')
         })
@@ -314,10 +358,27 @@ export default {
         .finally(() => {
           this.ordering = false
         })
+    },
+    onQueue () {
+      this.queueDialog.saving = true
+      CocktailService.queue(this.recipe.id, this.queueDialog.name, this.getCurrentOrderConfigurationDto(), this.isIngredientRecipe)
+        .then(response => {
+          this.$q.notify({
+            type: 'positive',
+            message: this.$t('component.make_cocktail_dialog.queue_dialog.queued_msg', { nr: response.data.id })
+          })
+          this.queueDialog.show = false
+          this.$emit('update:show', false)
+        })
+        .finally(() => {
+          this.queueDialog.saving = false
+        })
     }
   },
   computed: {
     ...mapGetters({
+      user: 'auth/getUser',
+      isUser: 'auth/isUser',
       isUserPumpIngredientEditor: 'auth/isPumpIngredientEditor',
       hasCocktailProgress: 'cocktailProgress/hasCocktailProgress',
       getPumpLayout: 'pumpLayout/getLayout',

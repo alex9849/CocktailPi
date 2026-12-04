@@ -1033,10 +1033,25 @@ export default {
       alc_content: '{nr}% Alkoholgehalt',
       alc_content_range: '{min} - {max}% Alkoholgehalt'
     },
+    order_queue: {
+      btn_label: 'Warteschlange',
+      headline: 'Bestell-Warteschlange',
+      close_btn_label: 'Schließen',
+      pick_hint: 'Tippen Sie auf eine Bestellung, um sie herzustellen.',
+      delete_btn_label: '#{nr} entfernen',
+      empty: 'Keine Bestellungen in der Warteschlange.'
+    },
     make_cocktail_dialog: {
       previous_cocktail_finishing_msg: 'Der vorherige Cocktail wird noch abgeschlossen. Bitte versuchen Sie es in ein paar Sekunden erneut.',
       headline: 'Cocktail bestellen',
       order_btn_label: 'Cocktail herstellen · {nr} ml',
+      queue_btn_label: 'Zur Warteschlange',
+      queue_dialog: {
+        headline: 'Zur Warteschlange hinzufügen',
+        name_label: 'Ihr Name',
+        name_hint: 'Wird in der Warteschlange an der Maschine angezeigt',
+        queued_msg: 'Als #{nr} eingereiht. Wählen Sie die Bestellung an der Maschine aus der Warteschlange.'
+      },
       price_value: 'Kosten: {price}',
       close_btn_label: 'Schließen',
       ingredients_headline: 'Zutaten',

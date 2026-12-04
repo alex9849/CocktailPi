@@ -28,6 +28,7 @@
       >
         <q-tooltip>{{ $t('header.event_mode_tooltip', { name: eventMode.collectionName }) }}</q-tooltip>
       </q-chip>
+      <c-order-queue-button flat dense class="q-px-sm" />
       <div>
         <q-btn-dropdown
           size="md"
@@ -125,11 +126,12 @@
 import { mapGetters, mapMutations } from 'vuex'
 import { mdiAccountBox, mdiReload, mdiAlert, mdiPower, mdiGlassCocktail, mdiAccountSwitchOutline, mdiPartyPopper, mdiAccessPoint } from '@mdi/js'
 import CLoginCard from '@/components/CLoginCard.vue'
+import COrderQueueButton from '@/components/COrderQueueButton.vue'
 import { logback } from '@/mixins/logback.js'
 
 export default {
   name: 'AppHeader',
-  components: { CLoginCard },
+  components: { CLoginCard, COrderQueueButton },
   mixins: [logback],
   data: () => {
     return {

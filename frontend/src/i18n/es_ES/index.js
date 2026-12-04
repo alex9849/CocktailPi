@@ -1086,10 +1086,25 @@ export default {
       alc_content: '{nr}% de graduación',
       alc_content_range: '{min} - {max}% de graduación'
     },
+    order_queue: {
+      btn_label: 'Cola',
+      headline: 'Cola de pedidos',
+      close_btn_label: 'Cerrar',
+      pick_hint: 'Toca un pedido para prepararlo.',
+      delete_btn_label: 'Quitar #{nr}',
+      empty: 'No hay pedidos en la cola.'
+    },
     make_cocktail_dialog: {
       previous_cocktail_finishing_msg: 'El cóctel anterior aún se está terminando. Inténtalo de nuevo en unos segundos.',
       headline: 'Pedir cóctel',
       order_btn_label: 'Preparar cóctel · {nr} ml',
+      queue_btn_label: 'Añadir a la cola',
+      queue_dialog: {
+        headline: 'Añadir a la cola',
+        name_label: 'Tu nombre',
+        name_hint: 'Se muestra en la cola de la máquina',
+        queued_msg: 'En cola como #{nr}. Elígelo en la cola de la máquina.'
+      },
       price_value: 'Coste: {price}',
       close_btn_label: 'Cerrar',
       ingredients_headline: 'Ingredientes',

@@ -143,16 +143,14 @@ test.describe('as a plain user', () => {
 test.describe('as a catalog user', () => {
   test.use({ loginAs: CATALOG })
 
-  test('the recipe is shown without order, collection and edit actions', async ({ page }) => {
+  test('the recipe is shown without order, collection and edit actions, but can be queued', async ({ page }) => {
     await page.goto(`/recipe/${s.readyId}`)
     await expect(status(page)).toHaveText('Ready')
     await expect(chips(page)).toHaveText([s.adminCollection])
     await expect(page.getByRole('button', { name: 'Make cocktail' })).toHaveCount(0)
     await expect(collectionsButton(page)).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Edit' })).toHaveCount(0)
-
-    await page.goto(`/recipe/${s.readyId}/order`)
-    await expect(page).toHaveURL(/\/access-denied$/)
+    await expect(page.getByRole('button', { name: 'Add to queue' })).toBeVisible()
   })
 })
 

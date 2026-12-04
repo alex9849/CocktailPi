@@ -42,7 +42,8 @@
             />
           </div>
         </div>
-        <div class="col-shrink row justify-end">
+        <div class="col-shrink row justify-end items-center q-gutter-sm">
+          <c-order-queue-button simple dense class="q-px-sm bg-sv-navigation text-sv-navigation" />
           <q-btn round flat class="bg-sv-navigation text-sv-navigation"
                  dense icon="keyboard_arrow_down"
                  @click="showFooter = false"
@@ -67,9 +68,11 @@
 <script>
 import { mdiPiggyBank } from '@mdi/js'
 import { mapGetters, mapMutations } from 'vuex'
+import COrderQueueButton from '@/components/COrderQueueButton.vue'
 
 export default {
   name: 'SimpleFooter',
+  components: { COrderQueueButton },
   data () {
     return {
       showFooter: true

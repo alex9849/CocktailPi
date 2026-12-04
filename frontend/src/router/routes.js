@@ -121,8 +121,8 @@ const routes = [
           }, {
             path: 'recipe/:id/order',
             component: () => import('@/pages/RecipeDetails.vue'),
-            name: 'recipeorder',
-            meta: { reqLevel: Role.USER }
+            // catalog users queue the order
+            name: 'recipeorder'
           }, {
             path: 'recipe/:id/edit',
             component: () => import('@/pages/RecipeEdit.vue'),

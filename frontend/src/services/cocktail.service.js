@@ -4,9 +4,11 @@ import JsUtils from '@/services/JsUtils.js'
 const API_PATH = 'api/cocktail/'
 
 class CocktailService {
-  order (recipeId, orderConfig, isIngredient = false) {
+  // queueEntryId: the queued order that is made, it leaves the queue
+  order (recipeId, orderConfig, isIngredient = false, queueEntryId = null) {
     let params = {
-      isIngredient
+      isIngredient,
+      queueEntryId
     }
     params = JsUtils.cleanObject(params)
     // errors are shown by the caller (CMakeCocktailDialog), which explains a machine that is still busy
@@ -20,6 +22,15 @@ class CocktailService {
     params = JsUtils.cleanObject(params)
     return axios.put(API_PATH + String(recipeId) + '/feasibility', orderConfig, { params })
       .then(response => response.data)
+  }
+
+  queue (recipeId, name, orderConfig, isIngredient = false) {
+    return axios.post(API_PATH + 'queue/' + String(recipeId), { name, orderConfiguration: orderConfig },
+      { params: JsUtils.cleanObject({ isIngredient }) })
+  }
+
+  deleteQueueEntry (id) {
+    return axios.delete(API_PATH + 'queue/' + String(id))
   }
 
   getHistory (page) {

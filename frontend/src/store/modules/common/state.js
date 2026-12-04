@@ -30,6 +30,8 @@ export default function () {
     wifiStatus: null,
     wifiKnown: null,
     // the hotspot screen (how to join it) is open; opened from the user menu or when the hotspot starts
-    hotspotInfoOpen: false
+    hotspotInfoOpen: false,
+    // the queued orders, oldest first: pushed over the WebSocket
+    orderQueue: []
   }
 }

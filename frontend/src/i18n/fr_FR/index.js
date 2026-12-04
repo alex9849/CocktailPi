@@ -1086,10 +1086,25 @@ export default {
       alc_content: '{nr} % d’alcool',
       alc_content_range: '{min} - {max} % d’alcool'
     },
+    order_queue: {
+      btn_label: 'File d’attente',
+      headline: 'File d’attente',
+      close_btn_label: 'Fermer',
+      pick_hint: 'Touchez une commande pour la préparer.',
+      delete_btn_label: 'Retirer #{nr}',
+      empty: 'Aucune commande en attente.'
+    },
     make_cocktail_dialog: {
       previous_cocktail_finishing_msg: 'Le cocktail précédent n’est pas encore terminé. Réessayez dans quelques secondes.',
       headline: 'Commander un cocktail',
       order_btn_label: 'Préparer · {nr} ml',
+      queue_btn_label: 'Mettre en file',
+      queue_dialog: {
+        headline: 'Mettre en file d’attente',
+        name_label: 'Votre nom',
+        name_hint: 'Affiché dans la file d’attente de la machine',
+        queued_msg: 'En file sous le n° #{nr}. Choisissez-le dans la file d’attente de la machine.'
+      },
       price_value: 'Coût : {price}',
       close_btn_label: 'Fermer',
       ingredients_headline: 'Ingrédients',

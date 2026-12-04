@@ -1086,10 +1086,25 @@ export default {
       alc_content: '{nr}% alcohol content',
       alc_content_range: '{min} - {max}% alcohol content'
     },
+    order_queue: {
+      btn_label: 'Queue',
+      headline: 'Order queue',
+      close_btn_label: 'Close',
+      pick_hint: 'Tap an order to make it.',
+      delete_btn_label: 'Remove #{nr}',
+      empty: 'No orders in the queue.'
+    },
     make_cocktail_dialog: {
       previous_cocktail_finishing_msg: 'The previous cocktail is still finishing. Please try again in a few seconds.',
       headline: 'Order Cocktail',
       order_btn_label: 'Make cocktail · {nr} ml',
+      queue_btn_label: 'Add to queue',
+      queue_dialog: {
+        headline: 'Add to queue',
+        name_label: 'Your name',
+        name_hint: 'Shown in the queue at the machine',
+        queued_msg: 'Queued as #{nr}. Pick it from the queue at the machine.'
+      },
       price_value: 'Costs: {price}',
       close_btn_label: 'Close',
       ingredients_headline: 'Ingredients',
