@@ -20,7 +20,7 @@
         <template v-if="!twoColumns">
           <q-img :src="imageUrl" :ratio="1" no-spinner class="rounded-borders" style="width: 44px" />
           <div class="col" style="min-width: 0">
-            <div class="text-caption" style="line-height: 1.2">{{ $t('component.make_cocktail_dialog.headline') }}</div>
+            <div class="text-caption" style="line-height: 1.2">{{ headline }}</div>
             <div class="text-h6 ellipsis" style="line-height: 1.3">{{ recipe.name }}</div>
           </div>
         </template>
@@ -72,9 +72,9 @@
                 :loading="ordering"
                 @click="onMakeCocktail"
               />
-              <!-- catalog users can only queue: then it's the main button -->
+              <!-- catalog users can only queue: then it's the main button. The machine itself doesn't queue. -->
               <q-btn
-                v-if="!queueEntryId"
+                v-if="!queueEntry && !simple"
                 class="full-width"
                 :class="{ 'q-mt-sm': isUser }"
                 unelevated
@@ -99,7 +99,7 @@
           </div>
           <div class="col" style="min-width: 0">
             <div v-if="twoColumns" style="margin-bottom: 12px">
-              <div :class="large ? 'text-subtitle1' : 'text-caption'" style="line-height: 1.2">{{ $t('component.make_cocktail_dialog.headline') }}</div>
+              <div :class="large ? 'text-subtitle1' : 'text-caption'" style="line-height: 1.2">{{ headline }}</div>
               <div :class="large ? 'text-h4' : 'text-h5'" style="line-height: 1.25; overflow-wrap: anywhere">{{ recipe.name }}</div>
             </div>
             <div :class="{ 'disabled no-pointer-events': ordering }">
@@ -204,8 +204,8 @@ export default {
       required: false
     },
     // the queued order that gets made: it leaves the queue when the production starts
-    queueEntryId: {
-      type: Number,
+    queueEntry: {
+      type: Object,
       required: false
     }
   },
@@ -342,7 +342,7 @@ export default {
     },
     onMakeCocktail () {
       this.ordering = true
-      CocktailService.order(this.recipe.id, this.getCurrentOrderConfigurationDto(), this.isIngredientRecipe, this.queueEntryId)
+      CocktailService.order(this.recipe.id, this.getCurrentOrderConfigurationDto(), this.isIngredientRecipe, this.queueEntry?.id)
         .then(() => {
           this.$emit('postOrder')
         })
@@ -388,6 +388,11 @@ export default {
       normalColors: 'appearance/getNormalColors',
       svColors: 'appearance/getSvColors'
     }),
+    headline () {
+      return this.queueEntry
+        ? '#' + this.queueEntry.id + ' ' + this.queueEntry.name
+        : this.$t('component.make_cocktail_dialog.headline')
+    },
     twoColumns () {
       return this.$q.screen.width >= 700
     },

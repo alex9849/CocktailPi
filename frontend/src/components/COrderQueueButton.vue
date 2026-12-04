@@ -72,7 +72,7 @@
     v-model:show="make.show"
     :recipe="make.recipe"
     :initial-order="make.order"
-    :queue-entry-id="make.entryId"
+    :queue-entry="make.entry"
     :simple="simple"
     @postOrder="onPostOrder"
   />
@@ -102,7 +102,7 @@ export default {
       show: false,
       loadingId: null,
       deletingId: null,
-      make: { show: false, recipe: null, order: null, entryId: null }
+      make: { show: false, recipe: null, order: null, entry: null }
     }
   },
   setup () {
@@ -111,7 +111,7 @@ export default {
   watch: {
     // made or removed elsewhere meanwhile; while ordering it leaves the queue because of this order
     queue (queue) {
-      if (this.make.show && !this.$refs.makeDialog?.ordering && !queue.some(x => x.id === this.make.entryId)) {
+      if (this.make.show && !this.$refs.makeDialog?.ordering && !queue.some(x => x.id === this.make.entry.id)) {
         this.make.show = false
       }
     }
@@ -125,7 +125,7 @@ export default {
             show: true,
             recipe,
             order: { ...entry.orderConfiguration, glassId: entry.glassId },
-            entryId: entry.id
+            entry
           }
         }).finally(() => {
           this.loadingId = null
