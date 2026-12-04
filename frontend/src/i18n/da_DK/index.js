@@ -559,6 +559,8 @@ export default {
         cocktail_production_label: 'Cocktailproduktion',
         glass_detection_label: 'Tjek om der står et glas i udleveringsområdet',
         glass_matching_label: 'Genkend glastypen ud fra den målte vægt',
+        learn_flow_rates_label: 'Finjustér pumpernes kalibrering ved at veje under udskænkning',
+        empty_container_detection_label: 'Sæt på pause, når glasset holder op med at blive fyldt (beholder tom)',
         save_and_return_btn_label: 'Gem og tilbage',
         update_success_message: 'Vejecelle opdateret'
       },
@@ -733,6 +735,8 @@ export default {
         handle: 'Kalibrer',
         headline: 'Kalibrer din pumpe',
         tube_capacity_label: 'Slangekapacitet (i mL)',
+        tube_capacity_measure_btn_label: 'Mål en tom slange med vejecellen',
+        tube_capacity_measure_failed: 'Der kom ingen væske i glasset',
         tube_capacity_desc: 'Slangekapaciteten angiver mængden af væske, der er nødvendig for at fylde slangen, som forbinder væskebeholderen med uddelerdelen i din cocktailmaskine. Denne oplysning bruges til præcist at fylde slangerne med væske, før der fremstilles en ny drink. Funktionen anvendes også til at tømme slangerne - det vil sige at pumpe væsken tilbage i beholderen - især hvis maskinen ikke har været i brug i længere tid.',
         power_consumption_label: 'Strømforbrug (in mW)',
         power_consumption_desc: 'Hvor meget strøm har denne pumpe brug for? CocktailPi kører kun så mange pumper samtidig, som strømforsyningsenheden kan levere på samme tid. Denne parameter har kun betydning, hvis funktionen \'Strømgrænse\' er aktiveret!',
@@ -1326,6 +1330,7 @@ export default {
         unknown_run_metric: 'Ukendt enhed'
       },
       true_liquid_pumped_field: 'Faktisk mL pumpet',
+      weighed_hint: 'Vejet af vejecellen',
       apply_per_cl_metric_value_btn_label: 'Anvend',
       run_btn_label: 'Kør',
       stop_btn_label: 'Stop',
@@ -1454,6 +1459,7 @@ export default {
         running: 'Cocktailen bliver fremstillet',
         manual_ingredient_add: 'Tilføj manuelt',
         manual_action_required: 'Handling påkrævet',
+        container_empty: 'Beholder tom?',
         finished: 'Cocktailen er klar',
         cancelled: 'Fremstilling annulleret',
         error: 'Fremstilling mislykkedes'
@@ -1467,6 +1473,7 @@ export default {
       cancel_btn_label: 'Annuller',
       continue_btn_label: 'Fortsæt',
       tare_btn_label: 'Tarér',
+      container_empty_label: 'Glasset bliver ikke længere fyldt. Fyld op, og fortsæt',
       automatic_label: 'Tilføjes automatisk',
       manual_label: 'Tilføj manuelt',
       instruction_label: 'Vejledning',

@@ -583,6 +583,8 @@ export default {
         cocktail_production_label: 'Préparation des cocktails',
         glass_detection_label: 'Vérifier la présence d’un verre dans la zone de service',
         glass_matching_label: 'Reconnaître le type de verre grâce au poids mesuré',
+        learn_flow_rates_label: 'Affiner l\'étalonnage des pompes en pesant pendant le service',
+        empty_container_detection_label: 'Mettre en pause quand le verre ne se remplit plus (récipient vide)',
         save_and_return_btn_label: 'Enregistrer et revenir',
         update_success_message: 'Capteur de poids mis à jour'
       },
@@ -767,6 +769,8 @@ export default {
         handle: 'Étalonner',
         headline: 'Étalonnez votre pompe',
         tube_capacity_label: 'Volume du tuyau (en ml)',
+        tube_capacity_measure_btn_label: 'Mesurer un tuyau vide avec le capteur de poids',
+        tube_capacity_measure_failed: 'Aucun liquide n\'est arrivé dans le verre',
         tube_capacity_desc: 'Le volume du tuyau correspond à la quantité de liquide nécessaire pour remplir le tuyau qui relie ' +
           'le récipient à la sortie de votre machine à cocktails. Cette valeur sert à ' +
           'remplir précisément vos tuyaux avant de préparer une nouvelle boisson. ' +
@@ -1392,6 +1396,7 @@ export default {
         unknown_run_metric: 'Mesure inconnue'
       },
       true_liquid_pumped_field: 'ml réellement pompés',
+      weighed_hint: 'Pesé par le capteur de poids',
       apply_per_cl_metric_value_btn_label: 'Appliquer',
       run_btn_label: 'Lancer',
       stop_btn_label: 'Arrêter',
@@ -1541,6 +1546,7 @@ export default {
         running: 'Cocktail en préparation',
         manual_ingredient_add: 'À ajouter à la main',
         manual_action_required: 'Action requise',
+        container_empty: 'Récipient vide ?',
         finished: 'Cocktail prêt',
         cancelled: 'Préparation annulée',
         error: 'Échec de la préparation'
@@ -1554,6 +1560,7 @@ export default {
       cancel_btn_label: 'Annuler',
       continue_btn_label: 'Continuer',
       tare_btn_label: 'Tarer',
+      container_empty_label: 'Le verre ne se remplit plus. Remplissez, puis continuez',
       automatic_label: 'Ajouté automatiquement',
       manual_label: 'À ajouter à la main',
       instruction_label: 'Instruction',

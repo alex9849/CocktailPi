@@ -583,6 +583,8 @@ export default {
         cocktail_production_label: 'Preparación de cócteles',
         glass_detection_label: 'Comprobar si hay un vaso en la zona de servido',
         glass_matching_label: 'Detectar el tipo de vaso por el peso medido',
+        learn_flow_rates_label: 'Ajustar la calibración de las bombas pesando al servir',
+        empty_container_detection_label: 'Pausar cuando el vaso deja de llenarse (recipiente vacío)',
         save_and_return_btn_label: 'Guardar y volver',
         update_success_message: 'Célula de carga actualizada'
       },
@@ -767,6 +769,8 @@ export default {
         handle: 'Calibrar',
         headline: 'Calibra tu bomba',
         tube_capacity_label: 'Capacidad del tubo (en ml)',
+        tube_capacity_measure_btn_label: 'Medir un tubo vacío con la célula de carga',
+        tube_capacity_measure_failed: 'No llegó líquido al vaso',
         tube_capacity_desc: 'La capacidad del tubo indica cuánto líquido hace falta para llenar el tubo que une ' +
           'el recipiente del líquido con la salida de tu máquina de cócteles. Este valor se usa para ' +
           'llenar con precisión los tubos de líquido antes de preparar una bebida nueva. ' +
@@ -1392,6 +1396,7 @@ export default {
         unknown_run_metric: 'Métrica desconocida'
       },
       true_liquid_pumped_field: 'Ml bombeados reales',
+      weighed_hint: 'Pesado por la célula de carga',
       apply_per_cl_metric_value_btn_label: 'Aplicar',
       run_btn_label: 'Iniciar',
       stop_btn_label: 'Parar',
@@ -1541,6 +1546,7 @@ export default {
         running: 'Preparando el cóctel',
         manual_ingredient_add: 'Añadir a mano',
         manual_action_required: 'Acción necesaria',
+        container_empty: '¿Recipiente vacío?',
         finished: 'El cóctel está listo',
         cancelled: 'Preparación cancelada',
         error: 'Preparación fallida'
@@ -1554,6 +1560,7 @@ export default {
       cancel_btn_label: 'Cancelar',
       continue_btn_label: 'Continuar',
       tare_btn_label: 'Tarar',
+      container_empty_label: 'El vaso dejó de llenarse. Rellena y continúa',
       automatic_label: 'Añadido automáticamente',
       manual_label: 'Añadir a mano',
       instruction_label: 'Instrucción',

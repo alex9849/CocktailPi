@@ -37,7 +37,9 @@ class PumpSettingsService {
         dtPin: pinDtoMapper.toPinSelectDto(loadcellSettings.dtPin),
         dispensingArea: {
           checkGlassPlaced: loadcellSettings.dispensingArea.checkGlassPlaced,
-          matchGlass: loadcellSettings.dispensingArea.matchGlass
+          matchGlass: loadcellSettings.dispensingArea.matchGlass,
+          detectEmptyContainers: loadcellSettings.dispensingArea.detectEmptyContainers,
+          learnFlowRates: loadcellSettings.dispensingArea.learnFlowRates
         }
       }
     }

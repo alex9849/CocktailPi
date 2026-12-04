@@ -61,7 +61,7 @@ export default {
       if (this.cocktailProgress.state === 'CANCELLED' || this.cocktailProgress.state === 'ERROR') {
         return 'red'
       }
-      if (this.cocktailProgress.state === 'MANUAL_ACTION_REQUIRED' || this.cocktailProgress.state === 'MANUAL_INGREDIENT_ADD') {
+      if (['MANUAL_ACTION_REQUIRED', 'MANUAL_INGREDIENT_ADD', 'CONTAINER_EMPTY'].includes(this.cocktailProgress.state)) {
         return 'warning'
       }
       return 'green'
@@ -79,7 +79,7 @@ export default {
       if (this.cocktailProgress.state === 'ERROR') {
         return this.$t('component.cocktail_progress_bar.error')
       }
-      if (this.cocktailProgress.state === 'MANUAL_ACTION_REQUIRED' || this.cocktailProgress.state === 'MANUAL_INGREDIENT_ADD') {
+      if (['MANUAL_ACTION_REQUIRED', 'MANUAL_INGREDIENT_ADD', 'CONTAINER_EMPTY'].includes(this.cocktailProgress.state)) {
         return this.$t('component.cocktail_progress_bar.manual_action', { progress: this.cocktailProgress.progress })
       }
       return this.cocktailProgress.progress + '%'

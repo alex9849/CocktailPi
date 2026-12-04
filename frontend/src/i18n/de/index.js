@@ -583,6 +583,8 @@ export default {
         cocktail_production_label: 'Cocktailproduktion',
         glass_detection_label: 'Prüfe ob sich ein Glas im Ausgabebereich befindet',
         glass_matching_label: 'Gemessenes Gewicht nutzen um Glastyp zu identifizieren',
+        learn_flow_rates_label: 'Kalibrierung der Pumpen beim Ausschenken per Wiegen nachjustieren',
+        empty_container_detection_label: 'Pausieren, wenn sich das Glas nicht mehr füllt (Behälter leer)',
         save_btn_label: 'Speichern',
         save_and_return_btn_label: 'Speichern & Zurück',
         update_success_message: 'Wägezelle gespeichert'
@@ -759,6 +761,8 @@ export default {
         handle: 'Kalibrierung',
         headline: 'Kalibrieren Sie Ihre Pumpe',
         tube_capacity_label: 'Schlauchkapazität (in ml)',
+        tube_capacity_measure_btn_label: 'Leeren Schlauch mit der Wägezelle messen',
+        tube_capacity_measure_failed: 'Im Glas ist keine Flüssigkeit angekommen',
         tube_capacity_desc: 'Die Schlauchkapazität bestimmt, wie viel Flüssigkeit benötigt wird, um den Schlauch, der den Flüssigkeitsbehälter mit dem Ausgabeteil Ihrer Cocktailmaschine verbindet, zu füllen. Diese Metrik wird verwendet, um die Schläuche mit Flüssigkeit zu füllen, bevor tatsächlich ein neuer Drink hergestellt wird. Sie wird auch verwendet, um die Schläuche zu entleeren (die Flüssigkeit zurück in den Behälter zu pumpen), wenn die Maschine längere Zeit nicht benutzt wurde.',
         power_consumption_label: 'Stromverbrauch (in mW)',
         power_consumption_desc: 'Wie viel Leistung benötigt diese Pumpe? CocktailPi lässt, nur so viele Pumpen gleichzeitig laufen, wie das Netzteil gleichzeitig versorgen kann. Dieser Parameter hat nur dann einen Effekt, wenn das \'Leistungsbegrenzungs\'-Feature aktiviert wurde!',
@@ -1339,6 +1343,7 @@ export default {
         unknown_run_metric: 'Unbekannte Metrik'
       },
       true_liquid_pumped_field: 'Tatsächlich gepumpte ml',
+      weighed_hint: 'Von der Wägezelle gewogen',
       apply_per_cl_metric_value_btn_label: 'Anwenden',
       run_btn_label: 'Start',
       stop_btn_label: 'Stop',
@@ -1469,6 +1474,7 @@ export default {
         running: 'Cocktail wird zubereitet',
         manual_ingredient_add: 'Von Hand hinzufügen',
         manual_action_required: 'Aktion nötig',
+        container_empty: 'Behälter leer?',
         finished: 'Cocktail ist fertig',
         cancelled: 'Herstellung abgebrochen',
         error: 'Herstellung fehlgeschlagen'
@@ -1482,6 +1488,7 @@ export default {
       cancel_btn_label: 'Abbrechen',
       continue_btn_label: 'Fortsetzen',
       tare_btn_label: 'Tarieren',
+      container_empty_label: 'Das Glas füllt sich nicht mehr. Nachfüllen, dann fortfahren',
       automatic_label: 'Wird automatisch hinzugefügt',
       manual_label: 'Von Hand hinzufügen',
       instruction_label: 'Anleitung',

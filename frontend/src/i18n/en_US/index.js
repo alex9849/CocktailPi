@@ -583,6 +583,8 @@ export default {
         cocktail_production_label: 'Cocktail production',
         glass_detection_label: 'Check if glass placed in dispensing area',
         glass_matching_label: 'Use measured weight to detect glass type',
+        learn_flow_rates_label: 'Fine-tune the calibration of the pumps by weighing while dispensing',
+        empty_container_detection_label: 'Pause when the glass stops filling (container empty)',
         save_and_return_btn_label: 'Save & Return',
         update_success_message: 'Loadcell updated'
       },
@@ -767,6 +769,8 @@ export default {
         handle: 'Calibrate',
         headline: 'Calibrate your pump',
         tube_capacity_label: 'Tube capacity (in ml)',
+        tube_capacity_measure_btn_label: 'Measure an empty tube with the load cell',
+        tube_capacity_measure_failed: 'No liquid arrived in the glass',
         tube_capacity_desc: 'The tube capacity determines how much liquid is needed to fill the hose that connects ' +
           'the liquid container with the dispensing part of your cocktail machine. This metric is used to ' +
           'accurately fill your hoses with liquid before actually producing a new drink. ' +
@@ -1392,6 +1396,7 @@ export default {
         unknown_run_metric: 'Unknown metric'
       },
       true_liquid_pumped_field: 'Actual ml pumped',
+      weighed_hint: 'Weighed by the load cell',
       apply_per_cl_metric_value_btn_label: 'Apply',
       run_btn_label: 'Run',
       stop_btn_label: 'Stop',
@@ -1541,6 +1546,7 @@ export default {
         running: 'Cocktail is being produced',
         manual_ingredient_add: 'Add by hand',
         manual_action_required: 'Action needed',
+        container_empty: 'Container empty?',
         finished: 'Cocktail is ready',
         cancelled: 'Production cancelled',
         error: 'Production failed'
@@ -1554,6 +1560,7 @@ export default {
       cancel_btn_label: 'Cancel',
       continue_btn_label: 'Continue',
       tare_btn_label: 'Tare',
+      container_empty_label: 'The glass stopped filling. Refill, then continue',
       automatic_label: 'Added automatically',
       manual_label: 'Add by hand',
       instruction_label: 'Instruction',

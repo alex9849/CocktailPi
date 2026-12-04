@@ -233,11 +233,23 @@
                 outlined
                 type="number"
                 :label="$t('page.pump_setup.calibration.tube_capacity_label')"
+                :disable="measuringTube"
               >
                 <template v-slot:append>
                   ml
                 </template>
               </q-input>
+              <q-btn
+                v-if="hasCalibratedLoadCell"
+                class="q-mt-sm"
+                outline
+                no-caps
+                :icon="mdiScale"
+                :label="$t('page.pump_setup.calibration.tube_capacity_measure_btn_label')"
+                :loading="measuringTube"
+                :disable="pump.state === 'INCOMPLETE'"
+                @click="onClickMeasureTube"
+              />
             </template>
           </c-assistant-container>
           <q-separator
@@ -437,6 +449,7 @@ import {
   mdiPlay,
   mdiProgressClock,
   mdiPump,
+  mdiScale,
   mdiStop,
   mdiCheckCircle
 } from '@mdi/js'
@@ -444,6 +457,7 @@ import CAssistantContainer from '@/components/CAssistantContainer.vue'
 import CPumpTester from '@/components/CPumpTester.vue'
 import CIngredientSelector from '@/components/CIngredientSelector.vue'
 import PumpService, { pumpDtoMapper } from '@/services/pump.service.js'
+import PumpSettingsService from '@/services/pumpsettings.service.js'
 import CPumpSetupStepperHardwarePins from '@/components/pumpsetup/CPumpSetupStepperHardwarePins.vue'
 import CSetupStep from '@/components/pumpsetup/CSetupStep.vue'
 import CPumpSetupStepperCalibration from '@/components/pumpsetup/CPumpSetupStepperCalibration.vue'
@@ -472,6 +486,8 @@ export default {
   data () {
     return {
       stepper: 0,
+      hasCalibratedLoadCell: false,
+      measuringTube: false,
       deleteDialog: {
         show: false,
         loading: false
@@ -609,6 +625,13 @@ export default {
     this.mdiPlay = mdiPlay
     this.mdiStop = mdiStop
     this.mdiEqual = mdiEqual
+    this.mdiScale = mdiScale
+    if (this.isSuperAdmin) {
+      PumpSettingsService.getLoadCell()
+        .then(loadCell => {
+          this.hasCalibratedLoadCell = !!loadCell?.calibrated
+        })
+    }
   },
   methods: {
     nextStep () {
@@ -670,6 +693,26 @@ export default {
         })
         .finally(() => {
           this.attrState[attr].loading = false
+        })
+    },
+    // pumps until liquid arrives in the glass: what has been pumped until then filled the empty tube
+    onClickMeasureTube () {
+      this.measuringTube = true
+      const awaitMetrics = jobId => PumpService.getMetrics(jobId)
+        .then(metrics => metrics.stopTime
+          ? metrics
+          : new Promise(resolve => setTimeout(resolve, 500)).then(() => awaitMetrics(jobId)))
+      PumpService.dispatchPumpAdvice(this.pump.id, { type: 'MEASURE_TUBE', amount: 1 })
+        .then(awaitMetrics)
+        .then(metrics => {
+          if (metrics.mlMeasured === null) {
+            this.$q.notify({ type: 'negative', message: this.$t('page.pump_setup.calibration.tube_capacity_measure_failed') })
+            return
+          }
+          this.setPumpAttr('tubeCapacityInMl', this.pump.tubeCapacityInMl, Math.max(0, metrics.mlPumped - metrics.mlMeasured))
+        })
+        .finally(() => {
+          this.measuringTube = false
         })
     },
     setPerClMetric (value) {

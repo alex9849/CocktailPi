@@ -117,6 +117,23 @@
                   v-model:model-value="v.form.dispensingArea.matchGlass.$model"
                 />
               </div>
+              <!-- both compare the weight with the calibration of the pumps -->
+              <div>
+                <q-toggle
+                  :dark="color.cardItemGroupDark"
+                  :disable="!currentLoadCell.calibrated"
+                  :label="$t('page.load_cell_mgmt.hardware_settings.empty_container_detection_label')"
+                  v-model:model-value="v.form.dispensingArea.detectEmptyContainers.$model"
+                />
+              </div>
+              <div>
+                <q-toggle
+                  :dark="color.cardItemGroupDark"
+                  :disable="!currentLoadCell.calibrated"
+                  :label="$t('page.load_cell_mgmt.hardware_settings.learn_flow_rates_label')"
+                  v-model:model-value="v.form.dispensingArea.learnFlowRates.$model"
+                />
+              </div>
             </q-card-section>
           </q-card>
         </div>
@@ -315,7 +332,9 @@ export default {
         dtPin: null,
         dispensingArea: {
           checkGlassPlaced: false,
-          matchGlass: false
+          matchGlass: false,
+          detectEmptyContainers: false,
+          learnFlowRates: false
         }
       },
       currentLoadCell: {
@@ -325,7 +344,9 @@ export default {
         calibrated: false,
         dispensingArea: {
           checkGlassPlaced: false,
-          matchGlass: false
+          matchGlass: false,
+          detectEmptyContainers: false,
+          learnFlowRates: false
         }
       }
     }
@@ -415,7 +436,9 @@ export default {
         },
         dispensingArea: {
           checkGlassPlaced: {},
-          matchGlass: {}
+          matchGlass: {},
+          detectEmptyContainers: {},
+          learnFlowRates: {}
         }
       }
     }

@@ -1,9 +1,12 @@
-import { mdiAlertCircle, mdiCheck, mdiCogs, mdiHandBackRight, mdiPlay, mdiStop, mdiTextBoxOutline } from '@mdi/js'
+import {
+  mdiAlertCircle, mdiBottleWineOutline, mdiCheck, mdiCogs, mdiHandBackRight, mdiPlay, mdiStop, mdiTextBoxOutline
+} from '@mdi/js'
 import cocktailPlaceholder from '@/assets/cocktail-solid.png'
 
 const STATE_ICONS = {
   MANUAL_INGREDIENT_ADD: mdiHandBackRight,
   MANUAL_ACTION_REQUIRED: mdiHandBackRight,
+  CONTAINER_EMPTY: mdiBottleWineOutline,
   FINISHED: mdiCheck,
   CANCELLED: mdiStop,
   ERROR: mdiAlertCircle
@@ -18,7 +21,7 @@ export default {
       return !this.progress || ['RUNNING', 'READY_TO_START'].includes(this.progress.state)
     },
     isManual () {
-      return ['MANUAL_INGREDIENT_ADD', 'MANUAL_ACTION_REQUIRED'].includes(this.progress?.state)
+      return ['MANUAL_INGREDIENT_ADD', 'MANUAL_ACTION_REQUIRED', 'CONTAINER_EMPTY'].includes(this.progress?.state)
     },
     isEnded () {
       return ENDED_STATES.includes(this.progress?.state)
@@ -50,15 +53,19 @@ export default {
     }
   },
   methods: {
-    // what a production step consists of: an instruction, or ingredients added by hand and automatically
+    // what a production step consists of: an instruction, or ingredients added by hand and automatically. Paused
+    // because the glass stopped filling, the current step starts with the ingredients whose containers to refill.
     stepParts (step) {
       if (step.type === 'WRITTEN_INSTRUCTION') {
         return [{ icon: mdiTextBoxOutline, label: 'instruction_label', message: step.message }]
       }
-      return [
+      const refill = step.state === 'CURRENT' && this.progress.state === 'CONTAINER_EMPTY'
+        ? [{ icon: mdiBottleWineOutline, label: 'container_empty_label', message: this.progress.emptyContainerIngredients.join(', ') }]
+        : []
+      return refill.concat([
         { icon: mdiHandBackRight, label: 'manual_label', ingredients: step.manualIngredients, manual: true },
         { icon: mdiCogs, label: 'automatic_label', ingredients: step.automaticIngredients }
-      ].filter(x => x.ingredients?.length > 0)
+      ].filter(x => x.ingredients?.length > 0))
     }
   }
 }

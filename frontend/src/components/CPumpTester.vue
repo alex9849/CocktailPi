@@ -146,6 +146,7 @@
                   outlined
                   type="number"
                   :label="$t('component.pump_tester.true_liquid_pumped_field')"
+                  :hint="trueLiquidPumpedField === jobMetrics.mlMeasured ? $t('component.pump_tester.weighed_hint') : undefined"
                   v-model:model-value.number="trueLiquidPumpedField"
                 >
                   <template v-slot:append>
@@ -263,6 +264,10 @@ export default {
     fetchMetrics () {
       PumpService.getMetrics(this.runningJobId)
         .then(metrics => {
+          // weighed by the load cell: prefill once, the user may still correct it
+          if (!this.jobMetrics && metrics.mlMeasured > 0) {
+            this.trueLiquidPumpedField = metrics.mlMeasured
+          }
           this.jobMetrics = Object.assign({}, metrics)
         })
     },
