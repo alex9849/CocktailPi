@@ -96,8 +96,51 @@
           :to="{ name: 'publicrecipes', query: { fabricable: 'auto', orderBy: 'mostOrdered' } }"
         />
       </TopButtonArranger>
-      <!-- on phones only two, the cards are tall there -->
-      <c-recipe-list :recipes="makeableRecipes.slice(0, $q.screen.lt.sm ? 2 : 4)" />
+      <!-- on small or low screens a list, the full cards are tall there -->
+      <q-card
+        v-if="compact"
+        flat
+        bordered
+        :dark="color.cardBodyDark"
+        class="bg-card-body text-card-body"
+      >
+        <q-list
+          separator
+          :dark="color.cardBodyDark"
+        >
+          <q-item
+            v-for="recipe in makeableRecipes.slice(0, 6)"
+            :key="recipe.id"
+            clickable
+            :to="{ name: 'recipedetails', params: { id: recipe.id } }"
+          >
+            <q-item-section avatar>
+              <q-img
+                v-if="recipe.hasImage"
+                :src="serverAddress + '/api/recipe/' + recipe.id + '/image?timestamp=' + recipe.lastUpdate.getTime() + '&width=100'"
+                :ratio="1"
+                width="48px"
+                class="rounded-borders"
+              />
+              <q-img
+                v-else
+                src="~@/assets/cocktail-solid.png"
+                :ratio="1"
+                width="48px"
+                fit="contain"
+                class="rounded-borders bg-grey-6"
+              />
+            </q-item-section>
+            <q-item-section>
+              <q-item-label class="text-subtitle1">{{ recipe.name }}</q-item-label>
+              <q-item-label caption lines="1" :style="{ color: captionColor }">
+                {{ recipe.ingredients.map(x => x.name).join(' · ') }}
+              </q-item-label>
+            </q-item-section>
+          </q-item>
+        </q-list>
+      </q-card>
+      <c-recipe-list v-else :recipes="makeableRecipes.slice(0, 4)" />
     </template>
   </q-page>
 </template>
@@ -173,6 +216,7 @@ export default {
   computed: {
     ...mapGetters({
       user: 'auth/getUser',
+      serverAddress: 'auth/getFormattedServerAddress',
       isUser: 'auth/isUser',
       isPumpIngredientEditor: 'auth/isPumpIngredientEditor',
       isAdmin: 'auth/isAdmin',
@@ -180,6 +224,9 @@ export default {
       hasCocktailProgress: 'cocktailProgress/hasCocktailProgress',
       color: 'appearance/getNormalColors'
     }),
+    compact () {
+      return this.$q.screen.lt.md || this.$q.screen.height <= 600
+    },
     captionColor () {
       return complementColor(this.color.cardBody, 60)
     },
