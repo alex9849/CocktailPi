@@ -33,10 +33,11 @@
                 class="q-px-sm"
                 :label="$t('page.dashboard.notices.refill_btn_label')"
                 :loading="refilling.has(notice.pump.id)"
+                :disable="!!runningStateByPumpId.get(notice.pump.id)?.runningState"
                 @click="onRefill(notice.pump)"
               />
               <q-btn
-                v-else
+                v-else-if="notice.to"
                 color="info"
                 no-caps
                 dense
@@ -115,6 +116,7 @@ import COrderHistoryItem from '@/components/COrderHistoryItem.vue'
 import CRecipeList from '@/components/CRecipeList.vue'
 import TopButtonArranger from '@/components/TopButtonArranger.vue'
 import { mapGetters } from 'vuex'
+import WebsocketService from '@/services/websocket.service.js'
 import { mdiAlert } from '@mdi/js'
 
 const QUOTE_COUNT = 16
@@ -131,7 +133,9 @@ export default {
       lastOrders: [],
       today: null,
       loadCellUncalibrated: false,
-      refilling: new Set()
+      refilling: new Set(),
+      // a running pump can't be refilled
+      runningStateByPumpId: new Map()
     }
   },
   created () {
@@ -143,7 +147,26 @@ export default {
     }
     this.load()
   },
+  unmounted () {
+    for (const id of this.refillablePumpIds) {
+      WebsocketService.unsubscribe(this, '/user/topic/pump/runningstate/' + String(id))
+    }
+  },
   watch: {
+    refillablePumpIds: {
+      immediate: true,
+      handler (newVal, oldVal = []) {
+        for (const id of oldVal.filter(x => !newVal.includes(x))) {
+          WebsocketService.unsubscribe(this, '/user/topic/pump/runningstate/' + String(id))
+          this.runningStateByPumpId.delete(id)
+        }
+        for (const id of newVal.filter(x => !oldVal.includes(x))) {
+          WebsocketService.subscribe(this, '/user/topic/pump/runningstate/' + String(id), (data) => {
+            this.runningStateByPumpId.set(id, JSON.parse(data.body))
+          }, true)
+        }
+      }
+    },
     // an order has ended
     hasCocktailProgress (newVal) {
       if (!newVal) {
@@ -161,21 +184,28 @@ export default {
       hasCocktailProgress: 'cocktailProgress/hasCocktailProgress',
       color: 'appearance/getNormalColors'
     }),
+    lowPumps () {
+      if (!this.isPumpIngredientEditor) {
+        return []
+      }
+      return this.pumps.filter(pump => pump.currentIngredient &&
+        (pump.fillingLevelInMl === 0 || pump.fillingLevelInMl < pump.currentIngredient.bottleSize * LOW_FILLING_LEVEL))
+    },
+    // refilled to the bottle size, so only pumps whose ingredient has one
+    refillablePumpIds () {
+      return this.lowPumps.filter(x => x.currentIngredient.bottleSize > 0).map(x => x.id)
+    },
     notices () {
       const notices = []
-      if (this.isPumpIngredientEditor) {
-        for (const pump of this.pumps) {
-          if (pump.currentIngredient && pump.fillingLevelInMl < pump.currentIngredient.bottleSize * LOW_FILLING_LEVEL) {
-            notices.push({
-              key: 'low' + pump.id,
-              color: pump.fillingLevelInMl === 0 ? 'negative' : 'warning',
-              text: this.$t('page.dashboard.notices.' + (pump.fillingLevelInMl === 0 ? 'empty' : 'low'), {
-                pump: pump.printName, ingredient: pump.currentIngredient.name, amount: pump.fillingLevelInMl
-              }),
-              pump
-            })
-          }
-        }
+      for (const pump of this.lowPumps) {
+        notices.push({
+          key: 'low' + pump.id,
+          color: pump.fillingLevelInMl === 0 ? 'negative' : 'warning',
+          text: this.$t('page.dashboard.notices.' + (pump.fillingLevelInMl === 0 ? 'empty' : 'low'), {
+            pump: pump.printName, ingredient: pump.currentIngredient.name, amount: pump.fillingLevelInMl
+          }),
+          pump: this.refillablePumpIds.includes(pump.id) ? pump : null
+        })
       }
       if (this.isAdmin) {
         for (const pump of this.pumps.filter(x => x.state !== 'READY')) {
