@@ -66,7 +66,9 @@ class EndpointPermissionTest {
             entry("DELETE /api/category/{id}", ADMIN),
 
             entry("PUT /api/cocktail/{recipeId}", USER),
-            entry("PUT /api/cocktail/{recipeId}/feasibility", USER),
+            entry("PUT /api/cocktail/{recipeId}/feasibility", CATALOG),
+            entry("POST /api/cocktail/queue/{recipeId}", CATALOG),
+            entry("DELETE /api/cocktail/queue/{id}", CATALOG),
             entry("PUT /api/cocktail/tare", USER),
             entry("GET /api/cocktail/history", USER),
             entry("GET /api/cocktail/statistics", PUMP_INGREDIENT_EDITOR),

@@ -1,11 +1,14 @@
 package net.alex9849.cocktailpi.endpoints;
 
+import net.alex9849.cocktailpi.model.cocktail.OrderQueueEntry;
 import net.alex9849.cocktailpi.model.user.ERole;
+import net.alex9849.cocktailpi.service.OrderQueueService;
 import net.alex9849.cocktailpi.testsupport.ApiClient;
 import net.alex9849.cocktailpi.testsupport.ApiClient.Response;
 import net.alex9849.cocktailpi.testsupport.IntegrationTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import tools.jackson.databind.JsonNode;
 
@@ -25,6 +28,9 @@ class EndpointCrudTest {
 
     @LocalServerPort
     private int port;
+
+    @Autowired
+    private OrderQueueService orderQueueService;
 
     private ApiClient superAdmin;   // seeded "admin" user
     private ApiClient admin;
@@ -434,6 +440,41 @@ class EndpointCrudTest {
             superAdmin.put("/api/pump/stop", null);
             superAdmin.delete("/api/pump/" + rumPumpId);
             superAdmin.delete("/api/pump/" + syrupPumpId);
+        }
+    }
+
+    @Test
+    void queuedOrderIsMadeAtTheMachineAndOnlyRemovedByItsCreatorOrAnAdmin() {
+        ApiClient catalog = createUser("cat", ERole.ROLE_CATALOG);
+        long ingredientId = createIngredient(name("Juice"));
+        long pumpId = createPump(name("QueuePump"), 26, ingredientId);
+        long recipeId = creator.multipart("POST", "/api/recipe/", "recipe", recipeJson(name("Queued"), ingredientId, 100)).id();
+        Map<String, Object> order = map("amountOrderedInMl", 30,
+                "customisations", map("boost", 100, "additionalIngredients", List.of()), "ingredientGroupReplacements", List.of());
+        try {
+            // catalog users can't order, but queue
+            Response queued = catalog.post("/api/cocktail/queue/" + recipeId, map("name", " Anna ", "orderConfiguration", order));
+            assertThat(queued.status()).isEqualTo(201);
+            OrderQueueEntry entry = orderQueueService.getById(queued.id());
+            assertThat(entry.getName()).isEqualTo("Anna");
+            assertThat(entry.getRecipeName()).isEqualTo(name("Queued"));
+            assertThat(entry.getOrderConfiguration().amountOrderedInMl()).isEqualTo(30);
+            assertThat(user.delete("/api/cocktail/queue/" + entry.getId()).status()).isEqualTo(403);
+
+            // made at the machine by another user: removed from the queue
+            await().atMost(15, TimeUnit.SECONDS).until(() ->
+                    user.put("/api/cocktail/" + recipeId + "?queueEntryId=" + entry.getId(), order).status() == 202);
+            assertThat(orderQueueService.getById(entry.getId())).isNull();
+            await().atMost(10, TimeUnit.SECONDS).until(() -> !historyOf(user, name("Queued")).isEmpty());
+
+            long own = catalog.post("/api/cocktail/queue/" + recipeId, map("name", "Ben", "orderConfiguration", order)).id();
+            assertThat(catalog.delete("/api/cocktail/queue/" + own).status()).isEqualTo(200);
+            long other = catalog.post("/api/cocktail/queue/" + recipeId, map("name", "Cleo", "orderConfiguration", order)).id();
+            assertThat(admin.delete("/api/cocktail/queue/" + other).status()).isEqualTo(200);
+            assertThat(orderQueueService.getById(other)).isNull();
+        } finally {
+            superAdmin.put("/api/pump/stop", null);
+            superAdmin.delete("/api/pump/" + pumpId);
         }
     }
 

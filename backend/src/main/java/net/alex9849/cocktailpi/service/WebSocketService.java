@@ -1,6 +1,7 @@
 package net.alex9849.cocktailpi.service;
 
 import net.alex9849.cocktailpi.model.cocktail.CocktailProgress;
+import net.alex9849.cocktailpi.model.cocktail.OrderQueueEntry;
 import net.alex9849.cocktailpi.model.eventaction.EventActionInformation;
 import net.alex9849.cocktailpi.model.eventaction.RunningAction;
 import net.alex9849.cocktailpi.model.pump.Pump;
@@ -47,6 +48,7 @@ public class WebSocketService {
     public static final String WS_PUMP_RUNNING_STATE_DESTINATION = "/topic/pump/runningstate";
     public static final String WS_UI_STATE_INFOS =  "/topic/uistateinfos";
     public static final String WS_WIFI_DESTINATION = "/topic/wifi";
+    public static final String WS_ORDER_QUEUE_DESTINATION = "/topic/orderqueue";
 
     public synchronized void broadcastCurrentCocktailProgress(@Nullable CocktailProgress cocktailprogress) {
         Object cocktailprogressDto = "DELETE";
@@ -84,6 +86,16 @@ public class WebSocketService {
         for(String username : subscribers) {
             simpMessagingTemplate.convertAndSendToUser(username, WS_UI_STATE_INFOS, "INVALIDATE_GLOBAL_SETTINGS");
         }
+    }
+
+    public synchronized void broadcastOrderQueue(List<OrderQueueEntry> queue) {
+        for (SimpUser user : simpUserRegistry.getUsers()) {
+            sendOrderQueueToUser(queue, user.getName());
+        }
+    }
+
+    public synchronized void sendOrderQueueToUser(List<OrderQueueEntry> queue, String username) {
+        simpMessagingTemplate.convertAndSendToUser(username, WS_ORDER_QUEUE_DESTINATION, queue);
     }
 
     public synchronized void broadcastPumpLayout(List<Pump> pumps) {

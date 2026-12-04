@@ -122,6 +122,8 @@ class EventModeTest {
             assertThat(restricted.get("/api/recipe/" + notInMenu).status()).isEqualTo(404);
             assertThat(restricted.put("/api/cocktail/" + notInMenu, order).status()).isEqualTo(404);
             assertThat(restricted.put("/api/cocktail/" + notInMenu + "/feasibility", order).status()).isEqualTo(404);
+            assertThat(restricted.post("/api/cocktail/queue/" + notInMenu, map("name", "x", "orderConfiguration", order))
+                    .status()).isEqualTo(404);
             assertThat(restricted.put("/api/cocktail/" + ingredientId + "?isIngredient=true", order).status())
                     .isEqualTo(404);
             assertThat(restricted.get("/api/recipe/ingredient").body().isEmpty()).isTrue();

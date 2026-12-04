@@ -7,7 +7,6 @@ import net.alex9849.cocktailpi.model.cocktail.OrderStatistics;
 import net.alex9849.cocktailpi.model.recipe.CocktailOrderConfiguration;
 import net.alex9849.cocktailpi.model.recipe.IngredientRecipe;
 import net.alex9849.cocktailpi.model.recipe.Recipe;
-import net.alex9849.cocktailpi.model.recipe.ingredient.Ingredient;
 import net.alex9849.cocktailpi.model.user.User;
 import net.alex9849.cocktailpi.repository.OrderHistoryRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,14 +32,6 @@ public class OrderHistoryService {
 
     public void record(User user, Recipe recipe, CocktailOrderConfiguration orderConfig, FeasibilityReport report,
                        CocktailProgress.State state, long orderedAt, Map<Long, Integer> dispensedAmountByIngredientId) {
-        CocktailOrderConfiguration.Customisations customisations = orderConfig.getCustomisations();
-        OrderHistoryEntry.OrderConfiguration configuration = new OrderHistoryEntry.OrderConfiguration(
-                orderConfig.getAmountOrderedInMl(), customisations.getBoost(),
-                customisations.getAdditionalIngredients().stream()
-                        .map(x -> new OrderHistoryEntry.AdditionalIngredient(ref(x.getIngredient()), x.getAmount())).toList(),
-                report.getIngredientGroupReplacements().stream()
-                        .map(x -> new OrderHistoryEntry.Replacement(ref(x.getIngredientGroup()), ref(x.getSelectedReplacement()))).toList());
-
         OrderHistoryEntry entry = new OrderHistoryEntry();
         entry.setUserId(user.getId());
         if (recipe instanceof IngredientRecipe) {
@@ -50,7 +41,7 @@ public class OrderHistoryService {
         }
         entry.setRecipeName(recipe.getName());
         entry.setGlassId(orderConfig.getGlass() == null ? null : orderConfig.getGlass().getId());
-        entry.setOrderConfiguration(configuration);
+        entry.setOrderConfiguration(OrderHistoryEntry.OrderConfiguration.of(orderConfig, report));
         entry.setState(state);
         entry.setOrderedAt(orderedAt);
         orderHistoryRepository.create(entry, dispensedAmountByIngredientId);
@@ -61,10 +52,6 @@ public class OrderHistoryService {
         Long menuCollectionId = menuCollectionId();
         return new OrderStatistics(orderHistoryRepository.findDispensedIngredients(menuCollectionId, from, to),
                 orderHistoryRepository.findMostOrderedRecipes(menuCollectionId, from, to, 10));
-    }
-
-    private static OrderHistoryEntry.Ref ref(Ingredient ingredient) {
-        return new OrderHistoryEntry.Ref(ingredient.getId(), ingredient.getName());
     }
 
     /** The orders of all users, during the event mode only those of recipes on the menu */

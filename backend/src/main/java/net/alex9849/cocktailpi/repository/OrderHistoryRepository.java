@@ -19,6 +19,8 @@ import java.sql.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static net.alex9849.cocktailpi.repository.DbUtils.getLongOrNull;
+
 @Component
 public class OrderHistoryRepository extends JdbcDaoSupport {
 
@@ -199,10 +201,5 @@ public class OrderHistoryRepository extends JdbcDaoSupport {
         entry.setState(CocktailProgress.State.valueOf(rs.getString("state")));
         entry.setOrderedAt(rs.getLong("ordered_at"));
         return entry;
-    }
-
-    private static Long getLongOrNull(ResultSet rs, String column) throws SQLException {
-        long value = rs.getLong(column);
-        return rs.wasNull() ? null : value;
     }
 }

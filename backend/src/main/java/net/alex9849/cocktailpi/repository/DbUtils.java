@@ -22,4 +22,9 @@ class DbUtils {
         }
         return results;
     }
+
+    static Long getLongOrNull(ResultSet rs, String column) throws SQLException {
+        long value = rs.getLong(column);
+        return rs.wasNull() ? null : value;
+    }
 }

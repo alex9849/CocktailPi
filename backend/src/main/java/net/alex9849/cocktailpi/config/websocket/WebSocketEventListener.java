@@ -4,6 +4,7 @@ import lombok.SneakyThrows;
 import net.alex9849.cocktailpi.service.DefaultUserService;
 import net.alex9849.cocktailpi.service.EventService;
 import net.alex9849.cocktailpi.service.GlassService;
+import net.alex9849.cocktailpi.service.OrderQueueService;
 import net.alex9849.cocktailpi.service.WebSocketService;
 import net.alex9849.cocktailpi.service.pumps.CocktailOrderService;
 import net.alex9849.cocktailpi.service.pumps.PumpDataService;
@@ -41,6 +42,8 @@ public class WebSocketEventListener implements ApplicationListener<SessionSubscr
     private GlassService glassService;
     @Autowired
     private WifiService wifiService;
+    @Autowired
+    private OrderQueueService orderQueueService;
 
     @SneakyThrows
     @Override
@@ -67,6 +70,9 @@ public class WebSocketEventListener implements ApplicationListener<SessionSubscr
         }
         if (Objects.equals(simpDestination, "/user" + WebSocketService.WS_DISPENSING_AREA)) {
             webSocketService.sendDetectedGlassToUser(glassService.getDispensingAreaState(), event.getUser().getName());
+        }
+        if (Objects.equals(simpDestination, "/user" + WebSocketService.WS_ORDER_QUEUE_DESTINATION)) {
+            webSocketService.sendOrderQueueToUser(orderQueueService.getAll(), event.getUser().getName());
         }
         if (Objects.equals(simpDestination, "/user" + WebSocketService.WS_WIFI_DESTINATION)) {
             Map<String, Object> attributes = SimpMessageHeaderAccessor.getSessionAttributes(event.getMessage().getHeaders());
