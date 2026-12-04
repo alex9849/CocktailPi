@@ -80,6 +80,7 @@
                 unelevated
                 no-caps
                 color="info"
+                text-color="dark"
                 :size="isUser ? 'md' : (large ? 'xl' : 'lg')"
                 :icon="mdiTrayPlus"
                 :style="{ borderRadius: '8px' }"
@@ -140,6 +141,8 @@
       v-model:show="queueDialog.show"
       :title="$t('component.make_cocktail_dialog.queue_dialog.headline')"
       :save-btn-label="$t('component.make_cocktail_dialog.queue_btn_label')"
+      save-color="info"
+      save-text-color="dark"
       :saving="queueDialog.saving"
       :valid="!!queueDialog.name.trim()"
       @clickSave="onQueue"

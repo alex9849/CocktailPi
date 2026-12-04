@@ -37,7 +37,8 @@
               @click="() => {$emit('update:show', false); $emit('clickAbort')}"
             />
             <q-btn
-              color="positive"
+              :color="saveColor"
+              :text-color="saveTextColor"
               :label="useSaveLabel"
               type="submit"
               style="width: 150px"
@@ -58,6 +59,13 @@ export default {
   name: 'CEditDialog',
   props: {
     saveBtnLabel: {
+      type: String
+    },
+    saveColor: {
+      type: String,
+      default: 'positive'
+    },
+    saveTextColor: {
       type: String
     },
     abortBtnLabel: {
