@@ -951,6 +951,10 @@ export default {
     }
   },
   component: {
+    order_history_item: {
+      today: 'Heute',
+      yesterday: 'Gestern'
+    },
     recipe_collections_btn: {
       save: 'Merken',
       saved: 'Gemerkt',

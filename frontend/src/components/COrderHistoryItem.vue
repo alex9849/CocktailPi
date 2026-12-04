@@ -19,8 +19,10 @@
         caption
         :style="{ color: captionColor }"
       >
-        {{ new Date(entry.orderedAt).toLocaleString() }}
-        <template v-if="!own">· {{ entry.username || $t('page.order_history.deleted_user') }}</template>
+        <template v-if="own">{{ orderedOn }}</template>
+        <template v-else>
+          {{ new Date(entry.orderedAt).toLocaleString() }} · {{ entry.username || $t('page.order_history.deleted_user') }}
+        </template>
       </q-item-label>
     </q-item-section>
     <q-item-section side>
@@ -58,6 +60,7 @@ import RecipeService from '@/services/recipe.service.js'
 import CMakeCocktailDialog from '@/components/CMakeCocktailDialog.vue'
 import { mapGetters } from 'vuex'
 import { complementColor } from '@/mixins/utils.js'
+import { date } from 'quasar'
 
 export default {
   name: 'COrderHistoryItem',
@@ -67,7 +70,7 @@ export default {
       type: Object,
       required: true
     },
-    // an order of the current user: without the user and the state
+    // an order of the current user: only the day, without the user and the state
     own: {
       type: Boolean,
       default: false
@@ -86,6 +89,15 @@ export default {
     }),
     captionColor () {
       return complementColor(this.color.cardBody, 60)
+    },
+    orderedOn () {
+      if (date.isSameDate(this.entry.orderedAt, Date.now(), 'day')) {
+        return this.$t('component.order_history_item.today')
+      }
+      if (date.isSameDate(this.entry.orderedAt, date.subtractFromDate(Date.now(), { days: 1 }), 'day')) {
+        return this.$t('component.order_history_item.yesterday')
+      }
+      return new Date(this.entry.orderedAt).toLocaleDateString()
     },
     orderLabel () {
       const config = this.entry.orderConfiguration

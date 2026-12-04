@@ -938,6 +938,10 @@ export default {
     }
   },
   component: {
+    order_history_item: {
+      today: 'I dag',
+      yesterday: 'I går'
+    },
     recipe_collections_btn: {
       save: 'Gem',
       saved: 'Gemt',

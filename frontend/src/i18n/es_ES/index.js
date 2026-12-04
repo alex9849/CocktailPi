@@ -1004,6 +1004,10 @@ export default {
     }
   },
   component: {
+    order_history_item: {
+      today: 'Hoy',
+      yesterday: 'Ayer'
+    },
     recipe_collections_btn: {
       save: 'Guardar',
       saved: 'Guardada',
