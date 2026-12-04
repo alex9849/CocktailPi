@@ -208,13 +208,14 @@ export default {
         })
       }
       if (this.isAdmin) {
-        for (const pump of this.pumps.filter(x => x.state !== 'READY')) {
+        const incomplete = this.pumps.filter(x => x.state !== 'READY').length
+        if (incomplete) {
           notices.push({
-            key: 'setup' + pump.id,
+            key: 'setup',
             color: 'warning',
-            text: this.$t('page.dashboard.notices.incomplete', { pump: pump.printName }),
+            text: this.$t('page.dashboard.notices.incomplete', incomplete),
             label: this.$t('page.dashboard.notices.setup_btn_label'),
-            to: { name: 'editpump', params: { pumpId: pump.id } }
+            to: { name: 'pumpmanagement' }
           })
         }
         if (this.loadCellUncalibrated) {

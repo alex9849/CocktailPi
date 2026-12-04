@@ -912,7 +912,7 @@ export default {
         headline: 'Maschine',
         low: '{pump}: nur noch {amount} ml {ingredient}',
         empty: '{pump}: {ingredient} ist leer',
-        incomplete: '{pump} ist nicht vollständig eingerichtet',
+        incomplete: '{n} Pumpe ist nicht eingerichtet | {n} Pumpen sind nicht eingerichtet',
         load_cell: 'Die Wägezelle ist nicht kalibriert',
         refill_btn_label: 'Auffüllen',
         setup_btn_label: 'Einrichten',

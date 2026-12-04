@@ -899,7 +899,7 @@ export default {
         headline: 'Maskine',
         low: '{pump}: kun {amount} ml {ingredient} tilbage',
         empty: '{pump}: {ingredient} er tom',
-        incomplete: '{pump} er ikke sat helt op',
+        incomplete: '{n} pumpe er ikke sat op | {n} pumper er ikke sat op',
         load_cell: 'Vejecellen er ikke kalibreret',
         refill_btn_label: 'Fyld op',
         setup_btn_label: 'Sæt op',

@@ -965,7 +965,7 @@ export default {
         headline: 'Machine',
         low: '{pump}: only {amount} ml {ingredient} left',
         empty: '{pump}: {ingredient} is empty',
-        incomplete: '{pump} is not set up completely',
+        incomplete: '{n} pump is not set up | {n} pumps are not set up',
         load_cell: 'The load cell is not calibrated',
         refill_btn_label: 'Refill',
         setup_btn_label: 'Set up',

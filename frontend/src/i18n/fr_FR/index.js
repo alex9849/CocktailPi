@@ -965,7 +965,7 @@ export default {
         headline: 'Machine',
         low: '{pump} : plus que {amount} ml de {ingredient}',
         empty: '{pump} : {ingredient} est vide',
-        incomplete: '{pump} n’est pas entièrement configurée',
+        incomplete: '{n} pompe n’est pas configurée | {n} pompes ne sont pas configurées',
         load_cell: 'La cellule de pesée n’est pas calibrée',
         refill_btn_label: 'Remplir',
         setup_btn_label: 'Configurer',

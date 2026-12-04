@@ -965,7 +965,7 @@ export default {
         headline: 'Máquina',
         low: '{pump}: solo quedan {amount} ml de {ingredient}',
         empty: '{pump}: {ingredient} está vacío',
-        incomplete: '{pump} no está configurada por completo',
+        incomplete: '{n} bomba no está configurada | {n} bombas no están configuradas',
         load_cell: 'La celda de carga no está calibrada',
         refill_btn_label: 'Rellenar',
         setup_btn_label: 'Configurar',
