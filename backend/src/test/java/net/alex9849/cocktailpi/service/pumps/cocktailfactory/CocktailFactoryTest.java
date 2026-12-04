@@ -31,6 +31,7 @@ import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 
@@ -362,13 +363,20 @@ class CocktailFactoryTest {
         CocktailFactory factory = new CocktailFactory(feasible(step(stepIngredient(gin, 500))), null, Set.of(pump), null);
         factory.makeCocktail();
         try {
-            await().atMost(Duration.ofSeconds(15)).until(() -> factory.getCocktailprogress().getState() == CocktailProgress.State.CONTAINER_EMPTY);
+            AtomicLong stepsMade = new AtomicLong();
+            await().atMost(Duration.ofSeconds(15)).pollInterval(Duration.ofMillis(5)).until(() -> {
+                stepsMade.accumulateAndGet(pump.getMotorDriver().getCurrentPosition(), Math::max);
+                return factory.getCocktailprogress().getState() == CocktailProgress.State.CONTAINER_EMPTY;
+            });
             assertThat(factory.getCocktailprogress().getEmptyContainerIngredients()).containsExactly("Gin");
-            // the pump stands still
+            // the pump stands still, released, and pumps the 5 ml tube and what it pumped dry on top of the 500 ml;
+            // 100 steps per ml, about 6 s at 20 ml/s were pumped dry
             await().pollDelay(Duration.ofMillis(300)).until(() -> true);
             long position = pump.getMotorDriver().getCurrentPosition();
             await().pollDelay(Duration.ofMillis(300)).until(() -> true);
             assertThat(pump.getMotorDriver().getCurrentPosition()).isEqualTo(position);
+            assertThat(pump.getMotorDriver().isEnabled()).isFalse();
+            assertThat(stepsMade.get() + pump.getMotorDriver().distanceToGo()).isGreaterThan(50_000 + (5 + 50) * 100);
 
             factory.continueProduction();
 

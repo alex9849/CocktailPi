@@ -5,11 +5,12 @@ import net.alex9849.cocktailpi.model.pump.DcPump;
 import java.util.Objects;
 
 public class PumpPhase {
-    private final int startTime;
+    private int startTime;
     private int stopTime;
     private final DcPump pump;
     private Long startedTime;
     private Long stoppedTime;
+    private Long pausedTime;
 
     public PumpPhase(int startTime, int stopTime, DcPump pump) {
         Objects.requireNonNull(pump);
@@ -58,9 +59,19 @@ public class PumpPhase {
         }
     }
 
-    /** Leaves out a pause of the running phase from the time it has been pumping. */
-    public void shiftStartedTime(long ms) {
-        this.startedTime += ms;
+    /** A pause of the running phase doesn't count as pumping. */
+    public void pause() {
+        this.pausedTime = System.currentTimeMillis();
+    }
+
+    public void resume() {
+        this.startedTime += System.currentTimeMillis() - this.pausedTime;
+        this.pausedTime = null;
+    }
+
+    public void shift(int ms) {
+        this.startTime += ms;
+        this.stopTime += ms;
     }
 
     public double getLiquidPumped() {
@@ -69,7 +80,7 @@ public class PumpPhase {
         }
         Long stoppedTime = getStoppedTime();
         if(stoppedTime == null) {
-            stoppedTime = System.currentTimeMillis();
+            stoppedTime = pausedTime != null ? pausedTime : System.currentTimeMillis();
         }
         int runTimeElapsed = (int) (stoppedTime - getStartedTime());
         int runTimeRequested = this.stopTime - this.startTime;

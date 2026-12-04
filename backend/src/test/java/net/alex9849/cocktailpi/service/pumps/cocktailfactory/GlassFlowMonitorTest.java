@@ -34,17 +34,15 @@ class GlassFlowMonitorTest {
         return pump;
     }
 
-    /** Feeds the weight trace at every tick from {@code from} to {@code to} and collects what the monitor reports. */
-    private static List<Long> run(GlassFlowMonitor monitor, long from, long to, LongToDoubleFunction grams, Map<Pump, Double> flows) {
-        List<Long> reportedAt = new ArrayList<>();
+    /** Feeds the weight trace at every tick from {@code from} to {@code to}: when and what the monitor reported first. */
+    private static Map.Entry<Long, Map<Pump, Double>> run(GlassFlowMonitor monitor, long from, long to, LongToDoubleFunction grams, Map<Pump, Double> flows) {
         for (long t = from; t <= to; t += TICK_MS) {
-            Set<Pump> empty = monitor.onSample(t, Math.round(grams.applyAsDouble(t)), flows);
-            if (!empty.isEmpty()) {
-                assertThat(empty).isEqualTo(flows.keySet());
-                reportedAt.add(t);
+            Map<Pump, Double> extraMl = monitor.onSample(t, Math.round(grams.applyAsDouble(t)), flows);
+            if (!extraMl.isEmpty()) {
+                return Map.entry(t, extraMl);
             }
         }
-        return reportedAt;
+        return null;
     }
 
     @Test
@@ -67,14 +65,28 @@ class GlassFlowMonitorTest {
         GlassFlowMonitor monitor = new GlassFlowMonitor(true, false);
 
         // fills as expected, touched twice, then the container runs dry at 10 s
-        List<Long> reported = run(monitor, 0, 20000, t -> touched(t, 0.005 * Math.min(t, 10000)), flows);
+        Map.Entry<Long, Map<Pump, Double>> reported = run(monitor, 0, 20000, t -> touched(t, 0.005 * Math.min(t, 10000)), flows);
 
-        assertThat(reported).isNotEmpty();
-        assertThat(reported.get(0)).isBetween(10000 + GlassFlowMonitor.EMPTY_PERSIST_MS, 10000 + 2 * GlassFlowMonitor.WINDOW_MS + GlassFlowMonitor.EMPTY_PERSIST_MS);
+        long reportedAt = reported.getKey();
+        assertThat(reportedAt).isBetween(10000 + GlassFlowMonitor.EMPTY_PERSIST_MS, 10000 + 2 * GlassFlowMonitor.WINDOW_MS + GlassFlowMonitor.EMPTY_PERSIST_MS);
+        // to pump extra: the 10 ml tube and what was pumped dry since 10 s
+        assertThat(reported.getValue().get(pump)).isCloseTo(10 + 0.005 * (reportedAt - 10000), within(3d));
 
         // refilled: the 10 ml tube fills for 2 s before anything reaches the glass again
         monitor.onResume(Set.of(pump));
-        assertThat(run(monitor, 30000, 40000, t -> 50 + 0.005 * Math.max(0, t - 32000), flows)).isEmpty();
+        assertThat(run(monitor, 30000, 40000, t -> 50 + 0.005 * Math.max(0, t - 32000), flows)).isNull();
+    }
+
+    @Test
+    void noticesASlowPumpRunningDry() {
+        DcPump pump = pump(20000);
+        GlassFlowMonitor monitor = new GlassFlowMonitor(true, false);
+
+        // 0.5 ml/s: 5 ml take 10 s
+        Map.Entry<Long, Map<Pump, Double>> reported = run(monitor, 0, 60000, t -> 0.0005 * Math.min(t, 20000), Map.of(pump, 0.0005));
+
+        assertThat(reported).isNotNull();
+        assertThat(reported.getKey()).isGreaterThan(20000 + GlassFlowMonitor.EMPTY_PERSIST_MS);
     }
 
     @Test
@@ -91,13 +103,16 @@ class GlassFlowMonitorTest {
     }
 
     @Test
-    void learnsNothingWhileOtherPumpsRunOrFromImplausibleFlows() {
+    void learnsNothingWhileOtherPumpsRunFromImplausibleFlowsOrARunThatEndedDry() {
         DcPump pump = pump(1000);
         DcPump other = pump(1000);
         GlassFlowMonitor monitor = new GlassFlowMonitor(false, true);
 
         run(monitor, 0, 10000, t -> 0.016 * t, Map.of(pump, 0.01, other, 0.01));
         run(monitor, 11000, 20000, t -> 0.001 * t, Map.of(pump, 0.01));
+        monitor.onSample(20500, 20, Map.of());
+        // a plausible 80 % of the promised flow, but the container runs dry for the last 5 s
+        run(monitor, 21000, 35000, t -> 0.008 * (Math.min(t, 30000) - 21000), Map.of(pump, 0.01));
         monitor.finish();
 
         assertThat(pump.getTimePerClInMs()).isEqualTo(1000);

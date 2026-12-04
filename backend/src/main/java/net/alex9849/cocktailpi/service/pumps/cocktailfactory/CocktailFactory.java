@@ -14,6 +14,7 @@ import net.alex9849.cocktailpi.model.recipe.productionstep.ProductionStep;
 import net.alex9849.cocktailpi.model.recipe.productionstep.ProductionStepIngredient;
 import net.alex9849.cocktailpi.model.recipe.productionstep.WrittenInstructionProductionStep;
 import net.alex9849.cocktailpi.model.user.User;
+import net.alex9849.cocktailpi.payload.dto.system.settings.LoadCellSettingsDto;
 import net.alex9849.cocktailpi.service.LoadCellService;
 import net.alex9849.cocktailpi.service.pumps.cocktailfactory.productionstepworker.*;
 import net.alex9849.cocktailpi.utils.SpringUtility;
@@ -38,8 +39,6 @@ public class CocktailFactory {
     private final Integer powerLimit;
     private final Map<Long, Integer> pumpedAmountByIngredientId = new HashMap<>();
     private RelativeLoadCellReader relativeLoadCellReader;
-    private boolean detectEmptyContainers;
-    private boolean learnFlowRates;
 
     private CocktailProgress.State previousState = null;
     // a continue that arrived during the pause before a manual step, applied once that step has started
@@ -61,8 +60,6 @@ public class CocktailFactory {
         if (loadCell != null && loadCell.isCalibrated()) {
             loadCell.getLoadCellReader().readCurrent();
             this.relativeLoadCellReader = new RelativeLoadCellReader(loadCell.getLoadCellReader());
-            this.detectEmptyContainers = lcs.getDispensingAreaSettings().isDetectEmptyContainers();
-            this.learnFlowRates = lcs.getDispensingAreaSettings().isLearnFlowRates();
         }
         Map<Long, List<Pump>> pumpsByIngredientId = pumps.stream()
                 .filter(x -> x.getCurrentIngredient() != null)
@@ -183,12 +180,23 @@ public class CocktailFactory {
                     automaticProductionSteps, MINIMAL_PUMP_OPERATION_TIME_IN_MS, MINIMAL_PUMP_BREAK_TIME_IN_MS, remainingFillingLevelByPump, powerLimit);
 
             for(PumpTimingStepCalculator stepCalculator : stepCalculators) {
-                GlassFlowMonitor glassFlowMonitor = detectEmptyContainers || learnFlowRates
-                        ? new GlassFlowMonitor(detectEmptyContainers, learnFlowRates) : null;
-                workers.add(new AutomaticProductionStepWorker(this, pStep, stepCalculator, relativeLoadCellReader, glassFlowMonitor));
+                workers.add(new AutomaticProductionStepWorker(this, pStep, stepCalculator, relativeLoadCellReader, newGlassFlowMonitor()));
             }
         }
         return workers;
+    }
+
+    /** Null if the glass isn't watched while pumping. */
+    private GlassFlowMonitor newGlassFlowMonitor() {
+        if (relativeLoadCellReader == null) {
+            return null;
+        }
+        LoadCellService loadCellService = SpringUtility.getBean(LoadCellService.class);
+        LoadCellSettingsDto.Duplex.DispensingArea settings = loadCellService.getDispensingAreaSettings();
+        if (!settings.isDetectEmptyContainers() && !settings.isLearnFlowRates()) {
+            return null;
+        }
+        return new GlassFlowMonitor(settings.isDetectEmptyContainers(), settings.isLearnFlowRates());
     }
 
     public void requestPumpPersist(Set<Pump> pumps) {

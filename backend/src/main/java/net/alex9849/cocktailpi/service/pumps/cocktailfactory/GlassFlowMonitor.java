@@ -5,15 +5,19 @@ import net.alex9849.cocktailpi.model.pump.Pump;
 import net.alex9849.cocktailpi.model.pump.StepperPump;
 
 import java.util.*;
+import java.util.stream.IntStream;
 
 /**
  * Compares the weight of the glass with what the running pumps should deliver. Reports the running pumps if the glass
- * fills far too slowly for a while (their containers are probably empty) and adjusts the calibration of a DC or stepper
+ * fills far too slowly for a while (their containers are probably empty), with what they have to pump extra after
+ * the refill, and adjusts the calibration of a DC or stepper
  * pump that ran alone to the flow that has been measured. Flows are fitted robustly: touching, pushing or lifting the
  * glass for a moment neither pauses the production nor skews the calibration.
  */
 public class GlassFlowMonitor {
+    // flows are judged over at least this long and MIN_EXPECTED_ML (slow pumps need longer), at most MAX_WINDOW_MS
     static final long WINDOW_MS = 3000;
+    static final long MAX_WINDOW_MS = 15000;
     // the glass has to fill too slowly for this long before the pumps are reported
     static final long EMPTY_PERSIST_MS = 3000;
     static final double MIN_EXPECTED_ML = 5;
@@ -24,12 +28,14 @@ public class GlassFlowMonitor {
     static final double MAX_LEARN_DEVIATION = 1.5;
     static final double OUTLIER_GRAMS = 3;
     static final double MAX_OUTLIER_SHARE = 0.25;
+    // the fit compares all pairs of samples: thinned out to this many
+    static final int MAX_FIT_SAMPLES = 40;
 
     record Sample(long time, double grams, double expectedMl) {}
 
     private final boolean detectEmpty;
     private final boolean learn;
-    private final Deque<Sample> window = new ArrayDeque<>();
+    private final List<Sample> window = new ArrayList<>();
     private final List<Sample> soloSamples = new ArrayList<>();
     private Pump soloPump;
     private long soloSince;
@@ -38,6 +44,8 @@ public class GlassFlowMonitor {
     // after a refill the tubes fill up first: until then nothing reaches the glass
     private double ignoreUntilMl;
     private Long tooSlowSince;
+    // where the window began when the glass started filling too slowly: what was expected since then has been missed
+    private Sample dryFrom;
 
     public GlassFlowMonitor(boolean detectEmpty, boolean learn) {
         this.detectEmpty = detectEmpty;
@@ -46,9 +54,10 @@ public class GlassFlowMonitor {
 
     /**
      * @param mlPerMsByRunningPump the pumps running right now with the flow their calibration promises
-     * @return the running pumps if the glass hasn't been filling for a while, else an empty set
+     * @return if the glass hasn't been filling for a while, the running pumps with the ml they have to pump extra once
+     * refilled (refilling the tube and what they pumped dry), else an empty map
      */
-    public Set<Pump> onSample(long now, long grams, Map<Pump, Double> mlPerMsByRunningPump) {
+    public Map<Pump, Double> onSample(long now, long grams, Map<Pump, Double> mlPerMsByRunningPump) {
         if (lastTime != null) {
             expectedMl += (now - lastTime) * mlPerMsByRunningPump.values().stream().mapToDouble(x -> x).sum();
         }
@@ -60,23 +69,26 @@ public class GlassFlowMonitor {
             trackSolo(primed && (single instanceof DcPump || single instanceof StepperPump) ? single : null, sample);
         }
         if (!detectEmpty) {
-            return Set.of();
+            return Map.of();
         }
-        window.addLast(sample);
-        while (now - window.getFirst().time() > WINDOW_MS) {
-            window.removeFirst();
-        }
-        if (mlPerMsByRunningPump.isEmpty() || !isTooSlow()) {
+        window.add(sample);
+        window.subList(0, window.size() - recent(window).size()).clear();
+        if (mlPerMsByRunningPump.isEmpty() || window.get(0).expectedMl() < ignoreUntilMl || !isTooSlow(window)) {
             tooSlowSince = null;
-            return Set.of();
+            return Map.of();
         }
         if (tooSlowSince == null) {
             tooSlowSince = now;
+            dryFrom = window.get(0);
         }
         if (now - tooSlowSince < EMPTY_PERSIST_MS) {
-            return Set.of();
+            return Map.of();
         }
-        return new HashSet<>(mlPerMsByRunningPump.keySet());
+        double dryMl = Math.max(0, expectedMl - dryFrom.expectedMl() - (grams - dryFrom.grams()));
+        double mlPerMs = mlPerMsByRunningPump.values().stream().mapToDouble(x -> x).sum();
+        Map<Pump, Double> extraMlByPump = new HashMap<>();
+        mlPerMsByRunningPump.forEach((pump, flow) -> extraMlByPump.put(pump, pump.getTubeCapacityInMl() + dryMl * flow / mlPerMs));
+        return extraMlByPump;
     }
 
     /** The production continues after the containers of the given pumps have been refilled. */
@@ -93,15 +105,27 @@ public class GlassFlowMonitor {
         trackSolo(null, null);
     }
 
-    private boolean isTooSlow() {
-        Sample first = window.getFirst();
-        Sample last = window.getLast();
+    /** The newest samples that span WINDOW_MS and MIN_EXPECTED_ML, but at most MAX_WINDOW_MS. */
+    private static List<Sample> recent(List<Sample> samples) {
+        Sample last = samples.get(samples.size() - 1);
+        int from = samples.size() - 1;
+        while (from > 0 && last.time() - samples.get(from - 1).time() <= MAX_WINDOW_MS
+                && (last.time() - samples.get(from).time() < WINDOW_MS || last.expectedMl() - samples.get(from).expectedMl() < MIN_EXPECTED_ML)) {
+            from--;
+        }
+        return samples.subList(from, samples.size());
+    }
+
+    private static boolean isTooSlow(List<Sample> samples) {
+        Sample first = samples.get(0);
+        Sample last = samples.get(samples.size() - 1);
+        long span = last.time() - first.time();
         double expected = last.expectedMl() - first.expectedMl();
-        if (first.expectedMl() < ignoreUntilMl || expected < MIN_EXPECTED_ML || last.time() - first.time() < WINDOW_MS / 2) {
+        if (expected < MIN_EXPECTED_ML || span < WINDOW_MS) {
             return false;
         }
-        Double flow = robustFlow(window);
-        return flow != null && flow * (last.time() - first.time()) < EMPTY_FLOW_SHARE * expected;
+        Double flow = robustFlow(samples);
+        return flow != null && flow * span < EMPTY_FLOW_SHARE * expected;
     }
 
     private void trackSolo(Pump pump, Sample sample) {
@@ -121,6 +145,7 @@ public class GlassFlowMonitor {
             long span = last.time() - first.time();
             double expected = last.expectedMl() - first.expectedMl();
             Double flow = robustFlow(soloSamples);
+            // a container running dry at the end is no slow pump: the fit ignores a short dry tail and rejects a long one
             if (span >= WINDOW_MS && expected >= MIN_EXPECTED_ML && flow != null) {
                 double factor = flow * span / expected;
                 if (factor <= MAX_LEARN_DEVIATION && factor >= 1 / MAX_LEARN_DEVIATION) {
@@ -145,8 +170,9 @@ public class GlassFlowMonitor {
      * don't move. Null if more than a quarter of the samples lie more than OUTLIER_GRAMS off the fitted line: the glass
      * has been disturbed too much to tell.
      */
-    static Double robustFlow(Collection<Sample> samples) {
-        List<Sample> list = new ArrayList<>(samples);
+    static Double robustFlow(List<Sample> samples) {
+        int every = (samples.size() + MAX_FIT_SAMPLES - 1) / MAX_FIT_SAMPLES;
+        List<Sample> list = IntStream.range(0, samples.size()).filter(i -> i % every == 0).mapToObj(samples::get).toList();
         List<Double> slopes = new ArrayList<>();
         for (int i = 0; i < list.size(); i++) {
             for (int j = i + 1; j < list.size(); j++) {
