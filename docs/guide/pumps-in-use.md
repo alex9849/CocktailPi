@@ -30,9 +30,10 @@ check. **Tube capacity (in ml)** is the amount of liquid in the tube between bot
 for pumping up and back.
 
 With a calibrated [load cell](#load-cell-and-valves) and a glass on it, the motor tester weighs the test run
-itself and fills in **Actual ml pumped** (you can still correct it). **Measure an empty tube with the load
-cell** runs the pump with an empty tube until liquid arrives in the glass and saves what was pumped until then
-as the tube capacity (**Stop** ends it early). The load cell reacts with a short delay, so the result can come
+itself and fills in **Actual ml pumped** (you can still correct it). **Pump back, then measure the empty tube
+with the load cell** empties the tube by [reverse pumping](#reverse-pumping) (so it needs that), then runs the
+pump until liquid arrives in the glass and saves what was pumped until then as the tube capacity (**Stop** ends
+it early). The load cell reacts with a short delay, so the result can come
 out about 1 ml high.
 
 ![Pump setup assistant](/img/screenshots/management_pump_setup.png)

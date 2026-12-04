@@ -247,9 +247,15 @@
                 :color="measuringTube ? 'negative' : undefined"
                 :icon="measuringTube ? mdiStop : mdiScale"
                 :label="measuringTube ? $t('component.pump_tester.stop_btn_label') : $t('page.pump_setup.calibration.tube_capacity_measure_btn_label')"
-                :disable="pump.state === 'INCOMPLETE'"
+                :disable="pump.state === 'INCOMPLETE' || !pump.canControlDirection"
                 @click="onClickMeasureTube"
               />
+              <div
+                v-if="hasCalibratedLoadCell && !pump.canControlDirection"
+                class="text-caption q-mt-xs"
+              >
+                {{ $t('page.pump_setup.calibration.tube_capacity_measure_needs_reverse') }}
+              </div>
             </template>
           </c-assistant-container>
           <q-separator
@@ -699,7 +705,7 @@ export default {
           this.attrState[attr].loading = false
         })
     },
-    // pumps until liquid arrives in the glass: what has been pumped until then filled the empty tube
+    // pumps the tube empty, then until liquid arrives in the glass: what has been pumped until then filled the tube
     onClickMeasureTube () {
       if (this.measuringTube) {
         this.tubeMeasureStopped = true
@@ -708,15 +714,18 @@ export default {
       }
       this.measuringTube = true
       this.tubeMeasureStopped = false
-      // the job ends by itself after 100 ml at the latest; leaving the page ends the polling
+      // the jobs end by themselves, measuring after 100 ml at the latest; leaving the page ends the polling
       const awaitMetrics = (jobId, tries) => PumpService.getMetrics(jobId)
         .then(metrics => metrics.stopTime || !tries || !this.measuringTube
           ? metrics
           : new Promise(resolve => setTimeout(resolve, 500)).then(() => awaitMetrics(jobId, tries - 1)))
-      PumpService.dispatchPumpAdvice(this.pump.id, { type: 'MEASURE_TUBE', amount: 1 })
+      const isCancelled = metrics => !metrics?.stopTime || !this.measuringTube || this.tubeMeasureStopped
+      const runJob = type => PumpService.dispatchPumpAdvice(this.pump.id, { type, amount: 1 })
         .then(jobId => awaitMetrics(jobId, 600))
+      runJob('PUMP_DOWN')
+        .then(metrics => isCancelled(metrics) ? null : runJob('MEASURE_TUBE'))
         .then(metrics => {
-          if (!metrics.stopTime || !this.measuringTube || this.tubeMeasureStopped) {
+          if (isCancelled(metrics)) {
             return
           }
           if (metrics.mlMeasured === null) {

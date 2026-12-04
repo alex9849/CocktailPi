@@ -769,7 +769,8 @@ export default {
         handle: 'Calibrate',
         headline: 'Calibrate your pump',
         tube_capacity_label: 'Tube capacity (in ml)',
-        tube_capacity_measure_btn_label: 'Measure an empty tube with the load cell',
+        tube_capacity_measure_btn_label: 'Pump back, then measure the empty tube with the load cell',
+        tube_capacity_measure_needs_reverse: 'Needs reverse pumping to empty the tube first',
         tube_capacity_measure_failed: 'No liquid arrived in the glass',
         tube_capacity_desc: 'The tube capacity determines how much liquid is needed to fill the hose that connects ' +
           'the liquid container with the dispensing part of your cocktail machine. This metric is used to ' +

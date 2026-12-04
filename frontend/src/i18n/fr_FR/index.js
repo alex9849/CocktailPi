@@ -769,7 +769,8 @@ export default {
         handle: 'Étalonner',
         headline: 'Étalonnez votre pompe',
         tube_capacity_label: 'Volume du tuyau (en ml)',
-        tube_capacity_measure_btn_label: 'Mesurer un tuyau vide avec le capteur de poids',
+        tube_capacity_measure_btn_label: 'Repomper, puis mesurer le tuyau vide avec le capteur de poids',
+        tube_capacity_measure_needs_reverse: 'Nécessite le pompage inverse pour vider d\'abord le tuyau',
         tube_capacity_measure_failed: 'Aucun liquide n\'est arrivé dans le verre',
         tube_capacity_desc: 'Le volume du tuyau correspond à la quantité de liquide nécessaire pour remplir le tuyau qui relie ' +
           'le récipient à la sortie de votre machine à cocktails. Cette valeur sert à ' +

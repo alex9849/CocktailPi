@@ -769,7 +769,8 @@ export default {
         handle: 'Calibrar',
         headline: 'Calibra tu bomba',
         tube_capacity_label: 'Capacidad del tubo (en ml)',
-        tube_capacity_measure_btn_label: 'Medir un tubo vacío con la célula de carga',
+        tube_capacity_measure_btn_label: 'Bombear de vuelta y medir el tubo vacío con la célula de carga',
+        tube_capacity_measure_needs_reverse: 'Requiere bombeo inverso para vaciar antes el tubo',
         tube_capacity_measure_failed: 'No llegó líquido al vaso',
         tube_capacity_desc: 'La capacidad del tubo indica cuánto líquido hace falta para llenar el tubo que une ' +
           'el recipiente del líquido con la salida de tu máquina de cócteles. Este valor se usa para ' +

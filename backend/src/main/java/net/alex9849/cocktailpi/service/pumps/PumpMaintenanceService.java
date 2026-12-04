@@ -176,6 +176,10 @@ public class PumpMaintenanceService {
             cancelByPumpId(pump.getId());
         }
 
+        if (direction == Direction.FORWARD && this.direction == Direction.BACKWARD) {
+            // a pump back has finished, but its callback hasn't switched back yet (e.g. pump back, then measure the tube)
+            setDirection(Direction.FORWARD);
+        }
         double overshootMultiplier = 1;
         if (direction == Direction.BACKWARD) {
             ReversePumpSettings rps = getReversePumpingSettings();
