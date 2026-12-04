@@ -27,8 +27,12 @@ public class OrderQueueService {
     @Autowired
     private WebSocketService webSocketService;
 
+    @Autowired
+    private EventModeService eventModeService;
+
+    /** During the event mode only the orders of recipes on the menu: the others can't be made */
     public List<OrderQueueEntry> getAll() {
-        return orderQueueRepository.findAll();
+        return orderQueueRepository.findAll(eventModeService.getCollectionId().orElse(null));
     }
 
     public OrderQueueEntry add(User user, String name, Recipe recipe, CocktailOrderConfiguration orderConfig) {

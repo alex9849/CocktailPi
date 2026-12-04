@@ -53,12 +53,19 @@ public class OrderQueueRepository extends JdbcDaoSupport {
         });
     }
 
-    /** Oldest first */
-    public List<OrderQueueEntry> findAll() {
+    /**
+     * Oldest first
+     * @param menuCollectionId only orders of recipes in that collection (event mode), null: all orders
+     */
+    public List<OrderQueueEntry> findAll(Long menuCollectionId) {
         return getJdbcTemplate().execute((ConnectionCallback<List<OrderQueueEntry>>) con -> {
-            ResultSet rs = con.prepareStatement("SELECT q.*, coalesce(r.name, i.name) AS recipe_name FROM order_queue q " +
+            PreparedStatement pstmt = con.prepareStatement("SELECT q.*, coalesce(r.name, i.name) AS recipe_name FROM order_queue q " +
                     "LEFT JOIN recipes r ON r.id = q.recipe_id LEFT JOIN ingredients i ON i.id = q.ingredient_id " +
-                    "ORDER BY q.queued_at, q.id").executeQuery();
+                    "WHERE ? IS NULL OR q.recipe_id IN (SELECT recipe_id FROM collection_recipes WHERE collection_id = ?) " +
+                    "ORDER BY q.queued_at, q.id");
+            pstmt.setObject(1, menuCollectionId);
+            pstmt.setObject(2, menuCollectionId);
+            ResultSet rs = pstmt.executeQuery();
             List<OrderQueueEntry> entries = new ArrayList<>();
             while (rs.next()) {
                 OrderQueueEntry entry = new OrderQueueEntry();
@@ -79,7 +86,7 @@ public class OrderQueueRepository extends JdbcDaoSupport {
     }
 
     public Optional<OrderQueueEntry> findById(long id) {
-        return findAll().stream().filter(x -> x.getId() == id).findFirst();
+        return findAll(null).stream().filter(x -> x.getId() == id).findFirst();
     }
 
     public boolean delete(long id) {

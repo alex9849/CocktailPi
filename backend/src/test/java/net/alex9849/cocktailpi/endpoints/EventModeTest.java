@@ -6,6 +6,7 @@ import net.alex9849.cocktailpi.repository.OptionsRepository;
 import net.alex9849.cocktailpi.model.user.ERole;
 import net.alex9849.cocktailpi.repository.OrderHistoryRepository;
 import net.alex9849.cocktailpi.service.EventModeService;
+import net.alex9849.cocktailpi.service.OrderQueueService;
 import net.alex9849.cocktailpi.testsupport.ApiClient;
 import net.alex9849.cocktailpi.testsupport.ApiClient.Response;
 import net.alex9849.cocktailpi.testsupport.IntegrationTest;
@@ -35,6 +36,9 @@ class EventModeTest {
 
     @Autowired
     private OrderHistoryRepository orderHistoryRepository;
+
+    @Autowired
+    private OrderQueueService orderQueueService;
 
     private ApiClient superAdmin;
     private ApiClient admin;
@@ -113,7 +117,10 @@ class EventModeTest {
                 "customisations", map("boost", 100, "additionalIngredients", List.of()),
                 "productionStepReplacements", List.of(), "ingredientGroupReplacements", List.of());
         assertThat(user.put("/api/system/settings/eventmode", collectionId).status()).isEqualTo(403);
+        long queued = user.post("/api/cocktail/queue/" + notInMenu, map("name", "x", "orderConfiguration", order)).id();
         setEventMode(collectionId);
+        // can't be made during the event mode
+        assertThat(orderQueueService.getAll()).noneMatch(x -> x.getId() == queued);
         assertThat(eventMode().get("collectionName").asString()).isEqualTo("Evening " + suffix);
 
         for (ApiClient restricted : List.of(user, creator)) {

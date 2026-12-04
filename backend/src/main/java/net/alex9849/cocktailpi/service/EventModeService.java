@@ -5,6 +5,7 @@ import net.alex9849.cocktailpi.model.user.ERole;
 import net.alex9849.cocktailpi.model.user.User;
 import net.alex9849.cocktailpi.repository.CollectionRepository;
 import net.alex9849.cocktailpi.repository.OptionsRepository;
+import net.alex9849.cocktailpi.repository.OrderQueueRepository;
 import net.alex9849.cocktailpi.repository.RecipeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -38,6 +39,9 @@ public class EventModeService {
     private RecipeRepository recipeRepository;
 
     @Autowired
+    private OrderQueueRepository orderQueueRepository;
+
+    @Autowired
     private WebSocketService webSocketService;
 
     public Optional<Long> getCollectionId() {
@@ -62,6 +66,7 @@ public class EventModeService {
             optionsRepository.setOption(REPO_KEY_COLLECTION_ID, String.valueOf(collectionId));
         }
         webSocketService.invalidateGlobalSettings();
+        webSocketService.broadcastOrderQueue(orderQueueRepository.findAll(collectionId));
     }
 
     /** @return true if the current request is restricted to the event collection (admins are exempt) */
