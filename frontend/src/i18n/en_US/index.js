@@ -955,7 +955,6 @@ export default {
       }
     },
     dashboard: {
-      headline: 'Dashboard',
       makeable_headline: 'Ready to make',
       show_all_btn_label: 'Show all',
       order_again_headline: 'Order again',

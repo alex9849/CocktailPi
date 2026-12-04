@@ -902,7 +902,6 @@ export default {
       }
     },
     dashboard: {
-      headline: 'Dashboard',
       makeable_headline: 'Jetzt machbar',
       show_all_btn_label: 'Alle anzeigen',
       order_again_headline: 'Nochmal bestellen',

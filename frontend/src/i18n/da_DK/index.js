@@ -889,7 +889,6 @@ export default {
       }
     },
     dashboard: {
-      headline: 'Dashboard',
       makeable_headline: 'Klar til at lave',
       show_all_btn_label: 'Vis alle',
       order_again_headline: 'Bestil igen',

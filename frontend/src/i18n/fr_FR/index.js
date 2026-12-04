@@ -955,7 +955,6 @@ export default {
       }
     },
     dashboard: {
-      headline: 'Tableau de bord',
       makeable_headline: 'Prêts à préparer',
       show_all_btn_label: 'Tout afficher',
       order_again_headline: 'Commander à nouveau',

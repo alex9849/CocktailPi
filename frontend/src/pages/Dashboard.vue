@@ -1,6 +1,6 @@
 <template>
   <q-page class="page-content" padding>
-    <h5 class="q-mb-none">{{ $t('page.dashboard.headline') }}</h5>
+    <h5 class="q-mb-none">{{ $t('layout.full_layout.sidebar.me.dashboard') }}</h5>
     <div class="text-subtitle1 q-mb-md" style="opacity: 0.7">{{ quote }}</div>
 
     <!-- blocks without content are hidden; each one is shown from the role on that can act on it -->
@@ -26,24 +26,16 @@
             <q-item-section>{{ notice.text }}</q-item-section>
             <q-item-section side>
               <q-btn
-                v-if="notice.pump"
-                color="positive"
-                no-caps
-                dense
-                class="q-px-sm"
-                :label="$t('page.dashboard.notices.refill_btn_label')"
-                :loading="refilling.has(notice.pump.id)"
-                :disable="!!runningStateByPumpId.get(notice.pump.id)?.runningState"
-                @click="onRefill(notice.pump)"
-              />
-              <q-btn
-                v-else-if="notice.to"
-                color="info"
+                v-if="notice.label"
+                :color="notice.to ? 'info' : 'positive'"
                 no-caps
                 dense
                 class="q-px-sm"
                 :label="notice.label"
                 :to="notice.to"
+                :loading="notice.loading"
+                :disable="notice.disable"
+                @click="notice.onClick?.()"
               />
             </q-item-section>
           </q-item>
@@ -52,11 +44,11 @@
     </template>
 
     <div
-      v-if="today"
+      v-if="today?.finishedOrders"
       class="row items-center q-gutter-sm q-mb-lg"
     >
       <div class="col text-subtitle1">
-        {{ $t('page.dashboard.today', { cocktails: $t('page.dashboard.cocktails', today.finishedOrders), amount: today.dispensedMl }) }}
+        {{ $t('page.dashboard.today', { cocktails: $t('page.dashboard.cocktails', today.finishedOrders), amount: dispensedMlToday }) }}
       </div>
       <q-btn
         color="info"
@@ -184,6 +176,9 @@ export default {
       hasCocktailProgress: 'cocktailProgress/hasCocktailProgress',
       color: 'appearance/getNormalColors'
     }),
+    dispensedMlToday () {
+      return this.today.ingredients.filter(x => x.unit === 'ml').reduce((sum, x) => sum + x.amount, 0)
+    },
     lowPumps () {
       if (!this.isPumpIngredientEditor) {
         return []
@@ -204,14 +199,19 @@ export default {
           text: this.$t('page.dashboard.notices.' + (pump.fillingLevelInMl === 0 ? 'empty' : 'low'), {
             pump: pump.printName, ingredient: pump.currentIngredient.name, amount: pump.fillingLevelInMl
           }),
-          pump: this.refillablePumpIds.includes(pump.id) ? pump : null
+          ...(this.refillablePumpIds.includes(pump.id) && {
+            label: this.$t('page.dashboard.notices.refill_btn_label'),
+            loading: this.refilling.has(pump.id),
+            disable: !!this.runningStateByPumpId.get(pump.id)?.runningState,
+            onClick: () => this.onRefill(pump)
+          })
         })
       }
       if (this.isAdmin) {
         for (const pump of this.pumps.filter(x => x.state !== 'READY')) {
           notices.push({
             key: 'setup' + pump.id,
-            color: 'negative',
+            color: 'warning',
             text: this.$t('page.dashboard.notices.incomplete', { pump: pump.printName }),
             label: this.$t('page.dashboard.notices.setup_btn_label'),
             to: { name: 'editpump', params: { pumpId: pump.id } }
@@ -251,12 +251,7 @@ export default {
       if (this.isPumpIngredientEditor) {
         const startOfDay = new Date().setHours(0, 0, 0, 0)
         CocktailService.getStatistics(startOfDay, Date.now()).then(statistics => {
-          this.today = statistics.finishedOrders === 0
-            ? null
-            : {
-                finishedOrders: statistics.finishedOrders,
-                dispensedMl: statistics.ingredients.filter(x => x.unit === 'ml').reduce((sum, x) => sum + x.amount, 0)
-              }
+          this.today = statistics
         })
       }
     },
