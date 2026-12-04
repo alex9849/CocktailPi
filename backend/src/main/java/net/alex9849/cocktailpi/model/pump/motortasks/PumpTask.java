@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 public abstract class PumpTask implements Runnable {
     public enum State {
@@ -172,7 +174,7 @@ public abstract class PumpTask implements Runnable {
         try {
             cdl.await();
             this.startTime = System.currentTimeMillis();
-            Long tare = scale == null ? null : scale.readFromNow(7).get();
+            Long tare = scale == null ? null : weigh();
             if(tare != null && untilLiquidArrives) {
                 stopWhenLiquidArrives(tare);
             }
@@ -185,7 +187,8 @@ public abstract class PumpTask implements Runnable {
             stopRunTimeTrack();
             if(tare != null && !untilLiquidArrives && !isCancelledExecutionThread()) {
                 Thread.sleep(DRIPPING_MS);
-                mlMeasured = scale.readFromNow(7).get() - tare;
+                Long grams = weigh();
+                mlMeasured = grams == null ? null : grams - tare;
             }
             this.stopTime = System.currentTimeMillis();
             PumpJobState.RunningState runningState = getRunningState();
@@ -243,12 +246,21 @@ public abstract class PumpTask implements Runnable {
         this.untilLiquidArrives = untilLiquidArrives;
     }
 
+    /** Null if the load cell doesn't answer: then the job just isn't weighed. */
+    private Long weigh() throws InterruptedException {
+        try {
+            return scale.readFromNow(7).get(2, TimeUnit.SECONDS);
+        } catch (ExecutionException | TimeoutException e) {
+            return null;
+        }
+    }
+
     private void stopWhenLiquidArrives(long tare) {
         Thread watcher = new Thread(() -> {
             try {
                 long arrivedSince = 0;
                 while (!isFinished()) {
-                    long grams = scale.readCurrent(5).get() - tare;
+                    long grams = scale.readCurrent(5).get(2, TimeUnit.SECONDS) - tare;
                     if (grams < LIQUID_ARRIVED_GRAMS) {
                         arrivedSince = 0;
                     } else if (arrivedSince == 0) {
@@ -256,12 +268,13 @@ public abstract class PumpTask implements Runnable {
                     } else if (System.currentTimeMillis() - arrivedSince >= LIQUID_ARRIVED_MS) {
                         // a peak from touching the glass is shorter
                         mlMeasured = grams;
+                        pump.setPumpedUp(true);
                         cancel();
                         return;
                     }
                     Thread.sleep(50);
                 }
-            } catch (InterruptedException | ExecutionException ignored) {}
+            } catch (InterruptedException | ExecutionException | TimeoutException ignored) {}
         });
         watcher.setDaemon(true);
         watcher.start();

@@ -36,8 +36,23 @@ class PumpTaskWeighingTest {
     }
 
     @Test
+    void runsUnweighedIfTheLoadCellDoesNotAnswer() {
+        StepperPump pump = stepperPump(automated("Gin"), 1000, 1000, 20000, 100000);
+        LoadCellReader scale = Mockito.mock(LoadCellReader.class);
+        Mockito.when(scale.readFromNow(7)).thenReturn(new CompletableFuture<>());
+        StepperMotorTask task = new StepperMotorTask(null, pump, Direction.FORWARD, false, 2000);
+        task.weighWith(scale, false);
+
+        JobMetrics metrics = runToEnd(task);
+
+        assertThat(metrics.getMlMeasured()).isNull();
+        assertThat(metrics.getStepsMade()).isEqualTo(2000);
+    }
+
+    @Test
     void stopsFillingAnEmptyTubeOnceLiquidArrivesInTheGlass() {
         StepperPump pump = stepperPump(automated("Gin"), 1000, 1000, 2000, 100000);
+        pump.setPumpedUp(false);
         LoadCellReader scale = Mockito.mock(LoadCellReader.class);
         Mockito.when(scale.readFromNow(7)).thenReturn(CompletableFuture.completedFuture(10L));
         long start = System.currentTimeMillis();
@@ -53,5 +68,6 @@ class PumpTaskWeighingTest {
 
         assertThat(metrics.getMlMeasured()).isEqualTo(6);
         assertThat(metrics.getStepsMade()).isBetween(2000L, 5000L);
+        assertThat(pump.isPumpedUp()).isTrue();
     }
 }

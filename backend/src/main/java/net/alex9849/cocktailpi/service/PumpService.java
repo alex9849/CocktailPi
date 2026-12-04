@@ -121,7 +121,8 @@ public class PumpService {
                 () -> {
                     try {
                         maintenanceService.reschedulePumpBack();
-                        if(advice.getType() == PumpAdvice.Type.PUMP_UP || advice.getType() == PumpAdvice.Type.PUMP_DOWN) {
+                        if(advice.getType() == PumpAdvice.Type.PUMP_UP || advice.getType() == PumpAdvice.Type.PUMP_DOWN
+                                || advice.getType() == PumpAdvice.Type.MEASURE_TUBE) {
                             dataService.updatePump(pump);
                             broadCastPumpLayout();
                         }
