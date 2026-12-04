@@ -6,12 +6,12 @@
   >
     <q-toolbar>
       <slot name="left" />
-      <q-toolbar-title class="items-center flex">
+      <q-toolbar-title class="items-center flex no-wrap">
         <q-icon
           size="md"
           :name="mdiGlassCocktail"
         />
-        {{ getProjectName }}
+        <span class="ellipsis">{{ getProjectName }}</span>
       </q-toolbar-title>
 
       <!-- admins are exempt from the event mode: remind them that the others only see its collection -->
