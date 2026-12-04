@@ -34,6 +34,8 @@ public abstract class AbstractPumpingProductionStepWorker extends AbstractProduc
     private volatile Valve openValve;
     // paused while not empty: the pumps whose containers get refilled, with the ml they pump extra afterwards
     private volatile Map<Pump, Double> emptyPumps = Map.of();
+    // a pump filling its empty tube stops once the liquid arrives in the glass
+    private volatile boolean tubeFilled;
     private final Object pauseLock = new Object();
     private long pausedAt;
 
@@ -128,7 +130,7 @@ public abstract class AbstractPumpingProductionStepWorker extends AbstractProduc
                         MultiStepper multiStepper = new MultiStepper();
                         steppersToSteps.keySet().forEach(x -> multiStepper.addStepper(x.getMotorDriver()));
                         try (AffinityLock al = AffinityLock.acquireCore()) {
-                            while (!isPaused() && multiStepper.runRound()) {
+                            while (!isPaused() && !tubeFilled && multiStepper.runRound()) {
                                 if(Thread.interrupted()) {
                                     return;
                                 }
@@ -278,6 +280,20 @@ public abstract class AbstractPumpingProductionStepWorker extends AbstractProduc
             throw new RuntimeException(e);
         }
         Map<Pump, Double> extraMlByPump = this.glassFlowMonitor.onSample(System.currentTimeMillis(), grams, mlPerMsByRunningPump);
+        if (this.glassFlowMonitor.isTubeFilled() && !this.tubeFilled) {
+            this.tubeFilled = true;
+            this.scheduledPumpFutures.forEach(x -> x.cancel(false));
+            this.scheduledPumpFutures.clear();
+            for (PumpPhase pumpPhase : this.pumpPhases) {
+                if (pumpPhase.getState() != PumpPhase.State.FINISHED) {
+                    pumpPhase.getPump().getMotorDriver().setRunning(false);
+                    pumpPhase.setStarted();
+                    pumpPhase.setStopped();
+                    pumpPhasesStopped.countDown();
+                }
+            }
+            return;
+        }
         if (extraMlByPump.isEmpty()) {
             return;
         }

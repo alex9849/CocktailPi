@@ -115,7 +115,7 @@ public class CocktailFactory {
 
     private List<PumpUpProductionStepWorker> generatePumpUpWorker(Set<Pump> usedPumps) {
         if (powerLimit == null) {
-            return List.of(new PumpUpProductionStepWorker(this, usedPumps));
+            return List.of(newPumpUpWorker(usedPumps));
         }
         int remainingPowerLimit = powerLimit;
         List<PumpUpProductionStepWorker> pumpUpWorkers = new ArrayList<>();
@@ -125,7 +125,7 @@ public class CocktailFactory {
                 continue;
             }
             if(remainingPowerLimit < pump.getPowerConsumption()) {
-                pumpUpWorkers.add(new PumpUpProductionStepWorker(this, pumpUpPhasePumps));
+                pumpUpWorkers.add(newPumpUpWorker(pumpUpPhasePumps));
                 pumpUpPhasePumps = new HashSet<>();
                 remainingPowerLimit = powerLimit;
             }
@@ -133,9 +133,16 @@ public class CocktailFactory {
             remainingPowerLimit -= pump.getPowerConsumption();
         }
         if(!pumpUpPhasePumps.isEmpty()) {
-            pumpUpWorkers.add(new PumpUpProductionStepWorker(this, pumpUpPhasePumps));
+            pumpUpWorkers.add(newPumpUpWorker(pumpUpPhasePumps));
         }
         return pumpUpWorkers;
+    }
+
+    /** A pump that fills its empty tube alone measures the tube on the way. */
+    private PumpUpProductionStepWorker newPumpUpWorker(Set<Pump> pumps) {
+        List<Pump> notPumpedUp = pumps.stream().filter(x -> !x.isPumpedUp()).toList();
+        boolean measureTube = notPumpedUp.size() == 1 && GlassFlowMonitor.isLearnable(notPumpedUp.get(0));
+        return new PumpUpProductionStepWorker(this, pumps, relativeLoadCellReader, measureTube ? newGlassFlowMonitor(false) : null);
     }
 
     private List<AbstractProductionStepWorker> generateWorkers(ProductionStep pStep, Map<Long, List<Pump>> pumpsByIngredientId, Map<Pump, Integer> remainingFillingLevelByPump) {
@@ -180,23 +187,24 @@ public class CocktailFactory {
                     automaticProductionSteps, MINIMAL_PUMP_OPERATION_TIME_IN_MS, MINIMAL_PUMP_BREAK_TIME_IN_MS, remainingFillingLevelByPump, powerLimit);
 
             for(PumpTimingStepCalculator stepCalculator : stepCalculators) {
-                workers.add(new AutomaticProductionStepWorker(this, pStep, stepCalculator, relativeLoadCellReader, newGlassFlowMonitor()));
+                workers.add(new AutomaticProductionStepWorker(this, pStep, stepCalculator, relativeLoadCellReader, newGlassFlowMonitor(true)));
             }
         }
         return workers;
     }
 
     /** Null if the glass isn't watched while pumping. */
-    private GlassFlowMonitor newGlassFlowMonitor() {
+    private GlassFlowMonitor newGlassFlowMonitor(boolean detectEmpty) {
         if (relativeLoadCellReader == null) {
             return null;
         }
         LoadCellService loadCellService = SpringUtility.getBean(LoadCellService.class);
         LoadCellSettingsDto.Duplex.DispensingArea settings = loadCellService.getDispensingAreaSettings();
-        if (!settings.isDetectEmptyContainers() && !settings.isLearnFlowRates()) {
+        detectEmpty &= settings.isDetectEmptyContainers();
+        if (!detectEmpty && !settings.isLearnFlowRates()) {
             return null;
         }
-        return new GlassFlowMonitor(settings.isDetectEmptyContainers(), settings.isLearnFlowRates());
+        return new GlassFlowMonitor(detectEmpty, settings.isLearnFlowRates());
     }
 
     public void requestPumpPersist(Set<Pump> pumps) {

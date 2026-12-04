@@ -117,6 +117,22 @@ class GlassFlowMonitorTest {
     }
 
     @Test
+    void learnsTheTubeCapacityWhenTheLiquidArrivesFromAnEmptyTubeDespiteATouch() {
+        DcPump pump = pump(5000);
+        pump.setPumpedUp(false);
+        GlassFlowMonitor monitor = new GlassFlowMonitor(false, true);
+
+        // 2 ml/s, the 10 ml tube really holds 8 ml: liquid from 4 s on
+        run(monitor, 0, 3800, t -> touched(t, 0), Map.of(pump, 0.002));
+        assertThat(monitor.isTubeFilled()).isFalse();
+        run(monitor, 4000, 8000, t -> touched(t, 0.002 * (t - 4000)), Map.of(pump, 0.002));
+
+        assertThat(monitor.isTubeFilled()).isTrue();
+        // a quarter of the way to 8 ml
+        assertThat(pump.getTubeCapacityInMl()).isCloseTo(9.5, within(0.2));
+    }
+
+    @Test
     void learnsNothingWhileOtherPumpsRunFromImplausibleFlowsARunThatEndedDryOrASyrup() {
         DcPump pump = pump(1000);
         DcPump other = pump(1000);

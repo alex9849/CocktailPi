@@ -12,7 +12,8 @@ import java.util.stream.IntStream;
  * Compares the weight of the glass with what the running pumps should deliver. Reports the running pumps if the glass
  * fills far too slowly for a while (their containers are probably empty), with what they have to pump extra after
  * the refill. Valves aren't calibrated: an open valve is reported if the glass doesn't fill at all. Also adjusts the
- * calibration of a DC or stepper pump that ran alone to the flow that has been measured. Flows are fitted robustly: touching, pushing or lifting the
+ * calibration of a DC or stepper pump that ran alone to the flow that has been measured, or its tube capacity to
+ * what it pumped until the liquid arrived if it filled its empty tube alone. Flows are fitted robustly: touching, pushing or lifting the
  * glass for a moment neither pauses the production nor skews the calibration.
  */
 public class GlassFlowMonitor {
@@ -26,7 +27,11 @@ public class GlassFlowMonitor {
     // a pump that runs alone is measured from this long after it started (liquid on the way, glass settling)
     static final long LEARN_SETTLE_MS = 1000;
     static final double LEARN_RATE = 0.25;
-    static final double MAX_LEARN_DEVIATION = 1.5;
+    // also how much more than its tube capacity a pump filling its empty tube alone pumps at most
+    public static final double MAX_LEARN_DEVIATION = 1.5;
+    // the liquid has arrived once the glass weighs this much more, and keeps rising, for this long
+    static final double ARRIVAL_GRAMS = 2;
+    static final long ARRIVAL_MS = 1000;
     static final double OUTLIER_GRAMS = 3;
     static final double MAX_OUTLIER_SHARE = 0.25;
     // the fit compares all pairs of samples: thinned out to this many
@@ -39,6 +44,9 @@ public class GlassFlowMonitor {
     private final List<Sample> window = new ArrayList<>();
     private final List<Sample> soloSamples = new ArrayList<>();
     private Pump soloPump;
+    private Sample tubeStart;
+    private final List<Sample> arrival = new ArrayList<>();
+    private boolean tubeFilled;
     private long soloSince;
     private Long lastTime;
     private double expectedMl;
@@ -69,7 +77,11 @@ public class GlassFlowMonitor {
         boolean primed = expectedMl >= ignoreUntilMl;
         if (learn) {
             Pump single = mlPerMsByRunningPump.size() == 1 ? mlPerMsByRunningPump.keySet().iterator().next() : null;
-            trackSolo(primed && isLearnable(single) ? single : null, sample);
+            if (isLearnable(single) && !single.isPumpedUp()) {
+                trackTube(single, sample);
+            } else {
+                trackSolo(primed && isLearnable(single) ? single : null, sample);
+            }
         }
         if (!detectEmpty) {
             return Map.of();
@@ -108,6 +120,11 @@ public class GlassFlowMonitor {
         tooSlowSince = null;
         valveOpenSince = null;
         lastTime = null;
+    }
+
+    /** Whether the liquid has arrived in the glass from a pump that filled its empty tube alone. */
+    public boolean isTubeFilled() {
+        return tubeFilled;
     }
 
     public void finish() {
@@ -150,8 +167,34 @@ public class GlassFlowMonitor {
      * DC and stepper pumps, unless their ingredient has a pump time multiplier: a syrup's grams aren't its ml, and its
      * flow says nothing about the pump's calibration with water.
      */
-    private static boolean isLearnable(Pump pump) {
+    public static boolean isLearnable(Pump pump) {
         return (pump instanceof DcPump || pump instanceof StepperPump) && pump.getCurrentIngredient().getPumpTimeMultiplier() == 1;
+    }
+
+    private void trackTube(Pump pump, Sample sample) {
+        if (tubeStart == null) {
+            tubeStart = sample;
+        }
+        if (tubeFilled) {
+            return;
+        }
+        if (sample.grams() - tubeStart.grams() < ARRIVAL_GRAMS) {
+            arrival.clear();
+            return;
+        }
+        arrival.add(sample);
+        Sample first = arrival.get(0);
+        Double flow = robustFlow(arrival);
+        if (sample.time() - first.time() < ARRIVAL_MS || flow == null || flow <= 0) {
+            return;
+        }
+        tubeFilled = true;
+        // the tube held what had been pumped when the liquid arrived, except for what is in the glass already
+        double capacity = first.expectedMl() - (first.grams() - tubeStart.grams());
+        double tube = pump.getTubeCapacityInMl();
+        if (capacity <= tube * MAX_LEARN_DEVIATION && capacity >= tube / MAX_LEARN_DEVIATION) {
+            pump.setTubeCapacityInMl(Math.round(10 * (tube + LEARN_RATE * (capacity - tube))) / 10d);
+        }
     }
 
     private void trackSolo(Pump pump, Sample sample) {

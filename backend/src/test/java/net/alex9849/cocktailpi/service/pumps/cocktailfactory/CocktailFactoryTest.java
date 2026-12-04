@@ -291,7 +291,7 @@ class CocktailFactoryTest {
     @Test
     void cancellingWhileThePumpUpStepFinishesDoesNotDeadlock() {
         CocktailFactory factory = new CocktailFactory(feasible(instruction("Shake")), null, Set.of(), null);
-        PumpUpProductionStepWorker worker = new PumpUpProductionStepWorker(factory, Set.of());
+        PumpUpProductionStepWorker worker = new PumpUpProductionStepWorker(factory, Set.of(), null, null);
         AtomicReference<Thread> canceller = new AtomicReference<>();
         CountDownLatch finishing = new CountDownLatch(1);
         // the pump up worker persists the pumps at the start of onFinish(): hold its thread there
@@ -382,6 +382,38 @@ class CocktailFactoryTest {
 
             await().atMost(Duration.ofSeconds(2)).until(() -> factory.getCocktailprogress().getState() == CocktailProgress.State.RUNNING);
             await().atMost(Duration.ofSeconds(2)).until(() -> pump.getMotorDriver().getCurrentPosition() != 0);
+        } finally {
+            factory.cancelCocktail(false);
+        }
+    }
+
+    @Test
+    void aPumpFillingItsEmptyTubeAloneStopsOnceTheLiquidArrivesAndLearnsTheTubeCapacity() {
+        AutomatedIngredient gin = automated("Gin");
+        StepperPump pump = stepperPump(gin, 1000, 1000, 400, 100000); // 4 ml/s
+        pump.setTubeCapacityInMl(10d);
+        pump.setPumpedUp(false);
+        // the tube really holds 8 ml: from then on the glass fills
+        LoadCellReader reader = Mockito.mock(LoadCellReader.class);
+        Mockito.when(reader.readCurrent(Mockito.anyInt())).thenAnswer(x -> CompletableFuture.completedFuture(
+                Math.max(0, pump.getMotorDriver().getCurrentPosition() / 100 - 8)));
+        LoadCell loadCell = Mockito.mock(LoadCell.class);
+        Mockito.when(loadCell.isCalibrated()).thenReturn(true);
+        Mockito.when(loadCell.getLoadCellReader()).thenReturn(reader);
+        LoadCellSettingsDto.Duplex.DispensingArea settings = new LoadCellSettingsDto.Duplex.DispensingArea();
+        settings.setLearnFlowRates(true);
+        LoadCellService loadCellService = Mockito.mock(LoadCellService.class);
+        Mockito.when(loadCellService.getLoadCell()).thenReturn(loadCell);
+        Mockito.when(loadCellService.getDispensingAreaSettings()).thenReturn(settings);
+        SpringBeans.register(context, LoadCellService.class, loadCellService);
+
+        CocktailFactory factory = new CocktailFactory(feasible(step(stepIngredient(gin, 100))), null, Set.of(pump), null);
+        factory.makeCocktail();
+        try {
+            await().atMost(Duration.ofSeconds(10)).until(pump::isPumpedUp);
+            // stopped after about 11 ml instead of the 15 ml it could have pumped; a quarter of the way to 8 ml
+            assertThat(pump.getMotorDriver().getCurrentPosition()).isLessThan(1300);
+            assertThat(pump.getTubeCapacityInMl()).isCloseTo(9.5, within(0.2));
         } finally {
             factory.cancelCocktail(false);
         }

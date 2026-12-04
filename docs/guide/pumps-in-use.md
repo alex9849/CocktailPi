@@ -118,7 +118,9 @@ With a load cell, two more options are available:
 - **Fine-tune the calibration of the pumps by weighing while dispensing** – whenever a DC or stepper pump runs
   alone for a few seconds, its *Time per cl* or *Steps per cl* moves a quarter of the way towards the measured
   flow. Deviations of more than 50 % are ignored, and so are ingredients with a *Pump time multiplier* other
-  than 1 (syrups etc.); for all others 1 g counts as 1 ml.
+  than 1 (syrups etc.); for all others 1 g counts as 1 ml. When such a pump is the only one to pump up before a
+  cocktail, it pumps up to 1.5 × its *Tube capacity*, stops once the liquid arrives in the glass and moves the
+  tube capacity a quarter of the way towards what it pumped until then.
 
 Both compare the weight with the calibration of the pumps and ignore short bumps, such as touching or lifting
 the glass for a moment.
