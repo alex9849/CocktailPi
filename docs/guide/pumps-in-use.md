@@ -29,6 +29,11 @@ cup, enter the **Actual ml pumped** and press **Apply**. CocktailPi corrects the
 check. **Tube capacity (in ml)** is the amount of liquid in the tube between bottle and outlet; it is needed
 for pumping up and back.
 
+With a calibrated [load cell](#load-cell-and-valves) and a glass on it, the motor tester weighs the test run
+itself and fills in **Actual ml pumped** (you can still correct it). **Measure an empty tube with the load
+cell** runs the pump with an empty tube until liquid arrives in the glass and saves what was pumped until then
+as the tube capacity.
+
 ![Pump setup assistant](/img/screenshots/management_pump_setup.png)
 
 Calibrate with water first, then check thick ingredients like syrups. For those, raise the ingredient's
@@ -105,6 +110,15 @@ With a load cell, two more options are available:
 - **Check if glass placed in dispensing area** – orders are blocked while the scale reads less than 20 g.
 - **Use measured weight to detect glass type** – the glass is recognised by its weight. Enter each glass's
   **Empty weight (in g)** under **Administration → Glasses** (the **Measure** button weighs it for you).
+- **Pause when the glass stops filling (container empty)** – if the glass hardly gets heavier while pumps
+  run, production pauses and names the ingredients to refill; press **Continue** once they are refilled.
+  With several pumps running at once, an empty bottle is only noticed once the others have stopped.
+- **Fine-tune the calibration of the pumps by weighing while dispensing** – whenever a DC or stepper pump runs
+  alone for a few seconds, its *Time per cl* or *Steps per cl* moves a quarter of the way towards the measured
+  flow. Deviations of more than 50 % are ignored; 1 g counts as 1 ml.
+
+Both compare the weight with the calibration of the pumps and ignore short bumps, such as touching or lifting
+the glass for a moment.
 
 ## Manual control and cleaning
 
