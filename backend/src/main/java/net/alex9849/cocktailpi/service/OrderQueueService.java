@@ -6,20 +6,22 @@ import net.alex9849.cocktailpi.model.recipe.CocktailOrderConfiguration;
 import net.alex9849.cocktailpi.model.recipe.IngredientRecipe;
 import net.alex9849.cocktailpi.model.recipe.Recipe;
 import net.alex9849.cocktailpi.model.user.User;
-import net.alex9849.cocktailpi.repository.OrderQueueRepository;
+import net.alex9849.cocktailpi.repository.RecipeRepository;
 import net.alex9849.cocktailpi.service.pumps.CocktailOrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
-/** Orders configured in advance (e.g. on a phone) that are started later at the machine. Every change is broadcast. */
-// not transactional: the broadcasts must not announce changes that get rolled back
+/**
+ * Orders configured in advance (e.g. on a phone) that are started later at the machine. Only in memory: the queue is
+ * empty after a restart. Every change is broadcast.
+ */
 @Service
 public class OrderQueueService {
-
-    @Autowired
-    private OrderQueueRepository orderQueueRepository;
 
     @Autowired
     private CocktailOrderService cocktailOrderService;
@@ -30,13 +32,22 @@ public class OrderQueueService {
     @Autowired
     private EventModeService eventModeService;
 
+    @Autowired
+    private RecipeRepository recipeRepository;
+
+    // by id, oldest first
+    private final Map<Long, OrderQueueEntry> entries = new LinkedHashMap<>();
+    private long lastId = 0;
+
     /** During the event mode only the orders of recipes on the menu: the others can't be made */
-    public List<OrderQueueEntry> getAll() {
-        return orderQueueRepository.findAll(eventModeService.getCollectionId().orElse(null));
+    public synchronized List<OrderQueueEntry> getAll() {
+        Set<Long> menu = eventModeService.getCollectionId().map(recipeRepository::findIdsInCollection).orElse(null);
+        return entries.values().stream().filter(x -> menu == null || menu.contains(x.getRecipeId())).toList();
     }
 
-    public OrderQueueEntry add(User user, String name, Recipe recipe, CocktailOrderConfiguration orderConfig) {
+    public synchronized OrderQueueEntry add(User user, String name, Recipe recipe, CocktailOrderConfiguration orderConfig) {
         OrderQueueEntry entry = new OrderQueueEntry();
+        entry.setId(++lastId);
         entry.setUserId(user.getId());
         entry.setName(name.trim());
         if (recipe instanceof IngredientRecipe) {
@@ -44,22 +55,23 @@ public class OrderQueueService {
         } else {
             entry.setRecipeId(recipe.getId());
         }
+        entry.setRecipeName(recipe.getName());
         entry.setGlassId(orderConfig.getGlass() == null ? null : orderConfig.getGlass().getId());
         // the feasibility report resolves the names of the ingredient groups and their replacements
         entry.setOrderConfiguration(OrderHistoryEntry.OrderConfiguration.of(orderConfig,
                 cocktailOrderService.checkFeasibility(recipe, orderConfig).getFeasibilityReport()));
         entry.setQueuedAt(System.currentTimeMillis());
-        orderQueueRepository.create(entry);
+        entries.put(entry.getId(), entry);
         webSocketService.broadcastOrderQueue(getAll());
         return entry;
     }
 
-    public OrderQueueEntry getById(long id) {
-        return orderQueueRepository.findById(id).orElse(null);
+    public synchronized OrderQueueEntry getById(long id) {
+        return entries.get(id);
     }
 
-    public void delete(long id) {
-        if (orderQueueRepository.delete(id)) {
+    public synchronized void delete(long id) {
+        if (entries.remove(id) != null) {
             webSocketService.broadcastOrderQueue(getAll());
         }
     }
