@@ -179,10 +179,12 @@ class EndpointCrudTest {
         long ingredientId = createIngredient(name("Rum"));
         long recipeId = creator.multipart("POST", "/api/recipe/", "recipe", recipeJson(name("CR"), ingredientId, 50)).id();
 
-        long id = user.post("/api/collection/", map("name", "C" + suffix, "description", "mine")).id();
-        assertThat(user.post("/api/collection/" + id + "/add", recipeId).status()).isEqualTo(200);
-        assertThat(user.get("/api/collection/" + id).body().get("size").asInt()).isEqualTo(1);
-        assertThat(user.get("/api/recipe/?inCollection=" + id).body().get("content")
+        // collections need the recipe creator role, like recipes
+        assertThat(user.post("/api/collection/", map("name", "U" + suffix, "description", "")).status()).isEqualTo(403);
+        long id = creator.post("/api/collection/", map("name", "C" + suffix, "description", "mine")).id();
+        assertThat(creator.post("/api/collection/" + id + "/add", recipeId).status()).isEqualTo(200);
+        assertThat(creator.get("/api/collection/" + id).body().get("size").asInt()).isEqualTo(1);
+        assertThat(creator.get("/api/recipe/?inCollection=" + id).body().get("content")
                 .valueStream().map(r -> r.get("id").asLong())).containsExactly(recipeId);
         // collections are shared: everybody finds the ones that contain a recipe
         assertThat(otherCreator.get("/api/collection/?containsRecipe=" + recipeId).body()
@@ -196,14 +198,14 @@ class EndpointCrudTest {
         assertThat(otherCreator.delete("/api/collection/" + id + "/" + recipeId).status()).isEqualTo(403);
         assertThat(otherCreator.delete("/api/collection/" + id).status()).isEqualTo(403);
 
-        assertThat(user.multipart("PUT", "/api/collection/" + id, "collection",
+        assertThat(creator.multipart("PUT", "/api/collection/" + id, "collection",
                 map("name", "C2" + suffix, "description", "changed")).status()).isEqualTo(200);
-        assertThat(user.get("/api/collection/" + id).body().get("name").asString()).isEqualTo("C2" + suffix);
-        assertThat(user.delete("/api/collection/" + id + "/" + recipeId).status()).isEqualTo(200);
-        assertThat(user.get("/api/collection/" + id).body().get("size").asInt()).isZero();
-        assertThat(user.get("/api/collection/?containsRecipe=" + recipeId).body()).isEmpty();
-        assertThat(user.delete("/api/collection/" + id).status()).isEqualTo(200);
-        assertThat(user.get("/api/collection/" + id).status()).isEqualTo(404);
+        assertThat(creator.get("/api/collection/" + id).body().get("name").asString()).isEqualTo("C2" + suffix);
+        assertThat(creator.delete("/api/collection/" + id + "/" + recipeId).status()).isEqualTo(200);
+        assertThat(creator.get("/api/collection/" + id).body().get("size").asInt()).isZero();
+        assertThat(creator.get("/api/collection/?containsRecipe=" + recipeId).body()).isEmpty();
+        assertThat(creator.delete("/api/collection/" + id).status()).isEqualTo(200);
+        assertThat(creator.get("/api/collection/" + id).status()).isEqualTo(404);
     }
 
     @Test
@@ -211,8 +213,8 @@ class EndpointCrudTest {
         ApiClient catalog = createUser("cat", ERole.ROLE_CATALOG);
         long ingredientId = createIngredient(name("Tonic"));
         long recipeId = creator.multipart("POST", "/api/recipe/", "recipe", recipeJson(name("Cat"), ingredientId, 50)).id();
-        long collectionId = user.post("/api/collection/", map("name", "K" + suffix, "description", "")).id();
-        user.post("/api/collection/" + collectionId + "/add", recipeId);
+        long collectionId = creator.post("/api/collection/", map("name", "K" + suffix, "description", "")).id();
+        creator.post("/api/collection/" + collectionId + "/add", recipeId);
 
         assertThat(catalog.get("/api/recipe/" + recipeId).body().get("name").asString()).isEqualTo(name("Cat"));
         assertThat(catalog.get("/api/collection/" + collectionId).body().get("size").asInt()).isEqualTo(1);

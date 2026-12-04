@@ -69,7 +69,7 @@ Recipes are created with the **Recipe-Creator** role and can only be changed by 
 
 - **Categories** (e.g. *Classics*, *Alcohol Free*) are managed by admins under **Administration →
   Categories**. Each one appears in the sidebar under *Cocktails*.
-- **Collections** are lists of recipes that every user can create: "Summer party", "Favourites", …
+- **Collections** are lists of recipes that recipe creators can create: "Summer party", "Favourites", …
   They have their own image and description and are shown as large tiles in the simple view. A collection
   is also what the [event mode](./event-mode) uses as its menu.
 

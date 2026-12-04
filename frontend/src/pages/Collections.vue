@@ -2,7 +2,7 @@
   <q-page class="page-content" padding>
     <top-button-arranger :title="$t('page.collections.headline')">
       <q-btn
-        v-if="isUser"
+        v-if="isRecipeCreator"
         color="positive"
         :label="$t('page.collections.add_btn_label')"
         no-caps
@@ -112,7 +112,7 @@ export default {
     ...mapGetters({
       currentUser: 'auth/getUser',
       color: 'appearance/getNormalColors',
-      isUser: 'auth/isUser'
+      isRecipeCreator: 'auth/isRecipeCreator'
     })
   },
   methods: {

@@ -75,11 +75,11 @@ class EndpointPermissionTest {
 
             entry("GET /api/collection/", AUTHENTICATED),
             entry("GET /api/collection/{id}", AUTHENTICATED),
-            entry("POST /api/collection/", USER),
-            entry("PUT /api/collection/{id}", USER),
-            entry("DELETE /api/collection/{id}", USER),
-            entry("POST /api/collection/{id}/add", USER),
-            entry("DELETE /api/collection/{id}/{recipeId}", USER),
+            entry("POST /api/collection/", RECIPE_CREATOR),
+            entry("PUT /api/collection/{id}", RECIPE_CREATOR),
+            entry("DELETE /api/collection/{id}", RECIPE_CREATOR),
+            entry("POST /api/collection/{id}/add", RECIPE_CREATOR),
+            entry("DELETE /api/collection/{id}/{recipeId}", RECIPE_CREATOR),
             entry("GET /api/collection/{id}/image", PUBLIC),
 
             entry("GET /api/eventaction/", SUPER_ADMIN),

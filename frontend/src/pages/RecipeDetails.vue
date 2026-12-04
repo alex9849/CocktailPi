@@ -35,7 +35,7 @@
           </q-menu>
         </q-btn>
         <c-recipe-collections-button
-          v-if="loaded && isUserRole && !isEventModeRestricted"
+          v-if="loaded && isRecipeCreatorRole && !isEventModeRestricted"
           v-model="collections"
           :recipe-id="recipe.id"
           :disable="deleting"

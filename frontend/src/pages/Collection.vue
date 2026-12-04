@@ -287,10 +287,11 @@ export default {
     ...mapGetters({
       getUser: 'auth/getUser',
       isAdmin: 'auth/isAdmin',
+      isRecipeCreator: 'auth/isRecipeCreator',
       color: 'appearance/getNormalColors'
     }),
     isCanEdit () {
-      return this.isAdmin || this.getUser.id === this.collection.ownerId
+      return this.isAdmin || (this.isRecipeCreator && this.getUser.id === this.collection.ownerId)
     }
   },
   methods: {

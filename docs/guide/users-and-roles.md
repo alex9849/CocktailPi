@@ -13,8 +13,8 @@ Users are managed under **Administration → Users** (admins only).
 | Role | Typical use | Can additionally… |
 |---|---|---|
 | **Catalog** | A menu to browse, e.g. on a screen in the room | Browse recipes, categories and collections, use the simple view. **Can't order.** |
-| **User** | Guests and family | Order cocktails and single ingredients, cancel their own order, create collections and edit their own, see the bar (read only) and the order history |
-| **Recipe-Creator** | People who write recipes | Create recipes, edit and delete **their own** recipes |
+| **User** | Guests and family | Order cocktails and single ingredients, cancel their own order, see the bar (read only) and the order history |
+| **Recipe-Creator** | People who write recipes | Create recipes and collections, edit and delete **their own** |
 | **Pump-Ingredient-Editor** | The person who refills the machine | Change which ingredients are in the [bar](./bar), use the [shopping advisor](./bar#shopping-advisor) and the order statistics, and in the order dialog: set the ingredient and filling level of a pump, pump up, pump back, turn pumps on and off |
 | **Admin** | Whoever runs the machine | Everything in **Administration** except GPIO and Events: ingredients, categories, glasses, users, pumps (name and calibration), reverse pumping and load cell settings, system settings, WiFi, event mode, import/export; edit and delete every recipe and collection; cancel every order |
 | **Super-Admin** | The person who built the machine | Hardware and system: add and delete pumps and set their pins, GPIO boards and I²C, power limit, [events & actions](./events-and-actions), [backups](./backup-and-updates) and [updates](./backup-and-updates#updates) |

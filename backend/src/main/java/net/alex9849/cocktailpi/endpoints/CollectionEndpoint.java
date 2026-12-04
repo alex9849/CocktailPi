@@ -35,7 +35,7 @@ public class CollectionEndpoint {
     @Value("${alex9849.app.demoMode}")
     private boolean isDemoMode;
 
-    @PreAuthorize("hasAuthority('USER')")
+    @PreAuthorize("hasAuthority('RECIPE_CREATOR')")
     @RequestMapping(value = "", method = RequestMethod.POST)
     public ResponseEntity<?> createCollection(@Valid @RequestBody CollectionDto.Request.Create collectionDto, UriComponentsBuilder uriBuilder) {
         User principal = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -78,7 +78,7 @@ public class CollectionEndpoint {
         return ResponseEntity.ok(image);
     }
 
-    @PreAuthorize("hasAuthority('USER')")
+    @PreAuthorize("hasAuthority('RECIPE_CREATOR')")
     @RequestMapping(value = "{id}", method = RequestMethod.PUT)
     public ResponseEntity<?> updateCollection(@Valid @RequestPart("collection") CollectionDto.Request.Create collectionDto,
                                               @RequestPart(value = "image", required = false) MultipartFile file,
@@ -114,7 +114,7 @@ public class CollectionEndpoint {
         return ResponseEntity.ok().build();
     }
 
-    @PreAuthorize("hasAuthority('USER')")
+    @PreAuthorize("hasAuthority('RECIPE_CREATOR')")
     @RequestMapping(value = "{id}", method = RequestMethod.DELETE)
     public ResponseEntity<?> deleteCollection(@PathVariable(value = "id") long id) {
         User principal = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -130,7 +130,7 @@ public class CollectionEndpoint {
         return ResponseEntity.ok().build();
     }
 
-    @PreAuthorize("hasAuthority('USER')")
+    @PreAuthorize("hasAuthority('RECIPE_CREATOR')")
     @RequestMapping(value = "{id}/add", method = RequestMethod.POST)
     public ResponseEntity<?> addRecipeToCollection(@PathVariable(value = "id") long collectionId,
                                                    @RequestBody(required = true) long recipeId) {
@@ -147,7 +147,7 @@ public class CollectionEndpoint {
         return ResponseEntity.ok().build();
     }
 
-    @PreAuthorize("hasAuthority('USER')")
+    @PreAuthorize("hasAuthority('RECIPE_CREATOR')")
     @RequestMapping(value = "{id}/{recipeId}", method = RequestMethod.DELETE)
     public ResponseEntity<?> removeRecipeFromCollection(@PathVariable(value = "id") long collectionId,
                                                         @PathVariable(value = "recipeId") long recipeId) {

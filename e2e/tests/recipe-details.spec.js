@@ -1,6 +1,6 @@
 import { test, expect, Api, ADMIN, Role, uid } from './helpers.js'
 
-// plain user: may only change own collections
+// recipe creator: may only change own collections
 const USER = { username: `e2erd${uid()}`, password: 'secret123' }
 const CATALOG = { username: `e2ecat${uid()}`, password: 'secret123' }
 const s = {}
@@ -23,7 +23,7 @@ test.beforeAll(async ({ playwright }, testInfo) => {
   try {
     const api = await Api.login(request, ADMIN)
     const suffix = uid()
-    s.userId = Api.idOf(await api.post('/api/user/', { ...USER, adminLevel: Role.USER, accountNonLocked: true }))
+    s.userId = Api.idOf(await api.post('/api/user/', { ...USER, adminLevel: Role.RECIPE_CREATOR, accountNonLocked: true }))
     s.catalogId = Api.idOf(await api.post('/api/user/', { ...CATALOG, adminLevel: Role.CATALOG, accountNonLocked: true }))
     s.pumped = `E2E Pumped ${suffix}`
     s.inBar = `E2E Bar ${suffix}`
@@ -112,7 +112,7 @@ test('every step of a multi-step recipe starts with its number', async ({ page }
   await expect(page.locator('[data-test="recipe-step-divider"]')).toHaveCount(0)
 })
 
-test.describe('as a plain user', () => {
+test.describe('as a recipe creator', () => {
   test.use({ loginAs: USER })
 
   test('create a collection, remove the recipe from it; others\' collections are shown, not offered', async ({ page }) => {
