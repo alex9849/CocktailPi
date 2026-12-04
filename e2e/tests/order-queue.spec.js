@@ -40,7 +40,8 @@ test('a guest queues a cocktail on the phone, it is made at the machine', async 
     await page.goto('/dashboard')
     await page.getByRole('banner').getByRole('button', { name: 'Queue', exact: true }).click()
     await queueDialog(page).getByText('Anna').click()
-    const machineDialog = orderDialog(page)
+    // titled with the number and name of the order
+    const machineDialog = page.getByRole('dialog').filter({ hasText: /#\d+ Anna/ }).filter({ has: orderButton(page) })
     await expect(orderButton(machineDialog)).toHaveText(/Make cocktail · 120 ml/)
     await expect(machineDialog.getByRole('button', { name: 'Add to queue' })).toHaveCount(0)
     await orderButton(machineDialog).click()
