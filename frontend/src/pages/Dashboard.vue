@@ -136,22 +136,18 @@ export default {
   },
   created () {
     this.mdiAlert = mdiAlert
-    RecipeService.getRecipes(1, null, null, 'auto', null, null, null, 'mostOrdered')
-      .then(page => {
-        this.makeableRecipes = page.content
-      })
     if (this.isAdmin) {
       PumpSettingsService.getLoadCell().then(loadCell => {
         this.loadCellUncalibrated = !!loadCell && !loadCell.calibrated
       })
     }
-    this.loadOrders()
+    this.load()
   },
   watch: {
     // an order has ended
     hasCocktailProgress (newVal) {
       if (!newVal) {
-        this.loadOrders()
+        this.load()
       }
     }
   },
@@ -205,7 +201,12 @@ export default {
     }
   },
   methods: {
-    loadOrders () {
+    // the popularity, the orders and the dispensed amounts change with every order
+    load () {
+      RecipeService.getRecipes(1, null, null, 'auto', null, null, null, 'mostOrdered')
+        .then(page => {
+          this.makeableRecipes = page.content
+        })
       if (!this.isUser) {
         return
       }
@@ -232,6 +233,7 @@ export default {
     onRefill (pump) {
       this.refilling.add(pump.id)
       PumpService.patchPump(pump.id, { type: pump.type, fillingLevelInMl: pump.currentIngredient.bottleSize })
+        .then(this.load)
         .finally(() => this.refilling.delete(pump.id))
     }
   }
