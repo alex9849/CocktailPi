@@ -50,16 +50,17 @@ a recipe, e.g. a glass of orange juice, or a shot to check a pump.
 Guests can choose and configure their cocktail on their phone and make it later at the machine:
 
 1. On the phone, open a recipe, set it up in the order dialog and press **Add to queue**. Enter a name
-   (prefilled with the username, change it when several guests share one login) and confirm. The order gets
-   a short number, e.g. *#12*.
-2. At the machine, press **Queue** (full UI: in the header, simple view: in the footer). The badge counts the
-   waiting orders. Tap your order: the order dialog opens with your settings, press **Make cocktail**.
-   Once production starts, the order leaves the queue.
+   (with a password the username is prefilled, otherwise the name used last on this phone) and confirm. The
+   order gets a short number, e.g. *#12*.
+2. At the machine, press **Queue** (full UI: in the header, simple view: in the footer; only shown while
+   orders are waiting). Your own orders are marked. Tap your order: the order dialog opens with your
+   settings, press **Make cocktail**. Once production starts, the order leaves the queue.
 
 Every user can queue, also the **Catalog** role that can't order itself, so a
-[remote autologin user](./users-and-roles#autologin-default-users) with that role lets guests queue without a password. Making a
-queued order needs the usual right to order. Orders can be removed by whoever queued them and by admins.
-The queue survives a restart; during the [event mode](./event-mode) only recipes on the menu can be queued.
+[remote autologin user](./users-and-roles#autologin-default-users) with that role lets guests queue without
+a password. Making a queued order needs the usual right to order. Orders can be removed by the user who queued
+them (not by catalog users, guests share them) and by admins. The queue is kept until the machine restarts;
+during the [event mode](./event-mode) only orders of recipes on the menu are shown.
 
 ## What happens during production
 
