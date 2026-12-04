@@ -10,13 +10,12 @@ import net.alex9849.cocktailpi.repository.OrderQueueRepository;
 import net.alex9849.cocktailpi.service.pumps.CocktailOrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 /** Orders configured in advance (e.g. on a phone) that are started later at the machine. Every change is broadcast. */
+// not transactional: the broadcasts must not announce changes that get rolled back
 @Service
-@Transactional
 public class OrderQueueService {
 
     @Autowired

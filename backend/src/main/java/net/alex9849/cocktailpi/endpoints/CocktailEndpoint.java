@@ -61,6 +61,16 @@ public class CocktailEndpoint {
         if(recipe == null) {
             return ResponseEntity.notFound().build();
         }
+        if(queueEntryId != null) {
+            OrderQueueEntry entry = orderQueueService.getById(queueEntryId);
+            // already made (e.g. from another screen)
+            if(entry == null) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).build();
+            }
+            if(!Objects.equals(isIngredient ? entry.getIngredientId() : entry.getRecipeId(), recipeId)) {
+                return ResponseEntity.badRequest().build();
+            }
+        }
         CocktailOrderConfiguration orderConfig = cocktailOrderService.fromDto(orderConfigDto);
         pumpService.orderCocktail(user, recipe, orderConfig);
         if(queueEntryId != null) {

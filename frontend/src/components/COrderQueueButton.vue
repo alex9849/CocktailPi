@@ -67,7 +67,7 @@
   </q-dialog>
   <c-make-cocktail-dialog
     v-if="make.show"
-    show
+    ref="makeDialog"
     v-model:show="make.show"
     :recipe="make.recipe"
     :initial-order="make.order"
@@ -106,6 +106,14 @@ export default {
   },
   setup () {
     return { mdiClose, mdiDelete, mdiTrayFull }
+  },
+  watch: {
+    // made or removed elsewhere meanwhile; while ordering it leaves the queue because of this order
+    queue (queue) {
+      if (this.make.show && !this.$refs.makeDialog?.ordering && !queue.some(x => x.id === this.make.entryId)) {
+        this.make.show = false
+      }
+    }
   },
   methods: {
     onPick (entry) {

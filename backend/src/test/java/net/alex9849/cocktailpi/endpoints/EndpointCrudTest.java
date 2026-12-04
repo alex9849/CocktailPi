@@ -461,11 +461,17 @@ class EndpointCrudTest {
             assertThat(entry.getOrderConfiguration().amountOrderedInMl()).isEqualTo(30);
             assertThat(user.delete("/api/cocktail/queue/" + entry.getId()).status()).isEqualTo(403);
 
+            // only for the queued recipe
+            long otherRecipeId = creator.multipart("POST", "/api/recipe/", "recipe", recipeJson(name("Other"), ingredientId, 100)).id();
+            assertThat(user.put("/api/cocktail/" + otherRecipeId + "?queueEntryId=" + entry.getId(), order).status()).isEqualTo(400);
+
             // made at the machine by another user: removed from the queue
             await().atMost(15, TimeUnit.SECONDS).until(() ->
                     user.put("/api/cocktail/" + recipeId + "?queueEntryId=" + entry.getId(), order).status() == 202);
             assertThat(orderQueueService.getById(entry.getId())).isNull();
             await().atMost(10, TimeUnit.SECONDS).until(() -> !historyOf(user, name("Queued")).isEmpty());
+            // a second screen can't make it again
+            assertThat(user.put("/api/cocktail/" + recipeId + "?queueEntryId=" + entry.getId(), order).status()).isEqualTo(409);
 
             long own = catalog.post("/api/cocktail/queue/" + recipeId, map("name", "Ben", "orderConfiguration", order)).id();
             assertThat(catalog.delete("/api/cocktail/queue/" + own).status()).isEqualTo(200);
