@@ -113,7 +113,8 @@ With a load cell, two more options are available:
   **Empty weight (in g)** under **Administration → Glasses** (the **Measure** button weighs it for you).
 - **Pause when the glass stops filling (container empty)** – if the glass hardly gets heavier while pumps
   run, production pauses and names the ingredients to refill; press **Continue** once they are refilled.
-  With several pumps running at once, an empty bottle is only noticed once the others have stopped.
+  With several pumps running at once, an empty bottle is only noticed once the others have stopped. An open
+  valve counts as empty once the glass doesn't get heavier at all.
 - **Fine-tune the calibration of the pumps by weighing while dispensing** – whenever a DC or stepper pump runs
   alone for a few seconds, its *Time per cl* or *Steps per cl* moves a quarter of the way towards the measured
   flow. Deviations of more than 50 % are ignored; 1 g counts as 1 ml.

@@ -267,7 +267,8 @@ public abstract class AbstractPumpingProductionStepWorker extends AbstractProduc
         }
         Valve valve = this.openValve;
         if (valve != null) {
-            mlPerMsByRunningPump.put(valve, 10d / valve.getTimePerClInMs());
+            // not calibrated: its time per cl only estimates the progress
+            mlPerMsByRunningPump.put(valve, 0d);
         }
         long grams;
         try {

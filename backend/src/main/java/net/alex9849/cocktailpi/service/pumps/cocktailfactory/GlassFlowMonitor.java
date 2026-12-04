@@ -3,6 +3,7 @@ package net.alex9849.cocktailpi.service.pumps.cocktailfactory;
 import net.alex9849.cocktailpi.model.pump.DcPump;
 import net.alex9849.cocktailpi.model.pump.Pump;
 import net.alex9849.cocktailpi.model.pump.StepperPump;
+import net.alex9849.cocktailpi.model.pump.Valve;
 
 import java.util.*;
 import java.util.stream.IntStream;
@@ -10,8 +11,8 @@ import java.util.stream.IntStream;
 /**
  * Compares the weight of the glass with what the running pumps should deliver. Reports the running pumps if the glass
  * fills far too slowly for a while (their containers are probably empty), with what they have to pump extra after
- * the refill, and adjusts the calibration of a DC or stepper
- * pump that ran alone to the flow that has been measured. Flows are fitted robustly: touching, pushing or lifting the
+ * the refill. Valves aren't calibrated: an open valve is reported if the glass doesn't fill at all. Also adjusts the
+ * calibration of a DC or stepper pump that ran alone to the flow that has been measured. Flows are fitted robustly: touching, pushing or lifting the
  * glass for a moment neither pauses the production nor skews the calibration.
  */
 public class GlassFlowMonitor {
@@ -44,6 +45,7 @@ public class GlassFlowMonitor {
     // after a refill the tubes fill up first: until then nothing reaches the glass
     private double ignoreUntilMl;
     private Long tooSlowSince;
+    private Long valveOpenSince;
     // where the window began when the glass started filling too slowly: what was expected since then has been missed
     private Sample dryFrom;
 
@@ -53,7 +55,8 @@ public class GlassFlowMonitor {
     }
 
     /**
-     * @param mlPerMsByRunningPump the pumps running right now with the flow their calibration promises
+     * @param mlPerMsByRunningPump the pumps running right now with the flow their calibration promises, 0 for an open
+     *                             valve
      * @return if the glass hasn't been filling for a while, the running pumps with the ml they have to pump extra once
      * refilled (refilling the tube and what they pumped dry), else an empty map
      */
@@ -73,7 +76,11 @@ public class GlassFlowMonitor {
         }
         window.add(sample);
         window.subList(0, window.size() - recent(window).size()).clear();
-        if (mlPerMsByRunningPump.isEmpty() || window.get(0).expectedMl() < ignoreUntilMl || !isTooSlow(window)) {
+        boolean valveOpen = mlPerMsByRunningPump.keySet().stream().anyMatch(Valve.class::isInstance);
+        valveOpenSince = !valveOpen ? null : valveOpenSince == null ? now : valveOpenSince;
+        boolean stalled = valveOpen ? doesNotRise(now)
+                : !mlPerMsByRunningPump.isEmpty() && window.get(0).expectedMl() >= ignoreUntilMl && isTooSlow(window);
+        if (!stalled) {
             tooSlowSince = null;
             return Map.of();
         }
@@ -87,7 +94,8 @@ public class GlassFlowMonitor {
         double dryMl = Math.max(0, expectedMl - dryFrom.expectedMl() - (grams - dryFrom.grams()));
         double mlPerMs = mlPerMsByRunningPump.values().stream().mapToDouble(x -> x).sum();
         Map<Pump, Double> extraMlByPump = new HashMap<>();
-        mlPerMsByRunningPump.forEach((pump, flow) -> extraMlByPump.put(pump, pump.getTubeCapacityInMl() + dryMl * flow / mlPerMs));
+        mlPerMsByRunningPump.forEach((pump, flow) -> extraMlByPump.put(pump,
+                pump instanceof Valve ? 0 : pump.getTubeCapacityInMl() + dryMl * flow / mlPerMs));
         return extraMlByPump;
     }
 
@@ -98,6 +106,7 @@ public class GlassFlowMonitor {
         soloSamples.clear();
         soloPump = null;
         tooSlowSince = null;
+        valveOpenSince = null;
         lastTime = null;
     }
 
@@ -126,6 +135,15 @@ public class GlassFlowMonitor {
         }
         Double flow = robustFlow(samples);
         return flow != null && flow * span < EMPTY_FLOW_SHARE * expected;
+    }
+
+    /** Whether the glass hasn't risen by OUTLIER_GRAMS during the last WINDOW_MS that the valve has been open. */
+    private boolean doesNotRise(long now) {
+        if (now - valveOpenSince < WINDOW_MS) {
+            return false;
+        }
+        Double flow = robustFlow(window.stream().filter(x -> x.time() >= now - WINDOW_MS).toList());
+        return flow != null && flow * WINDOW_MS < OUTLIER_GRAMS;
     }
 
     private void trackSolo(Pump pump, Sample sample) {

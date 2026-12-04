@@ -2,6 +2,8 @@ package net.alex9849.cocktailpi.service.pumps.cocktailfactory;
 
 import net.alex9849.cocktailpi.model.pump.DcPump;
 import net.alex9849.cocktailpi.model.pump.Pump;
+import net.alex9849.cocktailpi.model.pump.Valve;
+import net.alex9849.cocktailpi.testsupport.TestData;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -11,6 +13,7 @@ import java.util.Set;
 import java.util.function.LongToDoubleFunction;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.entry;
 import static org.assertj.core.api.Assertions.within;
 
 class GlassFlowMonitorTest {
@@ -28,8 +31,7 @@ class GlassFlowMonitorTest {
     }
 
     private static DcPump pump(int timePerClInMs) {
-        DcPump pump = new DcPump();
-        pump.setTimePerClInMs(timePerClInMs);
+        DcPump pump = TestData.dcPump(TestData.automated("Gin"), 1000, timePerClInMs);
         pump.setTubeCapacityInMl(10d);
         return pump;
     }
@@ -87,6 +89,18 @@ class GlassFlowMonitorTest {
 
         assertThat(reported).isNotNull();
         assertThat(reported.getKey()).isGreaterThan(20000 + GlassFlowMonitor.EMPTY_PERSIST_MS);
+    }
+
+    @Test
+    void reportsAnOpenValveOnlyOnceTheGlassStopsRisingAtAll() {
+        Valve valve = TestData.valve(TestData.automated("Gin"), 1000);
+        GlassFlowMonitor monitor = new GlassFlowMonitor(true, false);
+
+        // a slow 2 g/s and the touches don't matter, the glass standing still from 10 s on does
+        Map.Entry<Long, Map<Pump, Double>> reported = run(monitor, 0, 30000, t -> touched(t, 0.002 * Math.min(t, 10000)), Map.of(valve, 0d));
+
+        assertThat(reported.getKey()).isBetween(10000 + GlassFlowMonitor.EMPTY_PERSIST_MS, 10000 + GlassFlowMonitor.WINDOW_MS + GlassFlowMonitor.EMPTY_PERSIST_MS);
+        assertThat(reported.getValue()).containsExactly(entry(valve, 0d));
     }
 
     @Test
