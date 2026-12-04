@@ -38,6 +38,17 @@ export const setWifiUpdate = (state, { hotspot, status, known }) => {
   state.wifiKnown = known
 }
 
+// orders that left the queue are forgotten: after a restart of the server the numbers start again
 export const setOrderQueue = (state, payload) => {
   state.orderQueue = payload
+  setOwnQueueEntryIds(state, state.ownQueueEntryIds.filter(id => payload.some(x => x.id === id)))
+}
+
+export const addOwnQueueEntryId = (state, id) => {
+  setOwnQueueEntryIds(state, [...state.ownQueueEntryIds, id])
+}
+
+function setOwnQueueEntryIds (state, ids) {
+  state.ownQueueEntryIds = ids
+  localStorage.setItem('ownQueueEntryIds', JSON.stringify(ids))
 }

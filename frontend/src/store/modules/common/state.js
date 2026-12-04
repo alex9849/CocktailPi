@@ -32,6 +32,8 @@ export default function () {
     // the hotspot screen (how to join it) is open; opened from the user menu or when the hotspot starts
     hotspotInfoOpen: false,
     // the queued orders, oldest first: pushed over the WebSocket
-    orderQueue: []
+    orderQueue: [],
+    // the ids of the orders queued in this browser
+    ownQueueEntryIds: JSON.parse(localStorage.getItem('ownQueueEntryIds') || '[]')
   }
 }

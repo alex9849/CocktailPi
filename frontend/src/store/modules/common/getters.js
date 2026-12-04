@@ -20,3 +20,4 @@ export const getWifiKnown = state => state.wifiKnown
 export const canManageWifi = state => !!state.wifiStatus
 export const isHotspotInfoOpen = state => state.hotspotInfoOpen
 export const getOrderQueue = state => state.orderQueue
+export const getOwnQueueEntryIds = state => state.ownQueueEntryIds

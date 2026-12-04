@@ -32,6 +32,7 @@
             :clickable="isUser && !busy"
             :class="itemClass"
             class="rounded-borders q-mb-xs"
+            :style="isOwn(entry) ? { borderLeft: '6px solid var(--q-positive)' } : null"
             @click="isUser && !busy && onPick(entry)"
           >
             <q-item-section avatar>
@@ -117,6 +118,10 @@ export default {
     }
   },
   methods: {
+    // queued in this browser or, with a password, by this user
+    isOwn (entry) {
+      return this.ownIds.includes(entry.id) || (!this.isDefaultUserSession && entry.userId === this.user.id)
+    },
     onPick (entry) {
       this.loadingId = entry.id
       RecipeService.getRecipe(entry.recipeId || entry.ingredientId, !entry.recipeId)
@@ -154,6 +159,8 @@ export default {
       user: 'auth/getUser',
       isUser: 'auth/isUser',
       isAdmin: 'auth/isAdmin',
+      isDefaultUserSession: 'auth/isDefaultUserSession',
+      ownIds: 'common/getOwnQueueEntryIds',
       normalColors: 'appearance/getNormalColors',
       svColors: 'appearance/getSvColors'
     }),

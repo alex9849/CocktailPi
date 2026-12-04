@@ -372,6 +372,7 @@ export default {
       CocktailService.queue(this.recipe.id, this.queueDialog.name, this.getCurrentOrderConfigurationDto(), this.isIngredientRecipe)
         .then(response => {
           localStorage.setItem('orderQueueName', this.queueDialog.name.trim())
+          this.$store.commit('common/addOwnQueueEntryId', response.data.id)
           this.$q.notify({
             type: 'positive',
             message: this.$t('component.make_cocktail_dialog.queue_dialog.queued_msg', { nr: response.data.id })
