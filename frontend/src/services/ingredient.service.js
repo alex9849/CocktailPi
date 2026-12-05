@@ -11,7 +11,7 @@ class IngredientService {
   }
 
   getIngredientsFilter (autocomplete, filterManualIngredients, filterAutomaticIngredients,
-    filterIngredientGroups, groupChildrenGroupId, inBar, onPump, inBarOrOnPump) {
+    filterIngredientGroups, groupChildrenGroupId, inBar, onPump, inBarOrOnPump, forConsumption = false) {
     return axios.get(API_PATH, {
       params: {
         autocomplete,
@@ -21,7 +21,8 @@ class IngredientService {
         groupChildrenGroupId,
         inBar,
         onPump,
-        inBarOrOnPump
+        inBarOrOnPump,
+        forConsumption
       }
     })
       .then(response => {
@@ -86,6 +87,7 @@ class IngredientDtoMapper {
       }
     } else if (ingredient.type === 'manual') {
       return {
+        ingredientAccessId: ingredient.ingredientAccessId,
         name: ingredient.name,
         parentGroupId: ingredient.parentGroupId,
         type: ingredient.type,
@@ -96,6 +98,7 @@ class IngredientDtoMapper {
       }
     } else if (ingredient.type === 'automated') {
       return {
+        ingredientAccessId: ingredient.ingredientAccessId,
         type: ingredient.type,
         alcoholContent: ingredient.alcoholContent,
         name: ingredient.name,

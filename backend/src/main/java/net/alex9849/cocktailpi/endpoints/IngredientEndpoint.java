@@ -32,6 +32,9 @@ public class IngredientEndpoint {
     @Autowired
     IngredientService ingredientService;
 
+    @Autowired
+    net.alex9849.cocktailpi.service.IngredientAccessService ingredientAccess;
+
     @Value("${alex9849.app.demoMode}")
     private boolean isDemoMode;
 
@@ -43,11 +46,13 @@ public class IngredientEndpoint {
                                      @RequestParam(value = "groupChildrenGroupId", required = false) Long groupChildrenGroupId,
                                      @RequestParam(value = "inBar", defaultValue = "false") boolean inBar,
                                      @RequestParam(value = "onPump", defaultValue = "false") boolean onPump,
-                                     @RequestParam(value = "inBarOrOnPump", defaultValue = "false") boolean inBarOrOnPump) {
+                                     @RequestParam(value = "inBarOrOnPump", defaultValue = "false") boolean inBarOrOnPump,
+                                     @RequestParam(value = "forConsumption", defaultValue = "false") boolean forConsumption) {
         boolean skipAutoMinAutocompleteCheck = false;
         skipAutoMinAutocompleteCheck |= inBarOrOnPump;
         skipAutoMinAutocompleteCheck |= inBar;
         skipAutoMinAutocompleteCheck |= onPump;
+        skipAutoMinAutocompleteCheck |= forConsumption && groupChildrenGroupId != null;
 
         if(!skipAutoMinAutocompleteCheck) {
             if(autocomplete == null){
@@ -60,14 +65,23 @@ public class IngredientEndpoint {
                 }
             }
         }
+        var user = ingredientAccess.currentUser();
+        var allowed = forConsumption || user != null && !user.getAuthorities().contains(ERole.ROLE_RECIPE_CREATOR)
+                ? ingredientAccess.allowedIngredients(user) : null;
+        var tiers = ingredientAccess.ingredientTiers();
         return ResponseEntity.ok(ingredientService.getIngredientByFilter(autocomplete, filterManualIngredients,
                 filterAutomaticIngredients, filterIngredientGroups, groupChildrenGroupId, inBar, onPump,
                         inBarOrOnPump, false)
-                .stream().map(IngredientDto.Response.Detailed::toDto).collect(Collectors.toList()));
+                .stream().filter(i -> ingredientAccess.permits(i, allowed)).map(i -> {
+                    var dto = IngredientDto.Response.Detailed.toDto(i);
+                    dto.setIngredientAccessId(tiers.getOrDefault(i.getId(), 0L));
+                    return dto;
+                }).collect(Collectors.toList()));
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @RequestMapping(value = "", method = RequestMethod.POST)
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<?> createIngredient(@Valid @RequestPart("ingredient") IngredientDto.Request.Create ingredientDto,
                                        @RequestPart(value = "image", required = false) MultipartFile file,
                                        UriComponentsBuilder uriBuilder) throws IOException {
@@ -76,6 +90,7 @@ public class IngredientEndpoint {
             throw new IllegalArgumentException("Uploading images is not allowed in demo-mode!");
         }
         ingredient = ingredientService.createIngredient(ingredient);
+        ingredientAccess.assignIngredient(ingredient.getId(), ingredientDto.getIngredientAccessId());
         if (file != null) {
             BufferedImage image;
             try {
@@ -89,11 +104,14 @@ public class IngredientEndpoint {
             ingredientService.setImage(ingredient.getId(), out.toByteArray());
         }
         UriComponents uriComponents = uriBuilder.path("/api/ingredient/{id}").buildAndExpand(ingredient.getId());
-        return ResponseEntity.created(uriComponents.toUri()).body(IngredientDto.Response.Detailed.toDto(ingredient));
+        var dto = IngredientDto.Response.Detailed.toDto(ingredient);
+        dto.setIngredientAccessId(ingredientAccess.ingredientTiers().getOrDefault(ingredient.getId(), 0L));
+        return ResponseEntity.created(uriComponents.toUri()).body(dto);
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @RequestMapping(value = "{id}", method = RequestMethod.PUT)
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<?> updateIngredient(@PathVariable("id") long id,
                                        @Valid @RequestPart("ingredient") IngredientDto.Request.Create ingredientDto,
                                        @RequestParam(value = "removeImage", defaultValue = "false") boolean removeImage,
@@ -107,6 +125,7 @@ public class IngredientEndpoint {
         Ingredient ingredient = ingredientService.fromDto(ingredientDto);
         ingredient.setId(id);
         ingredientService.updateIngredient(ingredient);
+        ingredientAccess.assignIngredient(id, ingredientDto.getIngredientAccessId());
         if (removeImage) {
             ingredientService.setImage(ingredient.getId(), null);
         } else if (file != null) {

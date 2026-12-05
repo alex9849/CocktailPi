@@ -58,6 +58,7 @@ import { mapGetters } from 'vuex'
 export default {
   name: 'CIngredientSelector',
   props: {
+    forConsumption: Boolean,
     selected: {
       type: [Object, Array]
     },
@@ -220,7 +221,7 @@ export default {
         return
       }
       IngredientService.getIngredientsFilter(val, this.filterManualIngredients, this.filterAutomaticIngredients,
-        this.filterIngredientGroups, this.onlyGroupChildren, null, null, null)
+        this.filterIngredientGroups, this.onlyGroupChildren, null, null, null, this.forConsumption)
         .then(ingredients => {
           update(() => {
             this.fetchedOptions = this.afterFetchFilterFunction(ingredients)

@@ -125,7 +125,7 @@
           >
             {{ $t('page.user_mgmt.user_table.nr_users', {nr: data.length}) }}
           </td>
-          <td rowspan="5"/>
+          <td colspan="6"/>
         </template>
         <template
           v-slot:loading
@@ -153,6 +153,7 @@
 import { mdiCheckboxBlankCircleOutline, mdiCheckCircle, mdiDelete, mdiPencilOutline } from '@mdi/js'
 import { mapActions, mapGetters } from 'vuex'
 import UserService from '../services/user.service.js'
+import IngredientAccessService from '@/services/ingredient-access.service.js'
 import TopButtonArranger from '@/components/TopButtonArranger.vue'
 import CDeleteWarning from '@/components/CDeleteWarning.vue'
 import AuthService from '@/services/auth.service.js'
@@ -166,10 +167,12 @@ export default {
       isUpdatingPasswordOnlyLogin: false,
       isLoading: false,
       data: [],
+      accessTiers: [],
       colums: [
         { name: 'username', label: this.$t('page.user_mgmt.user_table.columns.username'), field: 'username', align: 'center' },
         { name: 'nonLocked', label: this.$t('page.user_mgmt.user_table.columns.active'), field: 'nonLocked', align: 'center' },
         { name: 'role', label: this.$t('page.user_mgmt.user_table.columns.role'), field: 'role', align: 'center' },
+        { name: 'ingredientAccess', label: this.$t('ingredient_access.label'), field: row => this.accessLabel(row.ingredientAccessId), align: 'center' },
         { name: 'defaultUserLocal', label: this.$t('page.user_mgmt.user_table.columns.default_user_local'), field: 'defaultUserLocal', align: 'center' },
         { name: 'defaultUserRemote', label: this.$t('page.user_mgmt.user_table.columns.default_user_remote'), field: 'defaultUserRemote', align: 'center' },
         { name: 'actions', label: this.$t('page.user_mgmt.user_table.columns.actions'), field: '', align: 'center' }
@@ -191,6 +194,18 @@ export default {
     })
   },
   methods: {
+    accessLabel (id) {
+      if (id == null || Number(id) === 0) return this.$t('ingredient_access.unrestricted')
+      return this.accessTiers.find(tier => tier.id === id)?.name ?? this.$t('common.unknown')
+    },
+    async fetchAccessTiers () {
+      try {
+        return await IngredientAccessService.list()
+      } catch {
+        this.$q.notify({ type: 'negative', message: this.$t('ingredient_access.load_error') })
+        return []
+      }
+    },
     roleLabel (level) {
       return this.$t('page.user_editor.form.roles.' + Object.keys(Role).find(x => Role[x] === level).toLowerCase())
     },
@@ -215,15 +230,17 @@ export default {
           this.isUpdatingPasswordOnlyLogin = false
         })
     },
-    fetchAll () {
+    async fetchAll () {
       this.isLoading = true
-      UserService.getAllUsers()
-        .then(users => {
-          this.data = users
-          this.isLoading = false
-        }, () => {
-          this.loading = false
-        })
+      try {
+        const [users, tiers] = await Promise.all([UserService.getAllUsers(), this.fetchAccessTiers()])
+        this.data = users
+        this.accessTiers = tiers
+      } catch (error) {
+        this.$q.notify({ type: 'negative', message: error.response?.data?.message || error.message })
+      } finally {
+        this.isLoading = false
+      }
     },
     deleteUser (id) {
       return UserService.deleteUser(id)

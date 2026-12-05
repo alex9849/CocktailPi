@@ -190,7 +190,7 @@ export default {
     if (isNew) {
       recipe = new Recipe(0, '', {}, '', [], [], null)
     } else {
-      recipe = await RecipeService.getRecipe(to.params.id)
+      recipe = await RecipeService.getRecipe(to.params.id, false, true)
     }
     const glasses = await GlassService.getAllGlasses()
     return vm => {
@@ -206,7 +206,11 @@ export default {
   methods: {
     onClickAbort () {
       if (!this.isNew) {
-        this.$router.push({ name: 'recipedetails', params: { id: this.$route.params.id } })
+        if (Number(this.user?.ingredientAccessId) > 0) {
+          this.$router.push(this.lastRecipeListRoute || { name: 'myrecipes' })
+        } else {
+          this.$router.push({ name: 'recipedetails', params: { id: this.$route.params.id } })
+        }
         return
       }
       if (this.lastRecipeListRoute) {
@@ -235,7 +239,11 @@ export default {
           type: 'positive',
           message: msg
         })
-        this.$router.push({ name: 'recipedetails', params: { id: recipe.id } })
+        if (Number(this.user?.ingredientAccessId) > 0) {
+          this.$router.push(this.lastRecipeListRoute || { name: 'myrecipes' })
+        } else {
+          this.$router.push({ name: 'recipedetails', params: { id: recipe.id } })
+        }
       })
       promise.finally(() => {
         this.sending = false

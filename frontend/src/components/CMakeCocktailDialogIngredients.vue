@@ -143,7 +143,7 @@ export default {
         const rank = x => x.onPump ? 0 : x.inBar ? 1 : 2
         for (const groupId of replacements.map(x => x.ingredientGroup.id).filter(id => !(id in this.groupOptions))) {
           this.groupOptions[groupId] = null
-          IngredientService.getIngredientsFilter(null, null, null, true, groupId)
+          IngredientService.getIngredientsFilter(null, null, null, true, groupId, false, false, false, true)
             .then(ingredients => {
               this.groupOptions[groupId] = ingredients.sort((a, b) => rank(a) - rank(b))
             })

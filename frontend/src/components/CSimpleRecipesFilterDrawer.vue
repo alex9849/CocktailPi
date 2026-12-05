@@ -50,6 +50,7 @@
         >
           <q-item-section>
             <c-ingredient-selector
+              for-consumption
               outlined
               dense
               color="sv-btn-primary"

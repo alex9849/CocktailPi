@@ -68,6 +68,7 @@
         dense
         outlined
         autofocus
+        for-consumption
         filter-manual-ingredients
         filter-ingredient-groups
         :dark="dark"

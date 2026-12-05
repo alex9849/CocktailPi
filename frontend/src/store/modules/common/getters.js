@@ -19,3 +19,5 @@ export const getWifiKnown = state => state.wifiKnown
 // The backend sends the status only to sessions that may change the WiFi (WifiService.mayManage)
 export const canManageWifi = state => !!state.wifiStatus
 export const isHotspotInfoOpen = state => state.hotspotInfoOpen
+
+export const getIngredientAccessRevision = state => state.ingredientAccessRevision

@@ -102,6 +102,10 @@ export default {
     }
   },
   watch: {
+    ingredientAccessRevision () {
+      this.orderDialog.show = false
+      this.loadIngredientRecipes()
+    },
     'orderDialog.show' (newVal) {
       if (newVal) {
         return
@@ -150,6 +154,7 @@ export default {
       return complementColor(this.color.cardBody, 60)
     },
     ...mapGetters({
+      ingredientAccessRevision: 'common/getIngredientAccessRevision',
       cocktailProgress: 'cocktailProgress/hasCocktailProgress',
       color: 'appearance/getNormalColors'
     })

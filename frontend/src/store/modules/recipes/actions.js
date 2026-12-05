@@ -1,6 +1,6 @@
 import RecipeService from '@/services/recipe.service.js'
 
-export const fetchRecipes = ({ commit }, { page, filter, userId, collectionId, categoryId, orderBy }) => {
+export const fetchRecipes = ({ commit }, { page, filter, userId, collectionId, categoryId, orderBy, forManagement }) => {
   return RecipeService.getRecipes(
     page,
     userId,
@@ -9,7 +9,8 @@ export const fetchRecipes = ({ commit }, { page, filter, userId, collectionId, c
     filter.containsIngredients,
     filter.query,
     categoryId,
-    orderBy
+    orderBy,
+    forManagement
   ).then(response => {
     commit('addRecipes', response.content)
     commit('setPagination', { page: response.number, totalPages: response.totalPages })

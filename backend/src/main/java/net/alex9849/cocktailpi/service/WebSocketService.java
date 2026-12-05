@@ -77,6 +77,12 @@ public class WebSocketService {
         }
     }
 
+    public synchronized void invalidateIngredientAccess() {
+        for (SimpUser user : simpUserRegistry.getUsers()) {
+            simpMessagingTemplate.convertAndSendToUser(user.getName(), WS_UI_STATE_INFOS, "INVALIDATE_INGREDIENT_ACCESS");
+        }
+    }
+
     /** The clients reload the global settings (e.g. the event mode changed) and their recipes. */
     public synchronized void invalidateGlobalSettings() {
         List<String> subscribers = simpUserRegistry.getUsers().stream()

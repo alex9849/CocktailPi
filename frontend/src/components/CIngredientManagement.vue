@@ -18,6 +18,7 @@
   </TopButtonArranger>
   <div class="q-py-md">
     <q-table
+      data-test="ingredients-table"
       :dark="color.cardBodyDark"
       :columns="columns"
       :loading="loading"
@@ -191,10 +192,12 @@ import TopButtonArranger from '@/components/TopButtonArranger.vue'
 import IngredientForm from '@/components/IngredientForm.vue'
 import CDeleteWarning from '@/components/CDeleteWarning.vue'
 import { mapGetters } from 'vuex'
+import IngredientAccessService from '@/services/ingredient-access.service.js'
 
 export default {
   name: 'CIngredientManagement',
   components: { CDeleteWarning, IngredientForm, CEditDialog, TopButtonArranger },
+  emits: ['changed'],
   props: {
     title: {
       type: String,
@@ -204,6 +207,7 @@ export default {
   data () {
     return {
       filter: '',
+      accessTiers: [],
       columns: [
         {
           name: 'name',
@@ -251,6 +255,12 @@ export default {
           name: 'pumpTimeMultiplier',
           label: this.$t('component.ingredient_mgmt.ingredient_table.columns.pump_time_multiplier'),
           field: 'pumpTimeMultiplier',
+          align: 'center'
+        },
+        {
+          name: 'ingredientAccess',
+          label: this.$t('ingredient_access.label'),
+          field: row => this.accessLabel(row.ingredientAccessId),
           align: 'center'
         },
         {
@@ -314,13 +324,25 @@ export default {
     }
   },
   methods: {
+    accessLabel (id) {
+      if (id == null || Number(id) === 0) return this.$t('ingredient_access.unrestricted')
+      return this.accessTiers.find(tier => tier.id === id)?.name ?? this.$t('common.unknown')
+    },
+    async fetchAccessTiers () {
+      try {
+        return await IngredientAccessService.list()
+      } catch {
+        this.$q.notify({ type: 'negative', message: this.$t('ingredient_access.load_error') })
+        return []
+      }
+    },
     onRefresh () {
       this.loading = true
       const vm = this
       setTimeout(vm.fetchAll, 500)
     },
     deleteIngredient (id) {
-      IngredientService.deleteIngredient(id)
+      return IngredientService.deleteIngredient(id)
     },
     showEditDialog (ingredient) {
       if (ingredient) {
@@ -354,6 +376,7 @@ export default {
         })
         vm.closeEditDialog()
         vm.fetchAll()
+        vm.$emit('changed')
       }
 
       const onError = function (error) {
@@ -371,15 +394,22 @@ export default {
     },
     onDeleteSuccess () {
       this.fetchAll()
+      this.$emit('changed')
     },
-    fetchAll () {
+    async fetchAll () {
       this.loading = true
-      IngredientService.getIngredientsFilter(null, null,
-        null, true, null, null, null, null)
-        .then(ingredients => {
-          this.loading = false
-          this.ingredients = ingredients
-        })
+      try {
+        const [ingredients, tiers] = await Promise.all([
+          IngredientService.getIngredientsFilter(null, null, null, true, null, null, null, null),
+          this.fetchAccessTiers()
+        ])
+        this.ingredients = ingredients
+        this.accessTiers = tiers
+      } catch (error) {
+        this.$q.notify({ type: 'negative', message: error.response?.data?.message || error.message })
+      } finally {
+        this.loading = false
+      }
     },
     onClickShowImgDialog (ingredient) {
       this.showImgDialog.show = true

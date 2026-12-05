@@ -59,6 +59,12 @@
                   :disable="form.loading || form.disable"
                   :label="$t('page.user_editor.form.columns.role')"
                 />
+                <c-ingredient-access-select
+                  v-if="!isProfile"
+                  v-model="editUser.ingredientAccessId"
+                  :dark="color.cardItemGroupDark"
+                  :disable="form.loading || form.disable"
+                />
                 <q-checkbox
                   :dark="color.cardItemGroupDark"
                   v-if="!isSelfUser"
@@ -151,6 +157,7 @@
 
 <script>
 import UserService from '../services/user.service.js'
+import CIngredientAccessSelect from '@/components/CIngredientAccessSelect.vue'
 import { mapActions, mapGetters } from 'vuex'
 import useVuelidate from '@vuelidate/core'
 import { mdiEye, mdiEyeOff } from '@mdi/js'
@@ -159,6 +166,7 @@ import { Role } from '@/models/Role.js'
 
 export default {
   name: 'UserEditor',
+  components: { CIngredientAccessSelect },
   data () {
     return {
       user: {
@@ -169,6 +177,7 @@ export default {
       },
       editUser: {
         id: -1,
+        ingredientAccessId: 0,
         username: '',
         password: '',
         adminLevel: '',

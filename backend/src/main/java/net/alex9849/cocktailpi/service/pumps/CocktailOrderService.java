@@ -56,6 +56,9 @@ public class CocktailOrderService {
     private IngredientService ingredientService;
 
     @Autowired
+    private net.alex9849.cocktailpi.service.IngredientAccessService ingredientAccess;
+
+    @Autowired
     private EventService eventService;
 
     @Autowired
@@ -66,10 +69,12 @@ public class CocktailOrderService {
 
 
     public synchronized void orderCocktail(User user, Recipe recipe, CocktailOrderConfiguration orderConfiguration, Runnable onFinishCallback) {
+        var allowed = ingredientAccess.validateOrder(user, recipe, orderConfiguration);
         if(this.cocktailFactory != null) {
             throw new IllegalArgumentException("A cocktail is already being fabricated!");
         }
-        FeasibilityFactory feasibilityFactory = this.checkFeasibility(recipe, orderConfiguration);
+        FeasibilityFactory feasibilityFactory = new FeasibilityFactory(recipe, orderConfiguration,
+                pumpDataService.getAllCompletedPumps(), allowed);
         FeasibilityReport report = feasibilityFactory.getFeasibilityReport();
         if(report.getRequiredIngredients().stream().anyMatch(x -> x.getAmountMissing() > 0)) {
             throw new IllegalArgumentException("Some pumps don't have enough liquids left!");
@@ -145,6 +150,11 @@ public class CocktailOrderService {
             }
         }
         prevCocktailProgress = progress;
+    }
+
+    public FeasibilityFactory checkFeasibility(User user, Recipe recipe, CocktailOrderConfiguration orderConfig) {
+        var allowed = ingredientAccess.validateOrder(user, recipe, orderConfig);
+        return new FeasibilityFactory(recipe, orderConfig, pumpDataService.getAllCompletedPumps(), allowed);
     }
 
     public FeasibilityFactory checkFeasibility(Recipe recipe, CocktailOrderConfiguration orderConfig) {

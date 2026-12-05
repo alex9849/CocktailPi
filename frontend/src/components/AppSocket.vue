@@ -52,6 +52,11 @@ export default {
           return
         }
         vm.invalidateCachedRecipes()
+      } else if (infoMessage.body === 'INVALIDATE_INGREDIENT_ACCESS') {
+        vm.invalidateCachedRecipes()
+        vm.$store.dispatch('auth/fetchCurrentUser').catch(() => {}).finally(() => {
+          vm.$store.commit('common/invalidateIngredientAccess')
+        })
       } else if (infoMessage.body === 'INVALIDATE_GLOBAL_SETTINGS') {
         vm.invalidateCachedRecipes()
         vm.$store.dispatch('category/fetchCategories')
