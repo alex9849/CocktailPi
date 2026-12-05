@@ -79,6 +79,10 @@ public class ApiClient {
         return send("DELETE", path, null, null);
     }
 
+    public Response delete(String path, Object body) {
+        return sendJson("DELETE", path, body);
+    }
+
     public Response post(String path, Object body) {
         return sendJson("POST", path, body);
     }

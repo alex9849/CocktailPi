@@ -35,6 +35,7 @@ public class IngredientDto {
                 @JsonSubTypes.Type(value = IngredientGroupDto.Request.Create.class, name = "group")
         })
         public abstract static class Create implements Name, ParentGroupId, Type {
+            Long ingredientAccessId;
             String name;
             Long parentGroupId;
 
@@ -70,6 +71,7 @@ public class IngredientDto {
                 @JsonSubTypes.Type(value = IngredientGroupDto.Response.Detailed.class, name = "group")
         })
         public abstract static class Detailed implements Id, Name, NormalName, ParentGroupId, ParentGroupName, Type, Unit, InBar, OnPump, LastUpdate {
+            Long ingredientAccessId;
             long id;
             String name;
             String normalName;

@@ -53,6 +53,14 @@ export default {
     this.fetchIngredientRecipes()
     this.mdiAlert = mdiAlert
   },
+  computed: {
+    ingredientAccessRevision () {
+      return this.$store.getters['common/getIngredientAccessRevision']
+    }
+  },
+  watch: {
+    ingredientAccessRevision () { this.fetchIngredientRecipes() }
+  },
   methods: {
     fetchIngredientRecipes () {
       this.loading = true

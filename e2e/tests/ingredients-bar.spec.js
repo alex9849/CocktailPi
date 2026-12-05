@@ -8,6 +8,8 @@ test('create an ingredient in the admin UI, add it to the bar and remove it agai
     await page.getByRole('button', { name: 'Create ingredient' }).click()
     const dialog = page.getByRole('dialog').filter({ hasText: 'Create ingredient' })
     await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole('combobox', { name: 'Ingredient Access' })).toBeVisible()
+    await expect(dialog.getByText('Unrestricted', { exact: true })).toBeVisible()
     await dialog.getByRole('textbox', { name: 'Name' }).fill(name)
     await dialog.getByRole('spinbutton', { name: 'Alcohol content' }).fill('40')
     await dialog.getByRole('spinbutton', { name: 'Bottle size' }).fill('700')
@@ -16,9 +18,9 @@ test('create an ingredient in the admin UI, add it to the bar and remove it agai
     await expect(dialog).toBeHidden()
 
     // it is listed in the ingredient table
-    const ingredientTable = page.getByRole('main').getByRole('table').last()
-    await page.getByRole('main').getByPlaceholder('Search').last().fill(name)
-    await expect(ingredientTable.getByRole('row').filter({ hasText: name })).toBeVisible()
+    const ingredientTable = page.locator('[data-test="ingredients-table"]')
+    await ingredientTable.getByPlaceholder('Search').fill(name)
+    await expect(ingredientTable.getByRole('row').filter({ hasText: name })).toContainText('Unrestricted')
 
     // --- add it to the bar
     await page.getByRole('complementary').getByRole('link', { name: 'Bar' }).click()

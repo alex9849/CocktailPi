@@ -97,7 +97,7 @@ public class CocktailEndpoint {
             orderConfigDto.setAmountOrderedInMl((int) recipe.getDefaultGlass().getSize());
         }
         CocktailOrderConfiguration orderConfig = cocktailOrderService.fromDto(orderConfigDto);
-        return ResponseEntity.ok(new FeasibilityReportDto.Response.Detailed(cocktailOrderService.checkFeasibility(recipe, orderConfig).getFeasibilityReport()));
+        return ResponseEntity.ok(new FeasibilityReportDto.Response.Detailed(cocktailOrderService.checkFeasibility((User) SecurityContextHolder.getContext().getAuthentication().getPrincipal(), recipe, orderConfig).getFeasibilityReport()));
     }
 
     @RequestMapping(value = "", method = RequestMethod.DELETE)

@@ -13,6 +13,10 @@ public class User implements UserDetails {
     private String username;
     private boolean isAccountNonLocked;
     private ERole role;
+    private Long ingredientAccessId = 0L;
+
+    public Long getIngredientAccessId() { return ingredientAccessId; }
+    public void setIngredientAccessId(Long id) { this.ingredientAccessId = id; }
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;

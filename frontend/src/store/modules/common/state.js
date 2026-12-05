@@ -1,5 +1,6 @@
 export default function () {
   return {
+    ingredientAccessRevision: 0,
     lastRecipeListRoute: null,
     showDonateDialog: false,
     externalLink: {

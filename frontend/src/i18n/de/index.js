@@ -1,4 +1,25 @@
 export default {
+  ingredient_access: {
+    label: 'Zutatenzugriff',
+    unrestricted: 'Uneingeschränkt',
+    ingredient_hint: 'Erforderliche Mindeststufe für diese Zutat.',
+    user_hint: 'Höchste Zutatenstufe, die der Benutzer konsumieren darf.',
+    hierarchy_hint: 'Höchste Stufe zuerst. Höhere Stufen schließen alle niedrigeren ein. Eingeschränkte Zutaten ausdrücklich zuordnen.',
+    default_hint: 'Bei Zutaten für alle verfügbar; bei Benutzern voller Zugriff.',
+    assignments: 'Benutzer: {users} · Zutaten: {ingredients}',
+    move_up: 'Nach oben',
+    move_down: 'Nach unten',
+    rename: 'Stufe umbenennen',
+    create: 'Stufe erstellen',
+    name: 'Name',
+    delete_title: '{name} löschen',
+    reassign_users: 'Benutzer neu zuordnen',
+    reassign_ingredients: 'Zutaten neu zuordnen',
+    reassign_warning: 'Uneingeschränkt kann zuvor gesperrten Zugriff erlauben.',
+    load_error: 'Zutatenzugriff konnte nicht geladen oder gespeichert werden.',
+    manage_recipes: 'Rezepte verwalten (auch eingeschränkte Rezepte bearbeiten)',
+    order_unavailable: 'Diese Bestellung ist nicht mehr verfügbar.'
+  },
   errors: {
     field_required: 'Pflichtfeld',
     not_valid_url: 'Keine gültige URL',

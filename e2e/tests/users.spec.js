@@ -8,6 +8,8 @@ test('admin creates a low privileged user who cannot see or use the administrati
     await page.goto('/admin/user')
     await page.getByRole('link', { name: 'Create user' }).click()
     await expect(page.getByRole('heading', { name: 'Create user' })).toBeVisible()
+    await expect(page.getByRole('combobox', { name: 'Ingredient Access' })).toBeVisible()
+    await expect(page.getByText('Unrestricted', { exact: true })).toBeVisible()
     await page.getByRole('textbox', { name: 'Username' }).fill(username)
     await page.getByRole('textbox', { name: 'Password' }).fill(password)
     await page.getByRole('combobox', { name: 'Role' }).click()
@@ -16,6 +18,7 @@ test('admin creates a low privileged user who cannot see or use the administrati
     await expect(notification(page, 'User created successfully')).toBeVisible()
     await expect(page).toHaveURL(/\/admin\/user$/)
     await expect(page.getByRole('row').filter({ hasText: username })).toContainText('User')
+    await expect(page.getByRole('row').filter({ hasText: username })).toContainText('Unrestricted')
 
     // --- log out, log in as the new user
     await page.getByRole('banner').getByRole('button', { name: 'Admin' }).click()

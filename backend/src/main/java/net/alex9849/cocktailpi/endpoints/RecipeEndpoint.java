@@ -40,6 +40,9 @@ public class RecipeEndpoint {
     RecipeService recipeService;
 
     @Autowired
+    IngredientAccessService ingredientAccess;
+
+    @Autowired
     UserService userService;
 
     @Autowired
@@ -60,7 +63,8 @@ public class RecipeEndpoint {
                                          @RequestParam(value = "searchName", required = false) String searchName,
                                          @RequestParam(value = "inCategory", required = false) Long inCategory,
                                          @RequestParam(value = "page", defaultValue = "0") int page,
-                                         @RequestParam(value = "orderBy", defaultValue = "name") String orderBy) {
+                                         @RequestParam(value = "orderBy", defaultValue = "name") String orderBy,
+                                         @RequestParam(value = "forManagement", defaultValue = "false") boolean forManagement) {
         final int pageSize = systemService.getAppearance().getRecipePageSize();
         page = Math.max(page, 0);
         Sort sort;
@@ -83,32 +87,45 @@ public class RecipeEndpoint {
             case "auto" -> RecipeService.FabricableFilter.AUTOMATICALLY;
             default -> RecipeService.FabricableFilter.ALL;
         };
+        boolean management = managementAllowed(forManagement);
+        if (management && !ingredientAccess.currentUser().getAuthorities().contains(ERole.ROLE_ADMIN)) {
+            ownerId = ingredientAccess.currentUser().getId();
+        }
         Page<Recipe> recipePage = recipeService.getRecipesByFilter(ownerId,
                 inCollectionId, inCategory, containsIngredients, searchName, fabricableFilter,
-                page, pageSize, sort);
+                page, pageSize, sort, management ? null : ingredientAccess.visibleRecipes(ingredientAccess.currentUser()));
         List<RecipeDto.Response.SearchResult> recipeDtos = recipePage.stream().map(RecipeDto.Response.SearchResult::toDto).collect(Collectors.toList());
         return ResponseEntity.ok().body(new PageImpl<>(recipeDtos, recipePage.getPageable(), recipePage.getTotalElements()));
     }
 
     @RequestMapping(path = "{id}", method = RequestMethod.GET)
     public ResponseEntity<?> getRecipe(@PathVariable("id") long id,
-                                @RequestParam(value = "isIngredient", defaultValue = "false") boolean isIngredient) {
+                                @RequestParam(value = "isIngredient", defaultValue = "false") boolean isIngredient,
+                                @RequestParam(value = "forManagement", defaultValue = "false") boolean forManagement) {
         Recipe recipe;
         if(isIngredient) {
             recipe = recipeService.getIngredientRecipe(id);
         } else {
             recipe = recipeService.getById(id);
         }
-        if (recipe == null) {
+        boolean management = !isIngredient && managementAllowed(forManagement) && recipe != null
+                && (ingredientAccess.currentUser().getAuthorities().contains(ERole.ROLE_ADMIN)
+                    || recipe.getOwner().getId() == ingredientAccess.currentUser().getId());
+        if (recipe == null || !management && !ingredientAccess.permits(recipe, ingredientAccess.allowedIngredients(ingredientAccess.currentUser()))) {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(RecipeDto.Response.Detailed.toDto(recipe));
     }
 
+    private boolean managementAllowed(boolean requested) {
+        var user = ingredientAccess.currentUser();
+        return requested && user != null && user.getAuthorities().contains(ERole.ROLE_RECIPE_CREATOR);
+    }
+
     @RequestMapping(path = "ingredient/{id}", method = RequestMethod.GET)
     public ResponseEntity<?> getIngredientRecipe(@PathVariable("id") long id) {
         IngredientRecipe recipe = recipeService.getIngredientRecipe(id);
-        if (recipe == null) {
+        if (recipe == null || !ingredientAccess.permits(recipe, ingredientAccess.allowedIngredients(ingredientAccess.currentUser()))) {
             return ResponseEntity.notFound().build();
         }
         return ResponseEntity.ok(RecipeDto.Response.Detailed.toDto(recipe));
@@ -117,7 +134,8 @@ public class RecipeEndpoint {
     @RequestMapping(path = "ingredient", method = RequestMethod.GET)
     public ResponseEntity<?> getIngredientRecipes() {
         List<IngredientRecipe> recipes = recipeService.getCurrentIngredientRecipes();
-        return ResponseEntity.ok(recipes.stream().map(IngredientRecipeDto.Response.SearchResult::toDto).toList());
+        var allowed = ingredientAccess.allowedIngredients(ingredientAccess.currentUser());
+        return ResponseEntity.ok(recipes.stream().filter(r -> ingredientAccess.permits(r, allowed)).map(IngredientRecipeDto.Response.SearchResult::toDto).toList());
     }
 
     @PreAuthorize("hasAuthority('RECIPE_CREATOR')")

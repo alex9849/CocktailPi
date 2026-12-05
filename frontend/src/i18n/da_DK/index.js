@@ -1,4 +1,25 @@
 export default {
+  ingredient_access: {
+    label: 'Ingrediensadgang',
+    unrestricted: 'Ubegrænset',
+    ingredient_hint: 'Mindste adgangsniveau for denne ingrediens.',
+    user_hint: 'Højeste ingrediensniveau, brugeren må indtage.',
+    hierarchy_hint: 'Højeste niveau først. Højere niveauer omfatter alle lavere niveauer. Klassificer begrænsede ingredienser.',
+    default_hint: 'For ingredienser: tilgængelig for alle; for brugere: fuld adgang.',
+    assignments: 'Brugere: {users} · Ingredienser: {ingredients}',
+    move_up: 'Flyt op',
+    move_down: 'Flyt ned',
+    rename: 'Omdøb niveau',
+    create: 'Opret niveau',
+    name: 'Navn',
+    delete_title: 'Slet {name}',
+    reassign_users: 'Tildel brugere til',
+    reassign_ingredients: 'Tildel ingredienser til',
+    reassign_warning: 'Ubegrænset kan give adgang, der tidligere var begrænset.',
+    load_error: 'Ingrediensadgang kunne ikke indlæses eller gemmes.',
+    manage_recipes: 'Administrer opskrifter (vis begrænsede opskrifter til redigering)',
+    order_unavailable: 'Denne bestilling er ikke længere tilgængelig.'
+  },
   errors: {
     field_required: 'Påkrævet',
     not_valid_url: 'Ikke en gyldig URL',

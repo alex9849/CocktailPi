@@ -24,6 +24,7 @@ public class UserDto {
         @Getter @Setter @EqualsAndHashCode
         public static class Create implements Username, IsAccountNonLocked, Password, AdminLevel, DefaultUser,
                 DefaultUserIdleTimeout {
+            Long ingredientAccessId;
             String username;
             boolean isAccountNonLocked;
             String password;
@@ -38,6 +39,7 @@ public class UserDto {
     public static class Response {
         @Getter @Setter @EqualsAndHashCode
         public static class Detailed implements Id, Username, IsAccountNonLocked, AdminLevel, DefaultUser {
+            Long ingredientAccessId;
             long id;
             String username;
             boolean isAccountNonLocked;

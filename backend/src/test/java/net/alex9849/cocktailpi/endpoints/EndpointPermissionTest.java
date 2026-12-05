@@ -106,6 +106,11 @@ class EndpointPermissionTest {
             entry("DELETE /api/gpio/{id}", SUPER_ADMIN),
             entry("POST /api/gpio/{id}/restart", SUPER_ADMIN),
 
+            entry("GET /api/ingredientaccess/", ADMIN),
+            entry("POST /api/ingredientaccess/", ADMIN),
+            entry("PUT /api/ingredientaccess/{id}", ADMIN),
+            entry("PUT /api/ingredientaccess/order", ADMIN),
+            entry("DELETE /api/ingredientaccess/{id}", ADMIN),
             entry("GET /api/ingredient/", AUTHENTICATED), // full list without filter: ADMIN (checked in code)
             entry("GET /api/ingredient/export", ADMIN),
             entry("GET /api/ingredient/{id}/image", PUBLIC),

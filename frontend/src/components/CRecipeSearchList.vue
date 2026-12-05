@@ -1,7 +1,15 @@
 <template>
   <div class="q-gutter-md">
+    <q-toggle
+      v-if="canManage && !collectionId && Number(user?.ingredientAccessId) > 0"
+      :model-value="managementMode"
+      :dark="color.cardBodyDark"
+      :label="$t('ingredient_access.manage_recipes')"
+      @update:model-value="setManagementMode"
+    />
     <c-recipe-search-filter-card
       v-model:filter="filter"
+      :for-management="managementMode"
       ref="filter"
       @clickSearch="onClickSearch"
     />
@@ -38,6 +46,7 @@
       <template v-slot:default>
         <c-recipe-list
           :recipes="recipes"
+          :for-management="managementMode"
           :showNoData="recipes.length === 0 && !loading"
           :card-class="cardClass"
         >
@@ -101,6 +110,8 @@ export default {
   computed: {
     ...mapGetters({
       user: 'auth/getUser',
+      canManage: 'auth/isRecipeCreator',
+      ingredientAccessRevision: 'common/getIngredientAccessRevision',
       color: 'appearance/getNormalColors',
       pagination: 'recipes/pagination',
       scrollPosition: 'recipes/scrollPosition',
@@ -108,6 +119,9 @@ export default {
       getApplicableRoute: 'recipes/getApplicableRoute',
       isCachedRoute: 'recipes/isCachedRoute'
     }),
+    managementMode () {
+      return this.canManage && !this.collectionId && this.$route.query.forManagement === 'true'
+    },
     recipes () {
       return this.cachedRecipes
     }
@@ -167,13 +181,23 @@ export default {
         userId: this.onlyOwnRecipes ? this.user.id : null,
         collectionId: this.collectionId,
         categoryId: this.categoryId,
-        orderBy: this.filter.orderBy
+        orderBy: this.filter.orderBy,
+        forManagement: this.managementMode
       }).then(() => done())
         .finally(() => {
           this.loading = false
         })
     },
 
+    setManagementMode (value) {
+      const query = { ...this.$route.query }
+      if (value) query.forManagement = 'true'
+      else delete query.forManagement
+      this.filter = { ...this.filter, ...query }
+      if (!value) delete this.filter.forManagement
+      this.resetCache()
+      this.$router.replace({ name: this.$route.name, query }).then(this.loadCache).catch(() => {})
+    },
     onClickSearch () {
       window.scrollTo({ top: 0 })
       this.resetCache()
@@ -194,13 +218,14 @@ export default {
     },
 
     updateRoute (filter = this.filter) {
-      const query = JsUtils.cleanObject({ ...filter })
+      const query = JsUtils.cleanObject({ ...filter, forManagement: this.managementMode ? 'true' : undefined })
       this.$router.replace({ name: this.$route.name, query })
         .then(this.loadCache)
         .catch(() => {})
     }
   },
   watch: {
+    ingredientAccessRevision: 'onClickSearch',
     collectionId: 'onClickSearch',
     onlyOwnRecipes: 'onClickSearch',
     categoryId: 'onClickSearch'

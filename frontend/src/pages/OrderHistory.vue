@@ -176,6 +176,8 @@ export default {
           this.repeat.order = { ...entry.orderConfiguration, glassId: entry.glassId }
           this.repeat.recipe = recipe
           this.repeat.show = true
+        }).catch(() => {
+          this.$q.notify({ type: 'negative', message: this.$t('ingredient_access.order_unavailable') })
         }).finally(() => {
           this.repeat.loadingId = null
         })

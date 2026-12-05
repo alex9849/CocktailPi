@@ -114,6 +114,7 @@ public class UserRepository extends JdbcDaoSupport {
         user.setPassword(rs.getString("password"));
         user.setAccountNonLocked(rs.getBoolean("is_account_non_locked"));
         user.setSessionKey(rs.getString("session_key"));
+        user.setIngredientAccessId(rs.getLong("ingredient_access_id"));
         return user;
     }
 

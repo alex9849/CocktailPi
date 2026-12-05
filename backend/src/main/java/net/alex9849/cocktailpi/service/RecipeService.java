@@ -73,8 +73,14 @@ public class RecipeService {
                                            Long inCategory, Long[] containsIngredients,
                                            String searchName, FabricableFilter fabricable, int pageNumber,
                                            int pageSize, Sort sort) {
+        return getRecipesByFilter(ownerId, inCollection, inCategory, containsIngredients, searchName, fabricable, pageNumber, pageSize, sort, null);
+    }
+
+    public Page<Recipe> getRecipesByFilter(Long ownerId, Long inCollection, Long inCategory, Long[] containsIngredients,
+            String searchName, FabricableFilter fabricable, int pageNumber, int pageSize, Sort sort, Set<Long> accessIds) {
         long offset = (long) pageNumber * pageSize;
         List<Set<Long>> idsToFindSetList = new ArrayList<>();
+        if (accessIds != null) idsToFindSetList.add(new HashSet<>(accessIds));
         Set<Long> visibleIds = eventModeService.getVisibleRecipeIds();
         if(visibleIds != null) {
             idsToFindSetList.add(visibleIds);

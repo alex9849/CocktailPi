@@ -30,6 +30,13 @@
               ]"
       @update:model-value="e => setValue('alcoholContent', e)"
     />
+    <c-ingredient-access-select
+      :model-value="modelValue.ingredientAccessId ?? 0"
+      :dark="color.cardBodyDark"
+      :disable="disable"
+      ingredient
+      @update:model-value="e => $emit('update:modelValue', { ...modelValue, ingredientAccessId: e })"
+    />
     <div class="row"
          :style="{borderColor: 'grey'}"
          :class="{'rounded-borders q-card--bordered q-card--flat no-shadow q-pa-xs': modelValue.hasImage && !newImage && !removeImage}"
@@ -215,11 +222,12 @@ import { mdiCogs, mdiHandPointingRight, mdiInformation } from '@mdi/js'
 import { maxLength, maxValue, minValue, required, requiredIf } from '@vuelidate/validators'
 import useVuelidate from '@vuelidate/core'
 import CIngredientSelector from '@/components/CIngredientSelector.vue'
+import CIngredientAccessSelect from '@/components/CIngredientAccessSelect.vue'
 import { mapGetters } from 'vuex'
 
 export default {
   name: 'IngredientForm',
-  components: { CIngredientSelector },
+  components: { CIngredientSelector, CIngredientAccessSelect },
   props: {
     modelValue: {
       type: Object,

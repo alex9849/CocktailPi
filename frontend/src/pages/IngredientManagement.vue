@@ -12,7 +12,12 @@
       </q-btn>
     </h5>
     <c-ingredient-group-management :title="$t('page.ingredient_mgmt.ingredient_groups.headline')"/>
-    <c-ingredient-management :title="$t('page.ingredient_mgmt.ingredients.headline')"/>
+    <c-ingredient-management
+      ref="ingredients"
+      :title="$t('page.ingredient_mgmt.ingredients.headline')"
+      @changed="$refs.access.refresh()"
+    />
+    <c-ingredient-access-management ref="access" @changed="$refs.ingredients.fetchAll()"/>
     <q-dialog
       v-model:model-value="showHelp"
     >
@@ -43,12 +48,13 @@
 
 <script>
 import CIngredientManagement from '@/components/CIngredientManagement.vue'
+import CIngredientAccessManagement from '@/components/CIngredientAccessManagement.vue'
 import CIngredientGroupManagement from '@/components/CIngredientGroupManagement.vue'
 import { mdiInformation } from '@mdi/js'
 
 export default {
   name: 'IngredientManagement',
-  components: { CIngredientGroupManagement, CIngredientManagement },
+  components: { CIngredientGroupManagement, CIngredientManagement, CIngredientAccessManagement },
   data: () => {
     return {
       showHelp: false

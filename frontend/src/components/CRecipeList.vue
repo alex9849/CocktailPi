@@ -17,12 +17,12 @@
         :data-id="index"
         :class="cardClass"
         v-intersection="onIntersection"
-        v-memo="[isInView(index)]"
+        v-memo="[isInView(index), recipe.id, forManagement]"
       >
         <router-link
           v-if="isInView(index)"
           class="no-link-format"
-          :to="{ name: 'recipedetails', params: { id: recipe.id } }"
+          :to="{ name: forManagement ? 'recipeedit' : 'recipedetails', params: { id: recipe.id } }"
         >
           <c-recipe-card
             :recipe="recipe"
@@ -62,6 +62,7 @@ import CRecipeCard from '@/components/CRecipeCard.vue'
 
 // Props
 const props = defineProps({
+  forManagement: Boolean,
   recipes: {
     type: Array,
     required: true

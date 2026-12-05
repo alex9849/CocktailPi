@@ -34,6 +34,7 @@
                     />
                   </div>
                   <c-ingredient-selector
+                    :for-consumption="!forManagement"
                     outlined
                     :dark="color.cardItemGroupDark"
                     :model-value="filter.containsIngredients"
@@ -112,6 +113,7 @@ export default {
   components: { CFabricableFilter, CIngredientSelector },
   mixins: [recipeOrderOptions],
   props: {
+    forManagement: Boolean,
     filter: {
       type: Object,
       required: true

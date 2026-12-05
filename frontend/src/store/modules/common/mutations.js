@@ -37,3 +37,7 @@ export const setWifiUpdate = (state, { hotspot, status, known }) => {
   state.wifiStatus = status
   state.wifiKnown = known
 }
+
+export const invalidateIngredientAccess = state => {
+  state.ingredientAccessRevision++
+}

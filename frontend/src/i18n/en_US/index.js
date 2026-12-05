@@ -1,4 +1,25 @@
 export default {
+  ingredient_access: {
+    label: 'Ingredient Access',
+    unrestricted: 'Unrestricted',
+    ingredient_hint: 'Minimum access required to use this ingredient.',
+    user_hint: 'Highest ingredient classification the user may consume.',
+    hierarchy_hint: 'Highest access first. Higher classifications include all lower classifications. Classify restricted ingredients explicitly.',
+    default_hint: 'Available to everyone when assigned to an ingredient; full access when assigned to a user.',
+    assignments: 'Users: {users} · Ingredients: {ingredients}',
+    move_up: 'Move up',
+    move_down: 'Move down',
+    rename: 'Rename classification',
+    create: 'Create classification',
+    name: 'Name',
+    delete_title: 'Delete {name}',
+    reassign_users: 'Reassign users to',
+    reassign_ingredients: 'Reassign ingredients to',
+    reassign_warning: 'Unrestricted may grant access that was previously restricted.',
+    load_error: 'Could not load or save Ingredient Access.',
+    manage_recipes: 'Manage recipes (show restricted recipes for editing)',
+    order_unavailable: 'This order is no longer available.'
+  },
   errors: {
     field_required: 'Required',
     not_valid_url: 'Not a valid URL',

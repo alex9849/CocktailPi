@@ -1,4 +1,25 @@
 export default {
+  ingredient_access: {
+    label: 'Accès aux ingrédients',
+    unrestricted: 'Sans restriction',
+    ingredient_hint: 'Accès minimum requis pour utiliser cet ingrédient.',
+    user_hint: 'Classification maximale des ingrédients que cet utilisateur peut consommer.',
+    hierarchy_hint: 'Accès maximal en premier. Les niveaux supérieurs incluent les niveaux inférieurs. Classez explicitement les ingrédients restreints.',
+    default_hint: 'Pour un ingrédient : accessible à tous ; pour un utilisateur : accès complet.',
+    assignments: 'Utilisateurs : {users} · Ingrédients : {ingredients}',
+    move_up: 'Monter',
+    move_down: 'Descendre',
+    rename: 'Renommer la classification',
+    create: 'Créer une classification',
+    name: 'Nom',
+    delete_title: 'Supprimer {name}',
+    reassign_users: 'Réaffecter les utilisateurs à',
+    reassign_ingredients: 'Réaffecter les ingrédients à',
+    reassign_warning: 'Sans restriction peut accorder un accès auparavant restreint.',
+    load_error: 'Impossible de charger ou enregistrer les accès aux ingrédients.',
+    manage_recipes: 'Gérer les recettes (afficher les recettes restreintes pour les modifier)',
+    order_unavailable: 'Cette commande n’est plus disponible.'
+  },
   errors: {
     field_required: 'Obligatoire',
     not_valid_url: 'URL non valide',

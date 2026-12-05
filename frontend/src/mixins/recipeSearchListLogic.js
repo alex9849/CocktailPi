@@ -105,6 +105,10 @@ export const recipeSearchListLogic = {
     }
   },
   watch: {
+    ingredientAccessRevision () {
+      this.pagination.page = 1
+      this.updateRecipes(true)
+    },
     collectionId () {
       this.updateRecipes()
     },
@@ -117,7 +121,8 @@ export const recipeSearchListLogic = {
   },
   computed: {
     ...mapGetters({
-      user: 'auth/getUser'
+      user: 'auth/getUser',
+      ingredientAccessRevision: 'common/getIngredientAccessRevision'
     })
   }
 }

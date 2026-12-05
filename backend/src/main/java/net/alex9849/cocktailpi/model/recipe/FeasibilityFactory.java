@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 
 public class FeasibilityFactory {
     private final Recipe recipe;
+    private final Set<Long> allowedIngredients;
     private final CocktailOrderConfiguration orderConfiguration;
     private final List<Pump> pumps;
     private final FeasibilityReport feasibilityReport;
@@ -30,6 +31,11 @@ public class FeasibilityFactory {
      * @param recipe The recipe that should be checked. Note: IngredientGroups within this instance will be replaced. Don't continue to use this object
      */
     public FeasibilityFactory(Recipe recipe, CocktailOrderConfiguration orderConfiguration, List<Pump> pumps) {
+        this(recipe, orderConfiguration, pumps, null);
+    }
+
+    public FeasibilityFactory(Recipe recipe, CocktailOrderConfiguration orderConfiguration, List<Pump> pumps, Set<Long> allowedIngredients) {
+        this.allowedIngredients = allowedIngredients;
         this.recipe = recipe;
         this.orderConfiguration = orderConfiguration;
         this.pumps = pumps;
@@ -116,6 +122,9 @@ public class FeasibilityFactory {
                 AddableIngredient addableIngredient = orderConfiguration.getReplacement(psIngredient.getIngredient().getId());
 
                 if (addableIngredient != null) {
+                    if (allowedIngredients != null && !allowedIngredients.contains(addableIngredient.getId())) {
+                        throw new org.springframework.security.access.AccessDeniedException("Ingredient access denied");
+                    }
                     if(toReplaceIngredientGroup.getAddableIngredientChildren().stream()
                             .noneMatch(x -> x.getId() == addableIngredient.getId())) {
                         throw new IllegalArgumentException(toReplaceIngredientGroup.getName()
@@ -318,6 +327,7 @@ public class FeasibilityFactory {
         List<AddableIngredient> inBar = new ArrayList<>();
         List<IngredientWithRemainingLiquid> onPump = new ArrayList<>();
         for (AddableIngredient addableIngredient : ingredientGroup.getAddableIngredientChildren()) {
+            if (allowedIngredients != null && !allowedIngredients.contains(addableIngredient.getId())) continue;
             if(addableIngredient.isOnPump()) {
                 IngredientWithRemainingLiquid ingredientWithRemainingLiquid = new IngredientWithRemainingLiquid();
                 ingredientWithRemainingLiquid.ingredient = addableIngredient;

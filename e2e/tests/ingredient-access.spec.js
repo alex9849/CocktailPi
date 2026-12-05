@@ -1,0 +1,65 @@
+import { test, expect, uid, notification } from './helpers.js'
+
+test('ingredient access is configured in the existing user and ingredient editors', async ({ page, api }) => {
+  const suffix = uid()
+  const tier = `Tier ${suffix}`
+  const ingredient = `E2E juice ${suffix}`
+  const username = `access${suffix}`
+  try {
+    await page.goto('/admin/ingredient')
+    await expect(page.getByRole('heading', { name: 'Ingredient Access', exact: true })).toBeVisible()
+    const management = page.locator('[data-test="ingredient-access-table"]')
+    await expect(management.getByRole('row').filter({ hasText: 'Unrestricted' })).toBeVisible()
+    await page.getByRole('button', { name: 'Create classification', exact: true }).click()
+    const create = page.getByRole('dialog').filter({ hasText: 'Create classification' }).last()
+    await create.getByRole('textbox', { name: 'Name' }).fill(tier)
+    await create.getByRole('button', { name: 'Save' }).click()
+    await expect(management.getByText(tier, { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Create ingredient' }).click()
+    const editor = page.getByRole('dialog').filter({ hasText: 'Create ingredient' })
+    await editor.getByRole('textbox', { name: 'Name' }).fill(ingredient)
+    await editor.getByRole('spinbutton', { name: 'Bottle size' }).fill('700')
+    await editor.getByRole('combobox', { name: 'Ingredient Access' }).click()
+    await page.getByRole('option', { name: tier, exact: true }).click()
+    await editor.getByRole('button', { name: 'Save' }).click()
+    await expect(notification(page, 'Ingredient created successfully')).toBeVisible()
+    await expect(editor).toBeHidden()
+    const ingredientsTable = page.locator('[data-test="ingredients-table"]')
+    await expect(ingredientsTable.getByRole('columnheader', { name: 'Ingredient Access' })).toBeVisible()
+    await ingredientsTable.getByPlaceholder('Search').fill(ingredient)
+    const ingredientRow = ingredientsTable.getByRole('row').filter({ hasText: ingredient })
+    await expect(ingredientRow).toContainText(tier)
+    await ingredientRow.getByRole('button').first().click()
+    const ingredientEdit = page.getByRole('dialog').filter({ hasText: 'Edit ingredient' })
+    await expect(ingredientEdit.getByRole('combobox', { name: 'Ingredient Access' })).toBeVisible()
+    await expect(ingredientEdit.getByText(tier, { exact: true })).toBeVisible()
+    await ingredientEdit.getByRole('button', { name: 'Abort' }).click()
+    await page.goto('/admin/user')
+    await page.getByRole('link', { name: 'Create user' }).click()
+    await page.getByRole('textbox', { name: 'Username' }).fill(username)
+    await page.getByRole('textbox', { name: 'Password' }).fill('secret123')
+    await page.getByRole('combobox', { name: 'Role' }).click()
+    await page.getByRole('option', { name: 'User', exact: true }).click()
+    await page.getByRole('combobox', { name: 'Ingredient Access' }).click()
+    await page.getByRole('option', { name: tier, exact: true }).click()
+    await page.getByRole('button', { name: 'Save' }).click()
+    await expect(notification(page, 'User created successfully')).toBeVisible()
+    await expect(page).toHaveURL(/\/admin\/user$/)
+    await expect(page.getByRole('columnheader', { name: 'Ingredient Access' })).toBeVisible()
+    const userRow = page.getByRole('row').filter({ hasText: username })
+    await expect(userRow).toContainText(tier)
+    await userRow.getByRole('button').first().click()
+    await expect(page.getByRole('heading', { name: 'Edit user' })).toBeVisible()
+    await expect(page.getByRole('combobox', { name: 'Ingredient Access' })).toBeVisible()
+    await expect(page.getByText(tier, { exact: true })).toBeVisible()
+    const id = (await api.get('/api/ingredientaccess/')).body.find(t => t.name === tier).id
+    expect((await api.get('/api/user/')).body.find(u => u.username === username).ingredientAccessId).toBe(id)
+    expect((await api.get(`/api/ingredient/?autocomplete=${encodeURIComponent(ingredient)}`)).body.find(i => i.name === ingredient).ingredientAccessId).toBe(id)
+  } finally {
+    for (const u of (await api.get('/api/user/')).body.filter(u => u.username === username)) await api.delete(`/api/user/${u.id}`)
+    for (const i of (await api.get(`/api/ingredient/?autocomplete=${encodeURIComponent(ingredient)}`)).body.filter(i => i.name === ingredient)) await api.delete(`/api/ingredient/${i.id}`)
+    for (const t of (await api.get('/api/ingredientaccess/')).body.filter(t => t.name === tier)) {
+      await api.send('DELETE', `/api/ingredientaccess/${t.id}`, { data: { users: 0, ingredients: 0 } })
+    }
+  }
+})

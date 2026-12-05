@@ -19,7 +19,7 @@ class RecipeService {
   }
 
   getRecipes (page, ownerId, inCollection, fabricable, containsIngredients,
-    searchName, inCategoryId, orderBy) {
+    searchName, inCategoryId, orderBy, forManagement = false) {
     const inCategory = inCategoryId
     let params = {
       page,
@@ -29,7 +29,8 @@ class RecipeService {
       containsIngredients,
       searchName,
       inCategory,
-      orderBy
+      orderBy,
+      forManagement
     }
     params = JsUtils.cleanObject(params)
     if (params.page) {
@@ -57,9 +58,10 @@ class RecipeService {
       })
   }
 
-  getRecipe (id, isIngredient = false) {
+  getRecipe (id, isIngredient = false, forManagement = false) {
     let params = {
-      isIngredient
+      isIngredient,
+      forManagement
     }
     params = JsUtils.cleanObject(params)
     return axios.get(API_PATH + String(id), { params })
