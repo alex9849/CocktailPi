@@ -174,7 +174,10 @@ class IngredientRestrictionLevelTest {
     @Test
     void movingALevelUpGivesItsUsersTheIngredientsOfTheLevelsItPasses() {
         ApiClient restrictedUser = user(ERole.ROLE_USER, restricted);
-        assertThat(admin.put("/api/ingredientrestrictionlevel/" + restricted, Map.of("name", "Restricted " + suffix, "position", 2)).status()).isEqualTo(200);
+        int superPosition = admin.get("/api/ingredientrestrictionlevel/").body().valueStream()
+                .filter(level -> level.get("id").asLong() == superRestricted).findFirst().orElseThrow().get("position").asInt();
+        assertThat(admin.put("/api/ingredientrestrictionlevel/" + restricted, Map.of("name", "Restricted " + suffix,
+                "position", superPosition)).status()).isEqualTo(200);
         assertThat(recipes(restrictedUser)).contains(superRecipe);
     }
 
@@ -187,6 +190,14 @@ class IngredientRestrictionLevelTest {
         JsonNode superLevel = levelList.stream().filter(level -> level.get("id").asLong() == superRestricted).findFirst().orElseThrow();
         assertThat(superLevel.get("nrUsers").asInt()).isEqualTo(1);
         assertThat(superLevel.get("nrIngredients").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void theSeedDataMarksTheAlcoholicIngredients() {
+        JsonNode alcohol = admin.get("/api/ingredientrestrictionlevel/").body().valueStream()
+                .filter(level -> "Alcohol".equals(level.get("name").asString())).findFirst().orElseThrow();
+        assertThat(ingredientLevel("Absolut Vodka")).isEqualTo(alcohol.get("id").asLong());
+        assertThat(ingredientLevel("Orange Juice")).isNull();
     }
 
     @Test
@@ -216,6 +227,12 @@ class IngredientRestrictionLevelTest {
         levels.remove(superRestricted);
         assertThat(superUser.get("/api/user/current").body().get("restrictionLevelId").isNull()).isTrue();
         assertThat(admin.get("/api/ingredient/?autocomplete=Super%20" + suffix).body().get(0).get("restrictionLevelId").isNull()).isTrue();
+    }
+
+    private Long ingredientLevel(String name) {
+        JsonNode ingredient = admin.get("/api/ingredient/?autocomplete=" + name.replace(" ", "%20")).body().valueStream()
+                .filter(found -> name.equals(found.get("name").asString())).findFirst().orElseThrow();
+        return ingredient.get("restrictionLevelId").isNull() ? null : ingredient.get("restrictionLevelId").asLong();
     }
 
     private JsonNode fullAccessLevel() {
