@@ -181,7 +181,10 @@ export default {
           name: 'actions',
           label: this.$t('component.ingredient_restriction_level_mgmt.level_table.columns.actions'),
           field: '',
-          align: 'right'
+          align: 'center',
+          // as narrow as its buttons, so it sits at the right edge like the actions of the other tables
+          headerStyle: 'width: 1px',
+          style: 'width: 1px; white-space: nowrap'
         }
       ],
       // starts with the entry for no level (id null)

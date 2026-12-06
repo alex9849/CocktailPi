@@ -82,6 +82,12 @@
             {{ roleLabel(props.row.adminLevel) }}
           </q-td>
         </template>
+        <template v-slot:body-cell-restrictionLevel="props">
+          <q-td :props="props">
+            <q-badge v-if="props.row.restrictionLevelId" color="info" :label="props.value"/>
+            <template v-else>{{ props.value }}</template>
+          </q-td>
+        </template>
         <template v-slot:body-cell-actions="props">
           <q-td
             class="q-pa-md q-gutter-x-sm"
