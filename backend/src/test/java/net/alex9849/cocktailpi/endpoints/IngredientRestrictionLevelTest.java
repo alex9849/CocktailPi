@@ -14,8 +14,8 @@ import java.util.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Users without a level may use everything, the levels further down are more restricted. An ingredient on a level is
- * available to the users of that level and the ones above, an ingredient without a level to everyone.
+ * A level works like a clearance: users may use the ingredients without a level and the ones up to their own level.
+ * Users without a level only the ingredients without one, admins everything.
  */
 @IntegrationTest
 class IngredientRestrictionLevelTest {
@@ -27,9 +27,9 @@ class IngredientRestrictionLevelTest {
 
     private ApiClient admin;
     private String suffix;
-    private long high, low;
-    private long group, lowIngredient, highIngredient, baseIngredient;
-    private long lowRecipe, highRecipe, groupRecipe, baseRecipe;
+    private long restricted, superRestricted;
+    private long group, restrictedIngredient, superIngredient, baseIngredient;
+    private long restrictedRecipe, superRecipe, groupRecipe, baseRecipe;
     private final List<Long> users = new ArrayList<>();
     private final List<Long> levels = new ArrayList<>();
 
@@ -37,24 +37,24 @@ class IngredientRestrictionLevelTest {
     void setUp() {
         suffix = UUID.randomUUID().toString().substring(0, 6);
         admin = ApiClient.login(port, "admin", "123456");
-        high = level("High " + suffix);
-        low = level("Low " + suffix);
+        restricted = level("Restricted " + suffix);
+        superRestricted = level("Super " + suffix);
         group = ingredient(Map.of("type", "group", "name", "Group " + suffix));
-        lowIngredient = ingredient("Low", group, low);
-        highIngredient = ingredient("High", group, high);
+        restrictedIngredient = ingredient("Restricted", group, restricted);
+        superIngredient = ingredient("Super", group, superRestricted);
         baseIngredient = ingredient("Base", null, null);
-        lowRecipe = recipe("Low", lowIngredient);
-        highRecipe = recipe("High", highIngredient);
+        restrictedRecipe = recipe("Restricted", restrictedIngredient);
+        superRecipe = recipe("Super", superIngredient);
         groupRecipe = recipe("Group", group);
         baseRecipe = recipe("Base", baseIngredient);
     }
 
     @AfterEach
     void tearDown() {
-        for (long id : List.of(lowRecipe, highRecipe, groupRecipe, baseRecipe)) {
+        for (long id : List.of(restrictedRecipe, superRecipe, groupRecipe, baseRecipe)) {
             admin.delete("/api/recipe/" + id);
         }
-        for (long id : List.of(lowIngredient, highIngredient, baseIngredient, group)) {
+        for (long id : List.of(restrictedIngredient, superIngredient, baseIngredient, group)) {
             admin.delete("/api/ingredient/" + id);
         }
         users.forEach(id -> admin.delete("/api/user/" + id));
@@ -62,37 +62,57 @@ class IngredientRestrictionLevelTest {
     }
 
     @Test
-    void usersSeeTheRecipesOfTheirLevelAndTheLevelsAbove() {
-        assertThat(recipes(user(ERole.ROLE_USER, low))).containsExactlyInAnyOrder(lowRecipe, groupRecipe, baseRecipe);
-        assertThat(recipes(user(ERole.ROLE_USER, high))).containsExactlyInAnyOrder(lowRecipe, highRecipe, groupRecipe, baseRecipe);
+    void usersSeeTheRecipesWithIngredientsUpToTheirLevel() {
+        assertThat(recipes(user(ERole.ROLE_USER, restricted))).containsExactlyInAnyOrder(restrictedRecipe, groupRecipe, baseRecipe);
+        assertThat(recipes(user(ERole.ROLE_USER, superRestricted))).containsExactlyInAnyOrder(restrictedRecipe, superRecipe, groupRecipe, baseRecipe);
     }
 
     @Test
-    void usersWithoutLevelSeeEverything() {
-        assertThat(recipes(user(ERole.ROLE_USER, null))).containsExactlyInAnyOrder(lowRecipe, highRecipe, groupRecipe, baseRecipe);
+    void usersWithoutLevelOnlySeeTheRecipesWithIngredientsWithoutLevel() {
+        assertThat(recipes(user(ERole.ROLE_USER, null))).containsExactly(baseRecipe);
+    }
+
+    @Test
+    void adminsSeeEverything() {
+        assertThat(recipes(user(ERole.ROLE_ADMIN, null))).containsExactlyInAnyOrder(restrictedRecipe, superRecipe, groupRecipe, baseRecipe);
     }
 
     @Test
     void unavailableRecipesCannotBeOpenedOrOrdered() {
-        ApiClient lowUser = user(ERole.ROLE_USER, low);
-        assertThat(lowUser.get("/api/recipe/" + highRecipe).status()).isEqualTo(403);
-        assertThat(lowUser.put("/api/cocktail/" + highRecipe + "/feasibility", ORDER).status()).isEqualTo(403);
-        assertThat(lowUser.put("/api/cocktail/" + highRecipe, ORDER).status()).isEqualTo(403);
-        assertThat(lowUser.put("/api/cocktail/" + highIngredient + "?isIngredient=true", ORDER).status()).isEqualTo(403);
+        ApiClient restrictedUser = user(ERole.ROLE_USER, restricted);
+        assertThat(restrictedUser.get("/api/recipe/" + superRecipe).status()).isEqualTo(403);
+        assertThat(restrictedUser.put("/api/cocktail/" + superRecipe + "/feasibility", ORDER).status()).isEqualTo(403);
+        assertThat(restrictedUser.put("/api/cocktail/" + superRecipe, ORDER).status()).isEqualTo(403);
+        assertThat(restrictedUser.put("/api/cocktail/" + superIngredient + "?isIngredient=true", ORDER).status()).isEqualTo(403);
+    }
+
+    @Test
+    void unavailableIngredientsCannotBeChosenInAnOrder() {
+        ApiClient restrictedUser = user(ERole.ROLE_USER, restricted);
+        assertThat(restrictedUser.put("/api/cocktail/" + groupRecipe + "/feasibility", order(Map.of("ingredientGroupReplacements",
+                List.of(Map.of("ingredientGroupId", group, "replacementId", superIngredient))))).status()).isEqualTo(400);
+        assertThat(restrictedUser.put("/api/cocktail/" + restrictedRecipe + "/feasibility", order(Map.of("customisations", Map.of("boost", 100,
+                "additionalIngredients", List.of(Map.of("ingredientId", superIngredient, "amount", 10)))))).status()).isEqualTo(400);
+    }
+
+    @Test
+    void ingredientListsOnlyContainAvailableIngredients() {
+        assertThat(user(ERole.ROLE_USER, restricted).get("/api/ingredient/?filterIngredientGroups=true&groupChildrenGroupId=" + group)
+                .body().valueStream().map(i -> i.get("id").asLong()).toList()).containsExactly(restrictedIngredient);
     }
 
     @Test
     void groupsWithoutAvailableMembersAndTheirRecipesAreUnavailable() {
         long lockedGroup = ingredient(Map.of("type", "group", "name", "Locked group " + suffix));
-        long lockedMember = ingredient("Locked member", lockedGroup, high);
+        long lockedMember = ingredient("Locked member", lockedGroup, superRestricted);
         long lockedGroupRecipe = recipe("Locked group", lockedGroup);
         try {
-            ApiClient lowUser = user(ERole.ROLE_USER, low);
-            assertThat(lowUser.get("/api/ingredient/?autocomplete=Locked%20group%20" + suffix).body().valueStream().toList()).isEmpty();
-            assertThat(lowUser.get("/api/ingredient/?autocomplete=Group%20" + suffix).body().valueStream()
+            ApiClient restrictedUser = user(ERole.ROLE_USER, restricted);
+            assertThat(restrictedUser.get("/api/ingredient/?autocomplete=Locked%20group%20" + suffix).body().valueStream().toList()).isEmpty();
+            assertThat(restrictedUser.get("/api/ingredient/?autocomplete=Group%20" + suffix).body().valueStream()
                     .map(found -> found.get("id").asLong()).toList()).contains(group);
-            assertThat(recipes(lowUser)).doesNotContain(lockedGroupRecipe).contains(groupRecipe);
-            assertThat(lowUser.get("/api/recipe/" + lockedGroupRecipe).status()).isEqualTo(403);
+            assertThat(recipes(restrictedUser)).doesNotContain(lockedGroupRecipe).contains(groupRecipe);
+            assertThat(restrictedUser.get("/api/recipe/" + lockedGroupRecipe).status()).isEqualTo(403);
         } finally {
             admin.delete("/api/recipe/" + lockedGroupRecipe);
             admin.delete("/api/ingredient/" + lockedMember);
@@ -101,35 +121,20 @@ class IngredientRestrictionLevelTest {
     }
 
     @Test
-    void unavailableIngredientsCannotBeChosenInAnOrder() {
-        ApiClient lowUser = user(ERole.ROLE_USER, low);
-        assertThat(lowUser.put("/api/cocktail/" + groupRecipe + "/feasibility", order(Map.of("ingredientGroupReplacements",
-                List.of(Map.of("ingredientGroupId", group, "replacementId", highIngredient))))).status()).isEqualTo(400);
-        assertThat(lowUser.put("/api/cocktail/" + lowRecipe + "/feasibility", order(Map.of("customisations", Map.of("boost", 100,
-                "additionalIngredients", List.of(Map.of("ingredientId", highIngredient, "amount", 10)))))).status()).isEqualTo(400);
-    }
-
-    @Test
-    void ingredientListsOnlyContainAvailableIngredients() {
-        assertThat(user(ERole.ROLE_USER, low).get("/api/ingredient/?filterIngredientGroups=true&groupChildrenGroupId=" + group)
-                .body().valueStream().map(i -> i.get("id").asLong()).toList()).containsExactly(lowIngredient);
-    }
-
-    @Test
     void automaticGroupReplacementSkipsUnavailableIngredients() {
-        admin.put("/api/ingredient/" + lowIngredient + "/bar", null);
-        admin.put("/api/ingredient/" + highIngredient + "/bar", null);
-        assertThat(user(ERole.ROLE_USER, low).put("/api/cocktail/" + groupRecipe + "/feasibility", ORDER).body()
-                .get("ingredientGroupReplacements").get(0).get("selectedReplacement").get("id").asLong()).isEqualTo(lowIngredient);
+        admin.put("/api/ingredient/" + restrictedIngredient + "/bar", null);
+        admin.put("/api/ingredient/" + superIngredient + "/bar", null);
+        assertThat(user(ERole.ROLE_USER, restricted).put("/api/cocktail/" + groupRecipe + "/feasibility", ORDER).body()
+                .get("ingredientGroupReplacements").get(0).get("selectedReplacement").get("id").asLong()).isEqualTo(restrictedIngredient);
     }
 
     @Test
     void collectionsCountOnlyAvailableRecipes() {
         long collection = admin.post("/api/collection/", Map.of("name", "C" + suffix, "description", "x", "completed", false)).id();
         try {
-            admin.post("/api/collection/" + collection + "/add", lowRecipe);
-            admin.post("/api/collection/" + collection + "/add", highRecipe);
-            assertThat(user(ERole.ROLE_USER, low).get("/api/collection/" + collection).body().get("size").asInt()).isEqualTo(1);
+            admin.post("/api/collection/" + collection + "/add", restrictedRecipe);
+            admin.post("/api/collection/" + collection + "/add", superRecipe);
+            assertThat(user(ERole.ROLE_USER, restricted).get("/api/collection/" + collection).body().get("size").asInt()).isEqualTo(1);
             assertThat(admin.get("/api/collection/" + collection).body().get("size").asInt()).isEqualTo(2);
         } finally {
             admin.delete("/api/collection/" + collection);
@@ -137,50 +142,50 @@ class IngredientRestrictionLevelTest {
     }
 
     @Test
-    void movingALevelUpMakesTheIngredientsOfTheLevelsBelowAvailable() {
-        ApiClient lowUser = user(ERole.ROLE_USER, low);
-        assertThat(admin.put("/api/ingredientrestrictionlevel/" + low, Map.of("name", "Low " + suffix, "position", 1)).status()).isEqualTo(200);
-        assertThat(recipes(lowUser)).contains(highRecipe);
+    void movingALevelUpGivesItsUsersTheIngredientsOfTheLevelsItPasses() {
+        ApiClient restrictedUser = user(ERole.ROLE_USER, restricted);
+        assertThat(admin.put("/api/ingredientrestrictionlevel/" + restricted, Map.of("name", "Restricted " + suffix, "position", 2)).status()).isEqualTo(200);
+        assertThat(recipes(restrictedUser)).contains(superRecipe);
     }
 
     @Test
     void levelsStartWithTheUsersAndIngredientsWithoutLevelAndCountTheirMembers() {
-        user(ERole.ROLE_USER, low);
+        user(ERole.ROLE_USER, superRestricted);
         List<JsonNode> levelList = admin.get("/api/ingredientrestrictionlevel/").body().valueStream().toList();
         assertThat(levelList.get(0).get("id").isNull()).isTrue();
         assertThat(levelList.get(0).get("position").asInt()).isZero();
-        JsonNode lowLevel = levelList.stream().filter(level -> level.get("id").asLong() == low).findFirst().orElseThrow();
-        assertThat(lowLevel.get("nrUsers").asInt()).isEqualTo(1);
-        assertThat(lowLevel.get("nrIngredients").asInt()).isEqualTo(1);
+        JsonNode superLevel = levelList.stream().filter(level -> level.get("id").asLong() == superRestricted).findFirst().orElseThrow();
+        assertThat(superLevel.get("nrUsers").asInt()).isEqualTo(1);
+        assertThat(superLevel.get("nrIngredients").asInt()).isEqualTo(1);
     }
 
     @Test
     void levelNamesAreUniqueIgnoringCase() {
-        assertThat(admin.post("/api/ingredientrestrictionlevel/", Map.of("name", "LOW " + suffix)).status()).isEqualTo(400);
+        assertThat(admin.post("/api/ingredientrestrictionlevel/", Map.of("name", "SUPER " + suffix)).status()).isEqualTo(400);
     }
 
     @Test
     void levelsAreForAdminsOnly() {
-        assertThat(user(ERole.ROLE_USER, low).get("/api/ingredientrestrictionlevel/").status()).isEqualTo(403);
+        assertThat(user(ERole.ROLE_USER, restricted).get("/api/ingredientrestrictionlevel/").status()).isEqualTo(403);
     }
 
     @Test
     void usersCannotChangeTheirOwnLevel() {
-        ApiClient lowUser = user(ERole.ROLE_USER, low);
-        Map<String, Object> userDto = new HashMap<>(Map.of("username", lowUser.get("/api/user/current").body().get("username").asString(),
+        ApiClient restrictedUser = user(ERole.ROLE_USER, restricted);
+        Map<String, Object> userDto = new HashMap<>(Map.of("username", restrictedUser.get("/api/user/current").body().get("username").asString(),
                 "password", PASSWORD, "adminLevel", ERole.ROLE_USER.getLevel(), "accountNonLocked", true));
-        userDto.put("restrictionLevelId", null);
-        lowUser.put("/api/user/current", Map.of("updatePassword", false, "userDto", userDto));
-        assertThat(lowUser.get("/api/user/current").body().get("restrictionLevelId").asLong()).isEqualTo(low);
+        userDto.put("restrictionLevelId", superRestricted);
+        restrictedUser.put("/api/user/current", Map.of("updatePassword", false, "userDto", userDto));
+        assertThat(restrictedUser.get("/api/user/current").body().get("restrictionLevelId").asLong()).isEqualTo(restricted);
     }
 
     @Test
     void deletingALevelRemovesItFromItsUsersAndIngredients() {
-        ApiClient lowUser = user(ERole.ROLE_USER, low);
-        assertThat(admin.delete("/api/ingredientrestrictionlevel/" + low).status()).isEqualTo(200);
-        levels.remove(low);
-        assertThat(lowUser.get("/api/user/current").body().get("restrictionLevelId").isNull()).isTrue();
-        assertThat(admin.get("/api/ingredient/?autocomplete=Low%20" + suffix).body().get(0).get("restrictionLevelId").isNull()).isTrue();
+        ApiClient superUser = user(ERole.ROLE_USER, superRestricted);
+        assertThat(admin.delete("/api/ingredientrestrictionlevel/" + superRestricted).status()).isEqualTo(200);
+        levels.remove(superRestricted);
+        assertThat(superUser.get("/api/user/current").body().get("restrictionLevelId").isNull()).isTrue();
+        assertThat(admin.get("/api/ingredient/?autocomplete=Super%20" + suffix).body().get(0).get("restrictionLevelId").isNull()).isTrue();
     }
 
     private long level(String name) {

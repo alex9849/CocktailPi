@@ -70,7 +70,7 @@ test('restriction levels are managed on the ingredient page and assigned in the 
 test.describe('a restricted user', () => {
   test.use({ loginAs: null })
 
-  test('does not see recipes with ingredients of the levels above', async ({ page, api }) => {
+  test('does not see recipes with ingredients above their level', async ({ page, api }) => {
     const suffix = uid()
     const username = `restricted${suffix}`
     const levelIds = []
@@ -78,15 +78,15 @@ test.describe('a restricted user', () => {
     const recipeIds = []
     let userId
     try {
-      for (const name of [`Adults ${suffix}`, `Kids ${suffix}`]) {
+      for (const name of [`Teens ${suffix}`, `Adults ${suffix}`]) {
         levelIds.push(Api.idOf(await api.post(levelsUrl, { name })))
       }
-      ingredientIds.push(await api.createIngredient(`E2E rum ${suffix}`, { restrictionLevelId: levelIds[0] }))
-      ingredientIds.push(await api.createIngredient(`E2E juice ${suffix}`))
+      ingredientIds.push(await api.createIngredient(`E2E rum ${suffix}`, { restrictionLevelId: levelIds[1] }))
+      ingredientIds.push(await api.createIngredient(`E2E juice ${suffix}`, { restrictionLevelId: levelIds[0] }))
       recipeIds.push(await api.createRecipe(`E2E Grog ${suffix}`, ingredientIds[0]))
       recipeIds.push(await api.createRecipe(`E2E Punch ${suffix}`, ingredientIds[1]))
       userId = Api.idOf(await api.post('/api/user/', {
-        username, password: PASSWORD, adminLevel: Role.USER, accountNonLocked: true, restrictionLevelId: levelIds[1]
+        username, password: PASSWORD, adminLevel: Role.USER, accountNonLocked: true, restrictionLevelId: levelIds[0]
       }))
 
       await page.goto('/login')

@@ -349,7 +349,7 @@ export default {
         },
         restriction_levels: {
           headline: 'Restriction levels:',
-          text: 'Restriction levels decide which ingredients a user may use. Users without a level may use everything. The further down a level is, the more restricted it is: an ingredient on a level is available to the users of that level and of the levels above it, an ingredient without a level to everyone. Recipes with an unavailable ingredient are hidden.'
+          text: 'Restriction levels work like clearances and decide which ingredients a user may use. Ingredients without a level are unrestricted and available to everyone. An ingredient on a level is only available to the users of that level or a higher one: a higher level is more restricted. Users without a level may only use the unrestricted ingredients, admins may use everything. Recipes with an unavailable ingredient are hidden.'
         },
         close_btn_label: 'Close'
       },

@@ -2,6 +2,7 @@ package net.alex9849.cocktailpi.service;
 
 import net.alex9849.cocktailpi.model.IngredientRestrictionLevel;
 import net.alex9849.cocktailpi.model.recipe.ingredient.Ingredient;
+import net.alex9849.cocktailpi.model.user.ERole;
 import net.alex9849.cocktailpi.model.user.User;
 import net.alex9849.cocktailpi.payload.dto.ingredientrestrictionlevel.IngredientRestrictionLevelDto;
 import net.alex9849.cocktailpi.repository.IngredientRepository;
@@ -79,32 +80,40 @@ public class IngredientRestrictionLevelService {
         }
     }
 
-    /** @return the restriction level of the current request's user, null if it isn't restricted */
-    private Long getCurrentRestrictionLevelId() {
+    /**
+     * A level works like a clearance: its users may use the ingredients of their level and of the levels below.
+     * Users without a level may only use the ingredients without a level.
+     * @return the position of the current request's user's level, 0 for no level, null if it isn't restricted
+     */
+    private Integer getCurrentClearance() {
         // no user (e.g. startup or background tasks): the system itself, not restricted
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if(auth != null && auth.getPrincipal() instanceof User user) {
-            return user.getRestrictionLevelId();
+        if(auth == null || !(auth.getPrincipal() instanceof User user) || user.getAuthorities().contains(ERole.ROLE_ADMIN)) {
+            return null;
         }
-        return null;
+        if(user.getRestrictionLevelId() == null) {
+            return 0;
+        }
+        return restrictionLevelRepository.findById(user.getRestrictionLevelId())
+                .map(IngredientRestrictionLevel::getPosition).orElse(0);
     }
 
     /** @return the ids of the recipes the current request may see, null if it isn't restricted */
     public Set<Long> getAvailableRecipeIds() {
-        Long restrictionLevelId = getCurrentRestrictionLevelId();
-        if(restrictionLevelId == null) {
+        Integer clearance = getCurrentClearance();
+        if(clearance == null) {
             return null;
         }
-        return recipeRepository.getIdsAvailableForRestrictionLevel(restrictionLevelId);
+        return recipeRepository.getIdsAvailableForClearance(clearance);
     }
 
     /** @return the ids of the ingredients the current request may use, null if it isn't restricted */
     public Set<Long> getAvailableIngredientIds() {
-        Long restrictionLevelId = getCurrentRestrictionLevelId();
-        if(restrictionLevelId == null) {
+        Integer clearance = getCurrentClearance();
+        if(clearance == null) {
             return null;
         }
-        return ingredientRepository.findIdsAvailableForRestrictionLevel(restrictionLevelId);
+        return ingredientRepository.findIdsAvailableForClearance(clearance);
     }
 
     public boolean isAvailable(Ingredient ingredient) {

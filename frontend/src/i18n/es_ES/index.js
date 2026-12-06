@@ -349,7 +349,7 @@ export default {
         },
         restriction_levels: {
           headline: 'Niveles de restricción:',
-          text: 'Los niveles de restricción deciden qué ingredientes puede usar un usuario. Los usuarios sin nivel pueden usar todo. Cuanto más abajo está un nivel, más restringido es: un ingrediente de un nivel está disponible para los usuarios de ese nivel y de los niveles superiores, un ingrediente sin nivel para todos. Las recetas con un ingrediente no disponible se ocultan.'
+          text: 'Los niveles de restricción funcionan como autorizaciones y deciden qué ingredientes puede usar un usuario. Los ingredientes sin nivel no tienen restricción y están disponibles para todos. Un ingrediente en un nivel solo está disponible para los usuarios de ese nivel o de uno superior: un nivel más alto está más restringido. Los usuarios sin nivel solo pueden usar los ingredientes sin restricción, los administradores todo. Las recetas con un ingrediente no disponible se ocultan.'
         },
         close_btn_label: 'Cerrar'
       },

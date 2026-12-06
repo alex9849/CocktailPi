@@ -60,7 +60,7 @@
                   :label="$t('page.user_editor.form.columns.role')"
                 />
                 <c-ingredient-restriction-level-select
-                  v-if="!isSelfUser"
+                  v-if="!isSelfUser && editUser.adminLevel < Role.ADMIN"
                   :dark="color.cardItemGroupDark"
                   v-model:model-value="editUser.restrictionLevelId"
                   hide-bottom-space

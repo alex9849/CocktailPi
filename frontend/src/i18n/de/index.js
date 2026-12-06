@@ -359,7 +359,7 @@ export default {
         },
         restriction_levels: {
           headline: 'Einschränkungsstufen:',
-          text: 'Einschränkungsstufen legen fest, welche Zutaten ein Benutzer verwenden darf. Benutzer ohne Stufe dürfen alles. Je weiter unten eine Stufe steht, desto eingeschränkter ist sie: Eine Zutat auf einer Stufe steht den Benutzern dieser und der darüberliegenden Stufen zur Verfügung, eine Zutat ohne Stufe allen. Rezepte mit einer nicht verfügbaren Zutat werden ausgeblendet.'
+          text: 'Einschränkungsstufen funktionieren wie Freigaben und legen fest, welche Zutaten ein Benutzer verwenden darf. Zutaten ohne Stufe sind uneingeschränkt und für alle verfügbar. Eine Zutat auf einer Stufe ist nur für Benutzer dieser oder einer höheren Stufe verfügbar: Eine höhere Stufe ist stärker eingeschränkt. Benutzer ohne Stufe dürfen nur die uneingeschränkten Zutaten verwenden, Admins alles. Rezepte mit einer nicht verfügbaren Zutat werden ausgeblendet.'
         },
         close_btn_label: 'Schließen'
       },

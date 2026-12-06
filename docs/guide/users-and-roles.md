@@ -37,16 +37,17 @@ Roles decide what a user may do, **restriction levels** decide which ingredients
 for the kids. Levels are managed under **Administration → Ingredients** and assigned in the user and
 ingredient editors.
 
-- Users without a level may use everything, ingredients without a level are available to everyone.
-- The further down a level is in the list, the more restricted it is: an ingredient on a level is available
-  to the users of that level and of the levels above it.
+- Levels work like clearances. Ingredients without a level are unrestricted and available to everyone.
+- An ingredient on a level is only available to the users of that level or a higher one: the further down
+  a level is in the list, the more restricted it is.
+- Users without a level may only use the unrestricted ingredients. Admins may use everything.
 - Recipes with an unavailable ingredient are hidden from the user and don't count in collections. A recipe
   with an [ingredient group](./ingredients-and-recipes) is shown if one of the group's ingredients is
   available, and only those are offered and picked automatically.
 - Unavailable ingredients don't show up in the ingredient lists of the user, e.g. when adding an ingredient
   to an order.
-- Deleting a level puts its users and ingredients back to no level: the users become unrestricted, the
-  ingredients available to everyone.
+- Deleting a level puts its users and ingredients back to no level: the users may only use the
+  unrestricted ingredients, the ingredients become available to everyone.
 - Imports of recipes and ingredients don't carry levels. Restoring a [backup](./backup-and-updates) does.
 
 ## The first user

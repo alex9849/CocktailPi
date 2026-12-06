@@ -334,7 +334,7 @@ export default {
         },
         restriction_levels: {
           headline: 'Begrænsningsniveauer:',
-          text: 'Begrænsningsniveauer bestemmer, hvilke ingredienser en bruger må bruge. Brugere uden niveau må bruge alt. Jo længere nede et niveau står, jo mere begrænset er det: en ingrediens på et niveau er tilgængelig for brugerne på dette niveau og niveauerne over det, en ingrediens uden niveau for alle. Opskrifter med en utilgængelig ingrediens skjules.'
+          text: 'Begrænsningsniveauer fungerer som adgangsniveauer og bestemmer, hvilke ingredienser en bruger må bruge. Ingredienser uden niveau er ubegrænsede og tilgængelige for alle. En ingrediens på et niveau er kun tilgængelig for brugere på det niveau eller et højere: et højere niveau er mere begrænset. Brugere uden niveau må kun bruge de ubegrænsede ingredienser, administratorer alt. Opskrifter med en utilgængelig ingrediens skjules.'
         },
         close_btn_label: 'Luk'
       },
