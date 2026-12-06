@@ -155,7 +155,7 @@
       </q-list>
     </q-form>
   </q-drawer>
-  <div class="fixed" style="top: 75px; left: 0; z-index: 1000">
+  <div class="absolute" style="top: 75px; left: 0; z-index: 1000">
     <transition
       appear
       enter-active-class="animated fadeInLeft"
@@ -170,10 +170,11 @@
         @click="leftDrawerOpen = true"
         color="sv-btn-primary"
         text-color="sv-btn-primary"
-        :label="$q.screen.xs ? undefined : $t('component.simple_recipes_filter_drawer.open_btn_label')"
         :aria-label="$t('component.simple_recipes_filter_drawer.open_btn_label')"
         :icon="mdiFilterVariant"
-      />
+      >
+        <span class="gt-xs">{{ $t('component.simple_recipes_filter_drawer.open_btn_label') }}</span>
+      </q-btn>
     </transition>
   </div>
 </template>

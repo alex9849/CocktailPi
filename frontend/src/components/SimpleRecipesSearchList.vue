@@ -83,11 +83,14 @@ export default {
         done(true)
         return
       }
+      // the applied filter, not the one that is just being edited in the drawer
+      const filter = this.routeFilter()
       this.fetchRecipes({
         page: index,
-        filter: this.filter,
+        filter,
         collectionId: this.collectionId,
-        orderBy: this.filter.orderBy
+        orderBy: filter.orderBy,
+        route: this.$route
       }).then(() => done())
     },
     onClickSearch () {

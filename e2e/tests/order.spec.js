@@ -67,11 +67,22 @@ test('simple view: recipe tiles render and a cocktail can be ordered and cancell
     const loaded = await tiles.count()
     await page.mouse.wheel(0, 100_000)
     await expect.poll(() => tiles.count()).toBeGreaterThan(loaded)
+    const listed = await tiles.count()
+    const scrolled = await page.evaluate(() => window.scrollY)
 
-    // navigate collections -> collection -> recipe tile
-    await page.goto('/simple/collection')
+    // back from another tab, the list and the scroll position are still there
+    await page.getByRole('tab', { name: 'Ingredients' }).click()
+    await expect(page).toHaveURL(/\/simple\/recipe\/ingredients$/)
+    await page.getByRole('tab', { name: 'Recipes' }).click()
+    await expect.poll(() => tiles.count()).toBeGreaterThanOrEqual(listed)
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrolled - 50)
+
+    // a collection does not show the cached recipes, and the Collections tab stays active inside it
+    await page.getByRole('tab', { name: 'Collections' }).click()
     await page.getByRole('main').getByText(collectionName).click()
     await expect(page.getByRole('heading', { name: `Collection: ${collectionName}` })).toBeVisible()
+    await expect(page.getByRole('tab', { name: 'Collections' }).locator('.bg-sv-navigation-active')).toBeVisible()
+    await expect(tiles).toHaveCount(1)
     await page.getByRole('main').getByText(setup.recipeName).click()
 
     const dialog = orderDialog(page)

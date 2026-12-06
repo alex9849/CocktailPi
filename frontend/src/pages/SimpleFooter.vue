@@ -9,15 +9,22 @@
       dense
       align="justify"
       indicator-color="transparent"
-      class="sv-nav q-mx-auto"
+      class="q-mx-auto"
+      style="max-width: 600px"
     >
       <q-route-tab
         v-for="link in footerLinks"
         :key="link.to.name"
         :to="link.to"
-        :icon="link.icon"
-        :label="link.label"
-      />
+      >
+        <q-icon
+          :name="link.icon"
+          size="24px"
+          class="rounded-borders q-px-lg q-py-xs"
+          :class="isActive(link) ? 'bg-sv-navigation-active text-sv-navigation-active' : 'bg-sv-navigation text-sv-navigation'"
+        />
+        <div :class="{ 'text-weight-bold': isActive(link) }">{{ link.label }}</div>
+      </q-route-tab>
     </q-tabs>
   </q-footer>
 </template>
@@ -28,6 +35,12 @@ import { mapGetters } from 'vuex'
 
 export default {
   name: 'SimpleFooter',
+  methods: {
+    // a collection belongs to the collections
+    isActive (link) {
+      return this.$route.name === link.to.name || (link.to.name === 'simplecollections' && this.$route.name === 'simplecollection')
+    }
+  },
   computed: {
     ...mapGetters({
       isUser: 'auth/isUser',
@@ -58,27 +71,3 @@ export default {
   }
 }
 </script>
-
-<style scoped>
-.sv-nav {
-  max-width: 600px;
-}
-
-.sv-nav :deep(.q-tab) {
-  padding: 6px 0 4px;
-}
-
-/* the navigation colours mark the tabs as a pill behind the icon */
-.sv-nav :deep(.q-tab__icon) {
-  box-sizing: content-box;
-  padding: 3px 18px;
-  border-radius: 15px;
-  background: var(--q-sv-btn-navigation);
-  color: var(--q-sv-btn-navigation-text);
-}
-
-.sv-nav :deep(.q-tab--active .q-tab__icon) {
-  background: var(--q-sv-btn-navigation-active);
-  color: var(--q-sv-btn-navigation-active-text);
-}
-</style>

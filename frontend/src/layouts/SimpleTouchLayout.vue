@@ -41,11 +41,12 @@
                   dense
                   :style="{ 'backgroundColor': progressDetailsColor }"
                   :text-color="progressDetailsTextColor"
-                  :icon="$q.screen.xs ? mdiChevronRight : undefined"
-                  :label="$q.screen.xs ? undefined : $t('simple_header.go_to_cocktail_progress_btn_label')"
                   :aria-label="$t('simple_header.go_to_cocktail_progress_btn_label')"
                   :to="{name: 'simpleorderprogress'}"
-                />
+                >
+                  <span class="gt-xs">{{ $t('simple_header.go_to_cocktail_progress_btn_label') }}</span>
+                  <q-icon class="lt-sm" :name="mdiChevronRight" />
+                </q-btn>
               </div>
             </transition>
           </div>
@@ -54,11 +55,13 @@
           <q-btn-dropdown
             noCaps
             unelevated
-            :label="$q.screen.xs ? undefined : $t('simple_header.options_btn_label')"
-            :icon="$q.screen.xs ? mdiMenu : undefined"
             :aria-label="$t('simple_header.options_btn_label')"
             class="bg-sv-navigation text-sv-navigation"
           >
+            <template v-slot:label>
+              <span class="gt-xs">{{ $t('simple_header.options_btn_label') }}</span>
+              <q-icon class="lt-sm" :name="mdiMenu" />
+            </template>
             <q-list
               separator
               bordered
