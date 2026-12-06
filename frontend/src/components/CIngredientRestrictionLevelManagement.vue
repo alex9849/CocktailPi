@@ -28,7 +28,8 @@
     >
       <template v-slot:body-cell-position="props">
         <q-td :props="props">
-          <q-badge v-if="props.value !== FULL_ACCESS_POSITION" color="info" :label="props.value"/>
+          <!-- Full access is the highest level there can be -->
+          <q-badge color="info" :label="props.value === FULL_ACCESS_POSITION ? '∞' : props.value"/>
         </q-td>
       </template>
       <template v-slot:body-cell-actions="props">
