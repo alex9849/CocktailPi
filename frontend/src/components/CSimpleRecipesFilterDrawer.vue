@@ -155,7 +155,7 @@
       </q-list>
     </q-form>
   </q-drawer>
-  <div class="absolute" style="top: 75px; left: 0; z-index: 1000">
+  <div class="fixed" style="top: 75px; left: 0; z-index: 1000">
     <transition
       appear
       enter-active-class="animated fadeInLeft"
