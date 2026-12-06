@@ -1195,7 +1195,6 @@ export default {
       create_headline: 'Opret niveau',
       edit_headline: 'Rediger niveau',
       delete_headline: 'Slet {name}?',
-      move_to_label: 'Flyt brugere og ingredienser til',
       unrestricted: 'Ubegrænset',
       notifications: {
         level_created: 'Niveau oprettet succesfuldt',

@@ -45,11 +45,9 @@ public class IngredientRestrictionLevelEndpoint {
         return ResponseEntity.ok().build();
     }
 
-    /** @param moveTo the level that gets the users and ingredients of the deleted one, none: no level */
     @RequestMapping(value = "{id}", method = RequestMethod.DELETE)
-    public ResponseEntity<?> deleteRestrictionLevel(@PathVariable(value = "id") long id,
-                                                    @RequestParam(value = "moveTo", required = false) Long moveTo) {
-        restrictionLevelService.delete(id, moveTo);
+    public ResponseEntity<?> deleteRestrictionLevel(@PathVariable(value = "id") long id) {
+        restrictionLevelService.delete(id);
         return ResponseEntity.ok().build();
     }
 }

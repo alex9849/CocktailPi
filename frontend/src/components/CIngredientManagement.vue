@@ -186,6 +186,7 @@
 <script>
 import { mdiCheckboxBlankCircleOutline, mdiCheckCircle, mdiDelete, mdiPencilOutline } from '@mdi/js'
 import IngredientService, { ingredientDtoMapper } from '../services/ingredient.service.js'
+import IngredientRestrictionLevelService from '@/services/ingredient-restriction-level.service.js'
 import CEditDialog from '@/components/CEditDialog.vue'
 import TopButtonArranger from '@/components/TopButtonArranger.vue'
 import IngredientForm from '@/components/IngredientForm.vue'
@@ -204,6 +205,7 @@ export default {
   data () {
     return {
       filter: '',
+      restrictionLevels: [],
       columns: [
         {
           name: 'name',
@@ -256,7 +258,7 @@ export default {
         {
           name: 'restrictionLevel',
           label: this.$t('component.ingredient_form.restriction_level'),
-          field: row => this.getRestrictionLevelName(row.restrictionLevelId) ?? this.$t('component.ingredient_form.no_restriction_level'),
+          field: row => this.restrictionLevels.find(level => level.id === row.restrictionLevelId)?.name ?? this.$t('component.ingredient_form.no_restriction_level'),
           align: 'center'
         },
         {
@@ -382,7 +384,10 @@ export default {
     },
     fetchAll () {
       this.loading = true
-      this.$store.dispatch('ingredientRestrictionLevel/fetchRestrictionLevels')
+      IngredientRestrictionLevelService.getAllRestrictionLevels()
+        .then(restrictionLevels => {
+          this.restrictionLevels = restrictionLevels
+        })
       IngredientService.getIngredientsFilter(null, null,
         null, true, null, null, null, null)
         .then(ingredients => {
@@ -413,8 +418,7 @@ export default {
   },
   computed: {
     ...mapGetters({
-      color: 'appearance/getNormalColors',
-      getRestrictionLevelName: 'ingredientRestrictionLevel/getRestrictionLevelName'
+      color: 'appearance/getNormalColors'
     }),
     isEditIngredientNew () {
       return this.editOptions.editIngredient.id === -1

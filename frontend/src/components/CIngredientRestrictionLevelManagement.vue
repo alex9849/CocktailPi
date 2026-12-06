@@ -77,7 +77,7 @@
               :disable="props.row.id === null"
               dense
               rounded
-              @click="showDeleteDialog(props.row, props.rowIndex)"
+              @click="showDeleteDialog(props.row)"
             >
               <q-tooltip>
                 {{ $t('component.ingredient_restriction_level_mgmt.level_table.delete_btn_tooltip') }}
@@ -129,17 +129,7 @@
       :loading="deleteOptions.deleting"
       @clickOk="onClickDelete"
       @clickAbort="deleteOptions.show = false"
-    >
-      <c-ingredient-restriction-level-select
-        v-model:model-value="deleteOptions.moveToId"
-        class="q-pt-md"
-        :dark="color.cardBodyDark"
-        :disable="deleteOptions.deleting"
-        :exclude="deleteOptions.level?.id"
-        :label="$t('component.ingredient_restriction_level_mgmt.move_to_label')"
-        :none-label="$t('component.ingredient_restriction_level_mgmt.unrestricted')"
-      />
-    </c-question>
+    />
   </div>
 </template>
 
@@ -148,12 +138,12 @@ import { mdiChevronDown, mdiChevronUp, mdiDelete, mdiPencilOutline } from '@mdi/
 import TopButtonArranger from '@/components/TopButtonArranger.vue'
 import CEditDialog from '@/components/CEditDialog.vue'
 import CQuestion from '@/components/CQuestion.vue'
-import CIngredientRestrictionLevelSelect from '@/components/CIngredientRestrictionLevelSelect.vue'
-import { mapActions, mapGetters } from 'vuex'
+import IngredientRestrictionLevelService from '@/services/ingredient-restriction-level.service.js'
+import { mapGetters } from 'vuex'
 
 export default {
   name: 'CIngredientRestrictionLevelManagement',
-  components: { TopButtonArranger, CEditDialog, CQuestion, CIngredientRestrictionLevelSelect },
+  components: { TopButtonArranger, CEditDialog, CQuestion },
   props: {
     title: {
       type: String,
@@ -194,6 +184,8 @@ export default {
           align: 'right'
         }
       ],
+      // starts with the entry for no level (id null)
+      restrictionLevels: [],
       loading: false,
       editOptions: {
         show: false,
@@ -204,21 +196,17 @@ export default {
       deleteOptions: {
         show: false,
         deleting: false,
-        level: null,
-        moveToId: null
+        level: null
       }
     }
   },
   methods: {
-    ...mapActions({
-      fetchRestrictionLevels: 'ingredientRestrictionLevel/fetchRestrictionLevels',
-      createRestrictionLevel: 'ingredientRestrictionLevel/createRestrictionLevel',
-      updateRestrictionLevel: 'ingredientRestrictionLevel/updateRestrictionLevel',
-      deleteRestrictionLevel: 'ingredientRestrictionLevel/deleteRestrictionLevel'
-    }),
     fetchAll () {
       this.loading = true
-      this.fetchRestrictionLevels()
+      IngredientRestrictionLevelService.getAllRestrictionLevels()
+        .then(restrictionLevels => {
+          this.restrictionLevels = restrictionLevels
+        })
         .finally(() => {
           this.loading = false
         })
@@ -229,8 +217,8 @@ export default {
     },
     move (level, direction) {
       this.loading = true
-      this.updateRestrictionLevel({ ...level, position: level.position + direction })
-        .finally(() => {
+      IngredientRestrictionLevelService.updateRestrictionLevel({ ...level, position: level.position + direction })
+        .then(this.fetchAll, () => {
           this.loading = false
         })
     },
@@ -243,8 +231,8 @@ export default {
       this.editOptions.saving = true
       const isNew = this.editOptions.level.id === -1
       const request = isNew
-        ? this.createRestrictionLevel(this.editOptions.level.name)
-        : this.updateRestrictionLevel(this.editOptions.level)
+        ? IngredientRestrictionLevelService.createRestrictionLevel(this.editOptions.level.name)
+        : IngredientRestrictionLevelService.updateRestrictionLevel(this.editOptions.level)
       request
         .then(() => {
           this.$q.notify({
@@ -254,6 +242,7 @@ export default {
               : this.$t('component.ingredient_restriction_level_mgmt.notifications.level_updated')
           })
           this.editOptions.show = false
+          this.fetchAll()
         }, error => {
           this.editOptions.errorMessage = error.response.data.message
         })
@@ -261,21 +250,20 @@ export default {
           this.editOptions.saving = false
         })
     },
-    showDeleteDialog (level, index) {
+    showDeleteDialog (level) {
       this.deleteOptions.level = level
-      // the users and ingredients move to the less restricted level above by default
-      this.deleteOptions.moveToId = this.restrictionLevels[index - 1].id
       this.deleteOptions.show = true
     },
     onClickDelete () {
       this.deleteOptions.deleting = true
-      this.deleteRestrictionLevel({ id: this.deleteOptions.level.id, moveToId: this.deleteOptions.moveToId })
+      IngredientRestrictionLevelService.deleteRestrictionLevel(this.deleteOptions.level.id)
         .then(() => {
           this.$q.notify({
             type: 'positive',
             message: this.$t('component.ingredient_restriction_level_mgmt.notifications.level_deleted')
           })
           this.deleteOptions.show = false
+          this.fetchAll()
           this.$emit('deleted')
         })
         .finally(() => {
@@ -286,8 +274,7 @@ export default {
   emits: ['deleted'],
   computed: {
     ...mapGetters({
-      color: 'appearance/getNormalColors',
-      restrictionLevels: 'ingredientRestrictionLevel/getRestrictionLevels'
+      color: 'appearance/getNormalColors'
     })
   },
   setup () {

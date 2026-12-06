@@ -16,9 +16,8 @@ class IngredientRestrictionLevelService {
     return axios.put(API_PATH + String(level.id), level)
   }
 
-  /** moveToId: the level that gets the users and ingredients, null: none */
-  deleteRestrictionLevel (id, moveToId) {
-    return axios.delete(API_PATH + String(id), { params: { moveTo: moveToId ?? undefined } })
+  deleteRestrictionLevel (id) {
+    return axios.delete(API_PATH + String(id))
   }
 }
 

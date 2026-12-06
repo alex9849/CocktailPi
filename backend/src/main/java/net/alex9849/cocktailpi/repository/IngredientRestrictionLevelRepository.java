@@ -12,7 +12,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -79,26 +78,6 @@ public class IngredientRestrictionLevelRepository extends JdbcDaoSupport {
             pstmt.setInt(2, level.getPosition());
             pstmt.setLong(3, level.getId());
             return pstmt.executeUpdate() != 0;
-        });
-    }
-
-    /**
-     * Moves the users and ingredients of a level to another one.
-     * @param toLevelId null: no level (users without restriction, ingredients available to everyone)
-     */
-    public void moveUsersAndIngredients(long fromLevelId, Long toLevelId) {
-        getJdbcTemplate().execute((ConnectionCallback<Void>) con -> {
-            for (String table : List.of("users", "ingredients")) {
-                PreparedStatement pstmt = con.prepareStatement("UPDATE " + table + " SET restriction_level_id = ? WHERE restriction_level_id = ?");
-                if (toLevelId != null) {
-                    pstmt.setLong(1, toLevelId);
-                } else {
-                    pstmt.setNull(1, Types.BIGINT);
-                }
-                pstmt.setLong(2, fromLevelId);
-                pstmt.executeUpdate();
-            }
-            return null;
         });
     }
 

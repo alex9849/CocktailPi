@@ -156,17 +156,12 @@ class IngredientRestrictionLevelTest {
     }
 
     @Test
-    void deletingALevelMovesItsUsersAndIngredients() {
+    void deletingALevelRemovesItFromItsUsersAndIngredients() {
         ApiClient lowUser = user(ERole.ROLE_USER, low);
-        assertThat(admin.delete("/api/ingredientrestrictionlevel/" + low + "?moveTo=" + high).status()).isEqualTo(200);
+        assertThat(admin.delete("/api/ingredientrestrictionlevel/" + low).status()).isEqualTo(200);
         levels.remove(low);
-        assertThat(lowUser.get("/api/user/current").body().get("restrictionLevelId").asLong()).isEqualTo(high);
-        assertThat(admin.get("/api/ingredient/?autocomplete=Low%20" + suffix).body().get(0).get("restrictionLevelId").asLong()).isEqualTo(high);
-    }
-
-    @Test
-    void deletingALevelCannotMoveItsUsersAndIngredientsToItself() {
-        assertThat(admin.delete("/api/ingredientrestrictionlevel/" + low + "?moveTo=" + low).status()).isEqualTo(400);
+        assertThat(lowUser.get("/api/user/current").body().get("restrictionLevelId").isNull()).isTrue();
+        assertThat(admin.get("/api/ingredient/?autocomplete=Low%20" + suffix).body().get(0).get("restrictionLevelId").isNull()).isTrue();
     }
 
     private long level(String name) {

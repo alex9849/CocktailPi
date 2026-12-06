@@ -47,13 +47,10 @@ test('restriction levels are managed on the ingredient page and assigned in the 
     await expect(notification(page, 'User created successfully')).toBeVisible()
     await expect(page.getByRole('row').filter({ hasText: username })).toContainText(levelName)
 
-    // deleting the level moves its user and ingredient to the chosen level
+    // deleting the level leaves its user and ingredient without a level
     await page.goto('/admin/ingredient')
     await levelRow.getByRole('button').last().click()
-    const remove = page.getByRole('dialog').filter({ hasText: `Delete ${levelName}?` })
-    await remove.getByRole('combobox', { name: 'Move users and ingredients to' }).click()
-    await page.getByRole('option', { name: 'Unrestricted' }).click()
-    await remove.getByRole('button', { name: 'Delete' }).click()
+    await page.getByRole('dialog').filter({ hasText: `Delete ${levelName}?` }).getByRole('button', { name: 'Delete' }).click()
     await expect(notification(page, 'Level deleted successfully')).toBeVisible()
     await expect(levelRow).toHaveCount(0)
     expect((await api.get('/api/user/')).body.find(u => u.username === username).restrictionLevelId).toBeNull()

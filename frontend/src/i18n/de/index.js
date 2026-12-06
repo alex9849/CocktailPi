@@ -1208,7 +1208,6 @@ export default {
       create_headline: 'Stufe erstellen',
       edit_headline: 'Stufe bearbeiten',
       delete_headline: '{name} löschen?',
-      move_to_label: 'Benutzer und Zutaten verschieben nach',
       unrestricted: 'Uneingeschränkt',
       notifications: {
         level_created: 'Stufe erfolgreich erstellt',

@@ -11,7 +11,7 @@
 </template>
 
 <script>
-import { mapActions, mapGetters } from 'vuex'
+import IngredientRestrictionLevelService from '@/services/ingredient-restriction-level.service.js'
 
 export default {
   name: 'CIngredientRestrictionLevelSelect',
@@ -24,25 +24,24 @@ export default {
     noneLabel: {
       type: String,
       required: true
-    },
-    exclude: Number
+    }
   },
   emits: ['update:modelValue'],
-  created () {
-    this.fetchRestrictionLevels()
+  data () {
+    return {
+      // starts with the entry for no level (id null)
+      restrictionLevels: []
+    }
   },
-  methods: {
-    ...mapActions({
-      fetchRestrictionLevels: 'ingredientRestrictionLevel/fetchRestrictionLevels'
-    })
+  created () {
+    IngredientRestrictionLevelService.getAllRestrictionLevels()
+      .then(restrictionLevels => {
+        this.restrictionLevels = restrictionLevels
+      })
   },
   computed: {
-    ...mapGetters({
-      restrictionLevels: 'ingredientRestrictionLevel/getRestrictionLevels'
-    }),
     options () {
       return this.restrictionLevels
-        .filter(level => level.id !== this.exclude)
         .map(level => ({ value: level.id, label: level.name ?? this.noneLabel }))
     }
   }

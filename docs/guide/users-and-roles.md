@@ -45,7 +45,8 @@ ingredient editors.
   available, and only those are offered and picked automatically.
 - Unavailable ingredients don't show up in the ingredient lists of the user, e.g. when adding an ingredient
   to an order.
-- Deleting a level moves its users and ingredients to the level you choose.
+- Deleting a level puts its users and ingredients back to no level: the users become unrestricted, the
+  ingredients available to everyone.
 - Imports of recipes and ingredients don't carry levels. Restoring a [backup](./backup-and-updates) does.
 
 ## The first user

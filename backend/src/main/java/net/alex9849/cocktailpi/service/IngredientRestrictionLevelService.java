@@ -65,13 +65,8 @@ public class IngredientRestrictionLevelService {
         return level;
     }
 
-    /** @param moveToLevelId the level that gets the users and ingredients of the deleted level, null: no level */
-    public void delete(long id, Long moveToLevelId) {
-        if(Objects.equals(id, moveToLevelId)
-                || moveToLevelId != null && restrictionLevelRepository.findById(moveToLevelId).isEmpty()) {
-            throw new IllegalArgumentException("Users and ingredients need another level to move to!");
-        }
-        restrictionLevelRepository.moveUsersAndIngredients(id, moveToLevelId);
+    /** The users and ingredients of the level get no level (database: ON DELETE SET NULL). */
+    public void delete(long id) {
         restrictionLevelRepository.delete(id);
         savePositions(restrictionLevelRepository.findAll());
     }

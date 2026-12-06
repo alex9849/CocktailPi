@@ -1261,7 +1261,6 @@ export default {
       create_headline: 'Créer un niveau',
       edit_headline: 'Modifier le niveau',
       delete_headline: 'Supprimer {name} ?',
-      move_to_label: 'Déplacer les utilisateurs et ingrédients vers',
       unrestricted: 'Sans restriction',
       notifications: {
         level_created: 'Niveau créé',
