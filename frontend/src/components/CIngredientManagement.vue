@@ -62,12 +62,6 @@
           </p>
         </q-td>
       </template>
-      <template v-slot:body-cell-restrictionLevel="props">
-        <q-td :props="props">
-          <q-badge v-if="props.row.restrictionLevelId" color="info" :label="props.value"/>
-          <template v-else>{{ props.value }}</template>
-        </q-td>
-      </template>
       <template v-slot:body-cell-bottlePrice="props">
         <q-td
           key="bottlePrice"

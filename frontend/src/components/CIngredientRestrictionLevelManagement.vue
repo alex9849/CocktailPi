@@ -26,6 +26,11 @@
       hide-bottom
       hide-no-data
     >
+      <template v-slot:body-cell-position="props">
+        <q-td :props="props">
+          <q-badge color="info" :label="props.value"/>
+        </q-td>
+      </template>
       <template v-slot:body-cell-actions="props">
         <!-- the entry without a level can't be changed -->
         <q-td
