@@ -6,7 +6,7 @@
   >
     <!-- an app-like tab bar only on phone-sized screens, plain buttons elsewhere -->
     <div
-      v-if="$q.screen.gt.sm"
+      v-if="$q.screen.gt.xs"
       class="page-content row justify-evenly q-pa-sm"
     >
       <q-btn
@@ -16,7 +16,8 @@
         :icon="link.icon"
         :label="link.label"
         no-caps
-        class="col-2"
+        no-wrap
+        class="col-3 col-md-2"
         :class="isActive(link) ? 'bg-sv-navigation-active text-sv-navigation-active' : 'bg-sv-navigation text-sv-navigation'"
       />
     </div>

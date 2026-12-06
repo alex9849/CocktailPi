@@ -12,7 +12,8 @@
       :class="$q.screen.xs ? 'q-col-gutter-sm' : 'q-col-gutter-lg'"
     >
       <div
-        class="col-6 col-sm-3 col-lg-2"
+        class="col-6 col-sm-4 col-md-3"
+        :style="$q.screen.gt.md && 'width: 20%'"
         v-for="recipe in recipes"
         :key="recipe.id"
       >
