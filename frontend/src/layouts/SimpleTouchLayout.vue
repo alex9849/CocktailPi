@@ -3,12 +3,12 @@
     <q-header class="bg-sv-header text-sv-header shadow-3">
       <div class="row justify-between">
         <div class="col-shrink flex items-center">
-          <q-toolbar-title class="q-ma-sm items-center flex">
+          <q-toolbar-title class="q-ma-sm items-center flex no-wrap">
             <q-icon
               size="md"
               :name="mdiGlassCocktail"
             />
-            {{ getProjectName }}
+            <span class="gt-xs q-ml-xs">{{ getProjectName }}</span>
           </q-toolbar-title>
         </div>
         <transition
@@ -16,7 +16,7 @@
           enter-active-class="animated slideInDown"
           leave-active-class="animated slideOutUp"
         >
-          <div v-if="hasCocktailProgress" class="q-px-xl col-grow trapezoid-middle bg-sv-cocktailprogress row q-col-gutter-sm items-center justify-center">
+          <div v-if="hasCocktailProgress" :class="$q.screen.xs ? 'q-px-lg' : 'q-px-xl'" class="col-grow trapezoid-middle bg-sv-cocktailprogress row no-wrap q-col-gutter-sm items-center justify-center">
             <div
               style="height: 100%"
               class="col-grow q-pl-none row items-center justify-center"
@@ -41,7 +41,9 @@
                   dense
                   :style="{ 'backgroundColor': progressDetailsColor }"
                   :text-color="progressDetailsTextColor"
-                  :label="$t('simple_header.go_to_cocktail_progress_btn_label')"
+                  :icon="$q.screen.xs ? mdiChevronRight : undefined"
+                  :label="$q.screen.xs ? undefined : $t('simple_header.go_to_cocktail_progress_btn_label')"
+                  :aria-label="$t('simple_header.go_to_cocktail_progress_btn_label')"
                   :to="{name: 'simpleorderprogress'}"
                 />
               </div>
@@ -51,8 +53,11 @@
         <div class="col-shrink flex items-center">
           <q-btn-dropdown
             noCaps
-            :label="$t('simple_header.options_btn_label')"
-            color="red"
+            unelevated
+            :label="$q.screen.xs ? undefined : $t('simple_header.options_btn_label')"
+            :icon="$q.screen.xs ? mdiMenu : undefined"
+            :aria-label="$t('simple_header.options_btn_label')"
+            class="bg-sv-navigation text-sv-navigation"
           >
             <q-list
               separator
@@ -109,6 +114,23 @@
                   {{ $t('simple_header.leave_sv_btn_label') }}
                 </q-item-section>
               </q-item>
+              <q-item
+                v-if="!isHideDonationButton"
+                clickable
+                @click="setShowDonateDialog(true)"
+              >
+                <q-item-section avatar>
+                  <q-icon :name="mdiPiggyBank"/>
+                </q-item-section>
+                <q-item-section>
+                  {{ $t('layout.full_layout.donate_btn_label') }}
+                </q-item-section>
+              </q-item>
+              <q-item>
+                <q-item-section class="text-caption text-center">
+                  ©%CURRENT_YEAR% Alexander Liggesmeyer
+                </q-item-section>
+              </q-item>
             </q-list>
           </q-btn-dropdown>
         </div>
@@ -146,11 +168,11 @@
 <script>
 
 import SimpleFooter from '@/pages/SimpleFooter.vue'
-import { mapGetters } from 'vuex'
+import { mapGetters, mapMutations } from 'vuex'
 import CCocktailProgressBar from '@/components/CCocktailProgressBar.vue'
 import CQuestion from '@/components/CQuestion.vue'
 import { colors } from 'quasar'
-import { mdiGlassCocktail, mdiAccountSwitchOutline, mdiPower, mdiExitToApp, mdiAccessPoint } from '@mdi/js'
+import { mdiGlassCocktail, mdiAccountSwitchOutline, mdiPower, mdiExitToApp, mdiAccessPoint, mdiChevronRight, mdiMenu, mdiPiggyBank } from '@mdi/js'
 import CLoginCard from '@/components/CLoginCard.vue'
 import { logback } from '@/mixins/logback.js'
 
@@ -170,8 +192,12 @@ export default {
     this.mdiPower = mdiPower
     this.mdiExitToApp = mdiExitToApp
     this.mdiAccessPoint = mdiAccessPoint
+    this.mdiChevronRight = mdiChevronRight
+    this.mdiMenu = mdiMenu
+    this.mdiPiggyBank = mdiPiggyBank
   },
   methods: {
+    ...mapMutations({ setShowDonateDialog: 'common/setShowDonateDialog' }),
     clickSwitchUser () {
       this.showSwitchUserDialog = true
     },
@@ -184,7 +210,8 @@ export default {
       hasCocktailProgress: 'cocktailProgress/hasCocktailProgress',
       color: 'appearance/getSvColors',
       getProjectName: 'common/getProjectName',
-      hotspot: 'common/getHotspot'
+      hotspot: 'common/getHotspot',
+      isHideDonationButton: 'common/isHideDonationButton'
     }),
     progressDetailsColor () {
       if (this.color.cocktailProgressDark) {
