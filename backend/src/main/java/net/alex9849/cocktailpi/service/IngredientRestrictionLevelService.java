@@ -32,6 +32,7 @@ public class IngredientRestrictionLevelService {
     @Autowired
     private RecipeRepository recipeRepository;
 
+    /** Starts with the users and ingredients without a level (id null, position 0). */
     public List<IngredientRestrictionLevel> getAll() {
         return restrictionLevelRepository.findAll();
     }
@@ -45,22 +46,21 @@ public class IngredientRestrictionLevelService {
         if(restrictionLevelRepository.findByNameIgnoringCase(level.getName()).isPresent()) {
             throw new IllegalArgumentException("Restriction level already exists!");
         }
-        level.setPosition(restrictionLevelRepository.findAll().size() + 1);
+        level.setPosition(restrictionLevelRepository.findAll().size());
         return restrictionLevelRepository.create(level);
     }
 
     /** Renames the level and moves it to its position. The other levels move up or down. */
     public IngredientRestrictionLevel update(IngredientRestrictionLevel level) {
         Optional<IngredientRestrictionLevel> levelWithName = restrictionLevelRepository.findByNameIgnoringCase(level.getName());
-        if(levelWithName.isPresent() && levelWithName.get().getId() != level.getId()) {
+        if(levelWithName.isPresent() && !Objects.equals(levelWithName.get().getId(), level.getId())) {
             throw new IllegalArgumentException("Restriction level with this name already exists!");
         }
         List<IngredientRestrictionLevel> levels = restrictionLevelRepository.findAll();
-        if(!levels.removeIf(existing -> existing.getId() == level.getId())) {
+        if(!levels.removeIf(existing -> Objects.equals(existing.getId(), level.getId()))) {
             throw new IllegalArgumentException("Restriction level doesn't exist!");
         }
-        int index = Math.max(0, Math.min(levels.size(), level.getPosition() - 1));
-        levels.add(index, level);
+        levels.add(Math.max(1, Math.min(levels.size(), level.getPosition())), level);
         savePositions(levels);
         return level;
     }
@@ -76,10 +76,10 @@ public class IngredientRestrictionLevelService {
         savePositions(restrictionLevelRepository.findAll());
     }
 
-    /** Numbers the levels in the order of the list, starting with 1. */
+    /** Numbers the levels in the order of the list, which starts with the entry without a level at position 0. */
     private void savePositions(List<IngredientRestrictionLevel> levels) {
-        for (int i = 0; i < levels.size(); i++) {
-            levels.get(i).setPosition(i + 1);
+        for (int i = 1; i < levels.size(); i++) {
+            levels.get(i).setPosition(i);
             restrictionLevelRepository.update(levels.get(i));
         }
     }

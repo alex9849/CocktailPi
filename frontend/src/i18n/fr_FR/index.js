@@ -1247,18 +1247,22 @@ export default {
       level_table: {
         columns: {
           level: 'Niveau',
+          name: 'Nom',
+          users: 'Utilisateurs',
+          ingredients: 'Ingrédients',
           actions: 'Actions'
         },
         move_up_btn_tooltip: 'Monter',
         move_down_btn_tooltip: 'Descendre',
         edit_btn_tooltip: 'Modifier',
-        delete_btn_tooltip: 'Supprimer'
+        delete_btn_tooltip: 'Supprimer',
+        higher_is_more_restricted: 'Un niveau plus élevé est plus restreint'
       },
       create_headline: 'Créer un niveau',
       edit_headline: 'Modifier le niveau',
       delete_headline: 'Supprimer {name} ?',
       move_to_label: 'Déplacer les utilisateurs et ingrédients vers',
-      no_level: 'Aucun niveau',
+      unrestricted: 'Sans restriction',
       notifications: {
         level_created: 'Niveau créé',
         level_updated: 'Niveau mis à jour',

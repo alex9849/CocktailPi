@@ -7,6 +7,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import tools.jackson.databind.JsonNode;
 
 import java.util.*;
 
@@ -121,6 +122,17 @@ class IngredientRestrictionLevelTest {
         ApiClient lowUser = user(ERole.ROLE_USER, low);
         assertThat(admin.put("/api/ingredientrestrictionlevel/" + low, Map.of("name", "Low " + suffix, "position", 1)).status()).isEqualTo(200);
         assertThat(recipes(lowUser)).contains(highRecipe);
+    }
+
+    @Test
+    void levelsStartWithTheUsersAndIngredientsWithoutLevelAndCountTheirMembers() {
+        user(ERole.ROLE_USER, low);
+        List<JsonNode> levelList = admin.get("/api/ingredientrestrictionlevel/").body().valueStream().toList();
+        assertThat(levelList.get(0).get("id").isNull()).isTrue();
+        assertThat(levelList.get(0).get("position").asInt()).isZero();
+        JsonNode lowLevel = levelList.stream().filter(level -> level.get("id").asLong() == low).findFirst().orElseThrow();
+        assertThat(lowLevel.get("nrUsers").asInt()).isEqualTo(1);
+        assertThat(lowLevel.get("nrIngredients").asInt()).isEqualTo(1);
     }
 
     @Test

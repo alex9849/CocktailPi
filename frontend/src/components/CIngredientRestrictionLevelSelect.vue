@@ -25,10 +25,7 @@ export default {
       type: String,
       required: true
     },
-    exclude: {
-      type: Number,
-      default: null
-    }
+    exclude: Number
   },
   emits: ['update:modelValue'],
   created () {
@@ -44,9 +41,9 @@ export default {
       restrictionLevels: 'ingredientRestrictionLevel/getRestrictionLevels'
     }),
     options () {
-      return [{ value: null, label: this.noneLabel }, ...this.restrictionLevels
+      return this.restrictionLevels
         .filter(level => level.id !== this.exclude)
-        .map(level => ({ value: level.id, label: level.name }))]
+        .map(level => ({ value: level.id, label: level.name ?? this.noneLabel }))
     }
   }
 }

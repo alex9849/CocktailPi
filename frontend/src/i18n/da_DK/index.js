@@ -1181,18 +1181,22 @@ export default {
       level_table: {
         columns: {
           level: 'Niveau',
+          name: 'Navn',
+          users: 'Brugere',
+          ingredients: 'Ingredienser',
           actions: 'Handlinger'
         },
         move_up_btn_tooltip: 'Flyt op',
         move_down_btn_tooltip: 'Flyt ned',
         edit_btn_tooltip: 'Rediger',
-        delete_btn_tooltip: 'Slet'
+        delete_btn_tooltip: 'Slet',
+        higher_is_more_restricted: 'Et højere niveau er mere begrænset'
       },
       create_headline: 'Opret niveau',
       edit_headline: 'Rediger niveau',
       delete_headline: 'Slet {name}?',
       move_to_label: 'Flyt brugere og ingredienser til',
-      no_level: 'Intet niveau',
+      unrestricted: 'Ubegrænset',
       notifications: {
         level_created: 'Niveau oprettet succesfuldt',
         level_updated: 'Niveau opdateret succesfuldt',

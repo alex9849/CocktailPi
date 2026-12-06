@@ -27,59 +27,69 @@
       hide-no-data
     >
       <template v-slot:body-cell-actions="props">
+        <!-- the entry without a level can't be changed -->
         <q-td
           key="actions"
           :props="props"
-          class="q-pa-md q-gutter-x-sm"
+          class="q-pa-md"
         >
-          <q-btn
-            :icon="mdiChevronUp"
-            :disable="props.rowIndex === 0"
-            dense
-            flat
-            round
-            @click="move(props.row, -1)"
-          >
-            <q-tooltip>
-              {{ $t('component.ingredient_restriction_level_mgmt.level_table.move_up_btn_tooltip') }}
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            :icon="mdiChevronDown"
-            :disable="props.rowIndex === restrictionLevels.length - 1"
-            dense
-            flat
-            round
-            @click="move(props.row, 1)"
-          >
-            <q-tooltip>
-              {{ $t('component.ingredient_restriction_level_mgmt.level_table.move_down_btn_tooltip') }}
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            :icon="mdiPencilOutline"
-            :style="{backgroundColor: '#31ccec'}"
-            dense
-            rounded
-            text-color="white"
-            @click="showEditDialog(props.row)"
-          >
-            <q-tooltip>
-              {{ $t('component.ingredient_restriction_level_mgmt.level_table.edit_btn_tooltip') }}
-            </q-tooltip>
-          </q-btn>
-          <q-btn
-            :icon="mdiDelete"
-            color="red"
-            dense
-            rounded
-            @click="showDeleteDialog(props.row, props.rowIndex)"
-          >
-            <q-tooltip>
-              {{ $t('component.ingredient_restriction_level_mgmt.level_table.delete_btn_tooltip') }}
-            </q-tooltip>
-          </q-btn>
+          <div class="q-gutter-x-sm">
+            <q-btn
+              :icon="mdiChevronUp"
+              :disable="props.row.position <= 1"
+              dense
+              flat
+              round
+              @click="move(props.row, -1)"
+            >
+              <q-tooltip>
+                {{ $t('component.ingredient_restriction_level_mgmt.level_table.move_up_btn_tooltip') }}
+              </q-tooltip>
+            </q-btn>
+            <q-btn
+              :icon="mdiChevronDown"
+              :disable="props.row.id === null || props.rowIndex === restrictionLevels.length - 1"
+              dense
+              flat
+              round
+              @click="move(props.row, 1)"
+            >
+              <q-tooltip>
+                {{ $t('component.ingredient_restriction_level_mgmt.level_table.move_down_btn_tooltip') }}
+              </q-tooltip>
+            </q-btn>
+            <q-btn
+              :icon="mdiPencilOutline"
+              :style="{backgroundColor: '#31ccec'}"
+              :disable="props.row.id === null"
+              dense
+              rounded
+              text-color="white"
+              @click="showEditDialog(props.row)"
+            >
+              <q-tooltip>
+                {{ $t('component.ingredient_restriction_level_mgmt.level_table.edit_btn_tooltip') }}
+              </q-tooltip>
+            </q-btn>
+            <q-btn
+              :icon="mdiDelete"
+              color="red"
+              :disable="props.row.id === null"
+              dense
+              rounded
+              @click="showDeleteDialog(props.row, props.rowIndex)"
+            >
+              <q-tooltip>
+                {{ $t('component.ingredient_restriction_level_mgmt.level_table.delete_btn_tooltip') }}
+              </q-tooltip>
+            </q-btn>
+          </div>
         </q-td>
+      </template>
+      <template v-slot:bottom-row>
+        <td colspan="100%" style="color: #b5b5b5">
+          {{ $t('component.ingredient_restriction_level_mgmt.level_table.higher_is_more_restricted') }}
+        </td>
       </template>
       <template v-slot:loading>
         <q-inner-loading
@@ -104,7 +114,7 @@
         v-model:model-value="editOptions.level.name"
         :dark="color.cardBodyDark"
         :disable="editOptions.saving"
-        :label="$t('component.ingredient_restriction_level_mgmt.level_table.columns.level')"
+        :label="$t('component.ingredient_restriction_level_mgmt.level_table.columns.name')"
         :rules="[val => !!val.trim() || $t('errors.field_required'), val => val.length <= 40 || $t('errors.max_letters', {nr: 40})]"
         hide-bottom-space
         outlined
@@ -127,7 +137,7 @@
         :disable="deleteOptions.deleting"
         :exclude="deleteOptions.level?.id"
         :label="$t('component.ingredient_restriction_level_mgmt.move_to_label')"
-        :none-label="$t('component.ingredient_restriction_level_mgmt.no_level')"
+        :none-label="$t('component.ingredient_restriction_level_mgmt.unrestricted')"
       />
     </c-question>
   </div>
@@ -154,16 +164,34 @@ export default {
     return {
       columns: [
         {
-          name: 'name',
+          name: 'position',
           label: this.$t('component.ingredient_restriction_level_mgmt.level_table.columns.level'),
-          field: 'name',
+          field: 'position',
+          align: 'center'
+        },
+        {
+          name: 'name',
+          label: this.$t('component.ingredient_restriction_level_mgmt.level_table.columns.name'),
+          field: level => level.name ?? this.$t('component.ingredient_restriction_level_mgmt.unrestricted'),
+          align: 'center'
+        },
+        {
+          name: 'nrUsers',
+          label: this.$t('component.ingredient_restriction_level_mgmt.level_table.columns.users'),
+          field: 'nrUsers',
+          align: 'center'
+        },
+        {
+          name: 'nrIngredients',
+          label: this.$t('component.ingredient_restriction_level_mgmt.level_table.columns.ingredients'),
+          field: 'nrIngredients',
           align: 'center'
         },
         {
           name: 'actions',
           label: this.$t('component.ingredient_restriction_level_mgmt.level_table.columns.actions'),
           field: '',
-          align: 'center'
+          align: 'right'
         }
       ],
       loading: false,
@@ -236,7 +264,7 @@ export default {
     showDeleteDialog (level, index) {
       this.deleteOptions.level = level
       // the users and ingredients move to the less restricted level above by default
-      this.deleteOptions.moveToId = index > 0 ? this.restrictionLevels[index - 1].id : null
+      this.deleteOptions.moveToId = this.restrictionLevels[index - 1].id
       this.deleteOptions.show = true
     },
     onClickDelete () {

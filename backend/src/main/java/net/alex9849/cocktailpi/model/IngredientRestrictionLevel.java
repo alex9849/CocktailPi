@@ -13,7 +13,10 @@ import lombok.Setter;
 @Getter
 @EqualsAndHashCode
 public class IngredientRestrictionLevel {
-    private long id;
+    /** null: the users without a level and the ingredients without a level, position 0 */
+    private Long id;
     private String name;
     private int position;
+    private int nrUsers;
+    private int nrIngredients;
 }
