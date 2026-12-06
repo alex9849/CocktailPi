@@ -4,7 +4,24 @@
     class="bg-sv-header text-sv-header shadow-3"
     bordered
   >
+    <!-- an app-like tab bar only on phone-sized screens, plain buttons elsewhere -->
+    <div
+      v-if="$q.screen.gt.sm"
+      class="page-content row justify-evenly q-pa-sm"
+    >
+      <q-btn
+        v-for="link in footerLinks"
+        :key="link.to.name"
+        :to="link.to"
+        :icon="link.icon"
+        :label="link.label"
+        no-caps
+        class="col-2"
+        :class="isActive(link) ? 'bg-sv-navigation-active text-sv-navigation-active' : 'bg-sv-navigation text-sv-navigation'"
+      />
+    </div>
     <q-tabs
+      v-else
       no-caps
       dense
       align="justify"

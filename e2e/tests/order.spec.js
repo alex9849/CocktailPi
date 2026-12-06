@@ -70,18 +70,18 @@ test('simple view: recipe tiles render and a cocktail can be ordered and cancell
     const listed = await tiles.count()
     const scrolled = await page.evaluate(() => window.scrollY)
 
-    // back from another tab, the list and the scroll position are still there
-    await page.getByRole('tab', { name: 'Ingredients' }).click()
+    // back from another page, the list and the scroll position are still there
+    await page.locator('.q-footer').getByRole('link', { name: 'Ingredients' }).click()
     await expect(page).toHaveURL(/\/simple\/recipe\/ingredients$/)
-    await page.getByRole('tab', { name: 'Recipes' }).click()
+    await page.locator('.q-footer').getByRole('link', { name: 'Recipes' }).click()
     await expect.poll(() => tiles.count()).toBeGreaterThanOrEqual(listed)
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrolled - 50)
 
-    // a collection does not show the cached recipes, and the Collections tab stays active inside it
-    await page.getByRole('tab', { name: 'Collections' }).click()
+    // a collection does not show the cached recipes, and the Collections button stays active inside it
+    await page.locator('.q-footer').getByRole('link', { name: 'Collections' }).click()
     await page.getByRole('main').getByText(collectionName).click()
     await expect(page.getByRole('heading', { name: `Collection: ${collectionName}` })).toBeVisible()
-    await expect(page.getByRole('tab', { name: 'Collections' }).locator('.bg-sv-navigation-active')).toBeVisible()
+    await expect(page.locator('.q-footer').getByRole('link', { name: 'Collections' })).toHaveClass(/bg-sv-navigation-active/)
     await expect(tiles).toHaveCount(1)
     await page.getByRole('main').getByText(setup.recipeName).click()
 
