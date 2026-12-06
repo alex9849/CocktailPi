@@ -347,7 +347,14 @@ export default {
             'ou un « Whisky » quelconque. En revanche, « Whisky 08/15 » ne peut pas remplacer un ingrédient dans les recettes qui ' +
             'exigent spécifiquement un « Scotch » ou d’autres ingrédients distincts. '
         },
+        restriction_levels: {
+          headline: 'Niveaux de restriction :',
+          text: 'Les niveaux de restriction fonctionnent comme des habilitations et décident quels ingrédients un utilisateur peut utiliser. Les ingrédients du niveau "Public" sont disponibles pour tous. Un ingrédient d\'un niveau supérieur n\'est disponible que pour les utilisateurs de ce niveau ou d\'un niveau supérieur : un niveau plus élevé est plus restreint. Les utilisateurs au niveau "Public" ne peuvent utiliser que les ingrédients publics, les utilisateurs au niveau "Accès complet" et les administrateurs tout. Les recettes avec un ingrédient indisponible sont masquées.'
+        },
         close_btn_label: 'Fermer'
+      },
+      restriction_levels: {
+        headline: 'Niveaux de restriction'
       },
       ingredient_groups: {
         headline: 'Groupes d’ingrédients',
@@ -700,7 +707,8 @@ export default {
           username: 'Nom d’utilisateur',
           password: 'Mot de passe',
           role: 'Rôle',
-          locked: 'Bloqué'
+          locked: 'Bloqué',
+          restriction_level: 'Niveau de restriction'
         },
         default_user: {
           checkbox_local: 'Connexion auto (locale)',
@@ -1232,6 +1240,34 @@ export default {
         group_updated: 'Groupe mis à jour'
       }
     },
+    ingredient_restriction_level_mgmt: {
+      create_btn_label: 'Créer un niveau',
+      refresh_btn_label: 'Actualiser',
+      level_table: {
+        columns: {
+          level: 'Niveau',
+          name: 'Nom',
+          users: 'Utilisateurs',
+          ingredients: 'Ingrédients',
+          actions: 'Actions'
+        },
+        move_up_btn_tooltip: 'Monter',
+        move_down_btn_tooltip: 'Descendre',
+        edit_btn_tooltip: 'Modifier',
+        delete_btn_tooltip: 'Supprimer',
+        higher_is_more_restricted: 'Un niveau plus élevé est plus restreint. Les utilisateurs peuvent utiliser les ingrédients jusqu\'à leur niveau.'
+      },
+      create_headline: 'Créer un niveau',
+      edit_headline: 'Modifier le niveau',
+      delete_headline: 'Supprimer {name} ?',
+      public: 'Public',
+      full_access: 'Accès complet',
+      notifications: {
+        level_created: 'Niveau créé',
+        level_updated: 'Niveau mis à jour',
+        level_deleted: 'Niveau supprimé'
+      }
+    },
     ingredient_mgmt: {
       create_btn_label: 'Créer un ingrédient',
       refresh_btn_label: 'Actualiser',
@@ -1270,6 +1306,7 @@ export default {
       }
     },
     ingredient_form: {
+      restriction_level: 'Niveau de restriction',
       name: 'Nom',
       alc_content: 'Teneur en alcool',
       tab_automated: 'Automatique',

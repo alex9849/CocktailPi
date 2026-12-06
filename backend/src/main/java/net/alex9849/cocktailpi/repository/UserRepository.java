@@ -13,6 +13,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -75,13 +76,14 @@ public class UserRepository extends JdbcDaoSupport {
     public User create(User user) {
         return getJdbcTemplate().execute((ConnectionCallback<User>) con -> {
             PreparedStatement pstmt = con.prepareStatement("INSERT INTO users (username, " +
-                    "password, is_account_non_locked, role, session_key) VALUES (?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
+                    "password, is_account_non_locked, role, session_key, restriction_level_id) VALUES (?, ?, ?, ?, ?, ?)", Statement.RETURN_GENERATED_KEYS);
             pstmt.setString(1, user.getUsername());
             pstmt.setString(2, user.getPassword());
             pstmt.setBoolean(3, user.isAccountNonLocked());
             pstmt.setString(4, user.getAuthority().toString());
             user.setSessionKey(UUID.randomUUID().toString());
             pstmt.setString(5, user.getSessionKey());
+            setRestrictionLevelId(pstmt, 6, user);
 
             pstmt.execute();
             ResultSet rs = pstmt.getGeneratedKeys();
@@ -96,12 +98,13 @@ public class UserRepository extends JdbcDaoSupport {
     public boolean update(User user) {
         return getJdbcTemplate().execute((ConnectionCallback<Boolean>) con -> {
             PreparedStatement pstmt = con.prepareStatement("UPDATE users SET username = ?, " +
-                    "password = ?, is_account_non_locked = ?, role = ? WHERE id = ?");
+                    "password = ?, is_account_non_locked = ?, role = ?, restriction_level_id = ? WHERE id = ?");
             pstmt.setString(1, user.getUsername());
             pstmt.setString(2, user.getPassword());
             pstmt.setBoolean(3, user.isAccountNonLocked());
             pstmt.setString(4, user.getAuthority().toString());
-            pstmt.setLong(5, user.getId());
+            setRestrictionLevelId(pstmt, 5, user);
+            pstmt.setLong(6, user.getId());
             return pstmt.executeUpdate() != 0;
         });
     }
@@ -114,7 +117,19 @@ public class UserRepository extends JdbcDaoSupport {
         user.setPassword(rs.getString("password"));
         user.setAccountNonLocked(rs.getBoolean("is_account_non_locked"));
         user.setSessionKey(rs.getString("session_key"));
+        user.setRestrictionLevelId(rs.getLong("restriction_level_id"));
+        if(rs.wasNull()) {
+            user.setRestrictionLevelId(null);
+        }
         return user;
+    }
+
+    private static void setRestrictionLevelId(PreparedStatement pstmt, int index, User user) throws SQLException {
+        if(user.getRestrictionLevelId() != null) {
+            pstmt.setLong(index, user.getRestrictionLevelId());
+        } else {
+            pstmt.setNull(index, Types.BIGINT);
+        }
     }
 
 }

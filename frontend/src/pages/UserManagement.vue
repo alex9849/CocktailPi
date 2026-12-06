@@ -153,6 +153,7 @@
 import { mdiCheckboxBlankCircleOutline, mdiCheckCircle, mdiDelete, mdiPencilOutline } from '@mdi/js'
 import { mapActions, mapGetters } from 'vuex'
 import UserService from '../services/user.service.js'
+import IngredientRestrictionLevelService from '@/services/ingredient-restriction-level.service.js'
 import TopButtonArranger from '@/components/TopButtonArranger.vue'
 import CDeleteWarning from '@/components/CDeleteWarning.vue'
 import AuthService from '@/services/auth.service.js'
@@ -166,10 +167,12 @@ export default {
       isUpdatingPasswordOnlyLogin: false,
       isLoading: false,
       data: [],
+      restrictionLevels: [],
       colums: [
         { name: 'username', label: this.$t('page.user_mgmt.user_table.columns.username'), field: 'username', align: 'center' },
         { name: 'nonLocked', label: this.$t('page.user_mgmt.user_table.columns.active'), field: 'nonLocked', align: 'center' },
         { name: 'role', label: this.$t('page.user_mgmt.user_table.columns.role'), field: 'role', align: 'center' },
+        { name: 'restrictionLevel', label: this.$t('page.user_editor.form.columns.restriction_level'), field: row => this.restrictionLevels.find(level => level.id === row.restrictionLevelId)?.name, align: 'center' },
         { name: 'defaultUserLocal', label: this.$t('page.user_mgmt.user_table.columns.default_user_local'), field: 'defaultUserLocal', align: 'center' },
         { name: 'defaultUserRemote', label: this.$t('page.user_mgmt.user_table.columns.default_user_remote'), field: 'defaultUserRemote', align: 'center' },
         { name: 'actions', label: this.$t('page.user_mgmt.user_table.columns.actions'), field: '', align: 'center' }
@@ -217,6 +220,10 @@ export default {
     },
     fetchAll () {
       this.isLoading = true
+      IngredientRestrictionLevelService.getAllRestrictionLevels()
+        .then(restrictionLevels => {
+          this.restrictionLevels = restrictionLevels
+        })
       UserService.getAllUsers()
         .then(users => {
           this.data = users

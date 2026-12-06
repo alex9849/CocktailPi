@@ -191,6 +191,21 @@ public class RecipeRepository extends JdbcDaoSupport {
         }));
     }
 
+    /** A recipe is available if all of its ingredients are, an ingredient group if at least one of its ingredients is. */
+    /** @param clearance the position of the user's level: ingredients up to this level are available, 0: only the ones without a level */
+    public Set<Long> getIdsAvailableForClearance(int clearance) {
+        return getJdbcTemplate().execute((ConnectionCallback<Set<Long>>) con -> {
+            // every ingredient of the recipe needs an available concrete ingredient: itself or a member of the group
+            PreparedStatement pstmt = con.prepareStatement("SELECT r.id FROM recipes r WHERE NOT EXISTS (" +
+                    "SELECT 1 FROM production_step_ingredients psi WHERE psi.recipe_id = r.id AND NOT EXISTS (" +
+                    "SELECT 1 FROM concrete_ingredient_dependencies cid JOIN ingredients i ON i.id = cid.leaf " +
+                    "LEFT JOIN ingredient_restriction_level irl ON irl.id = i.restriction_level_id " +
+                    "WHERE cid.is_a = psi.ingredient_id AND (irl.position IS NULL OR irl.position <= ?)))");
+            pstmt.setInt(1, clearance);
+            return DbUtils.executeGetIdsPstmt(pstmt);
+        });
+    }
+
     public Set<Long> getIdsInCategory(long categoryId) {
         return getJdbcTemplate().execute((ConnectionCallback<Set<Long>>) con -> {
             PreparedStatement pstmt = con.prepareStatement("SELECT r.id AS id FROM recipes r " +

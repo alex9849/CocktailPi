@@ -7,6 +7,7 @@ import tools.jackson.databind.json.JsonMapper;
 import net.alex9849.cocktailpi.model.Category;
 import net.alex9849.cocktailpi.model.Glass;
 import net.alex9849.cocktailpi.model.recipe.Recipe;
+import net.alex9849.cocktailpi.model.recipe.ingredient.AddableIngredient;
 import net.alex9849.cocktailpi.model.recipe.ingredient.Ingredient;
 import net.alex9849.cocktailpi.model.recipe.ingredient.IngredientGroup;
 import net.alex9849.cocktailpi.model.recipe.productionstep.AddIngredientsProductionStep;
@@ -523,6 +524,11 @@ public class TransferService {
                 }
                 Ingredient ingredient = ingredientService.fromDto(dtoCreate);
                 Ingredient existingIngredient = ingredientService.getByName(ingredient.getName());
+                // Restriction levels refer to the exporting database as well: an overwritten ingredient keeps its level
+                if (ingredient instanceof AddableIngredient addableIngredient) {
+                    addableIngredient.setRestrictionLevelId(existingIngredient instanceof AddableIngredient existingAddableIngredient
+                            ? existingAddableIngredient.getRestrictionLevelId() : null);
+                }
                 if (existingIngredient != null) {
                     if (importRequest.getDuplicateMode() == ImportConfirmRequest.DuplicateMode.OVERWRITE) {
                         // We cannot change the type of an ingredient from group to non-group or vice versa.

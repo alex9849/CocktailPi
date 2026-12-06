@@ -17,6 +17,7 @@ import net.alex9849.cocktailpi.payload.dto.cocktail.FeasibilityReportDto;
 import net.alex9849.cocktailpi.payload.dto.system.settings.PowerLimitSettingsDto;
 import net.alex9849.cocktailpi.service.EventService;
 import net.alex9849.cocktailpi.service.GlassService;
+import net.alex9849.cocktailpi.service.IngredientRestrictionLevelService;
 import net.alex9849.cocktailpi.service.IngredientService;
 import net.alex9849.cocktailpi.service.OrderHistoryService;
 import net.alex9849.cocktailpi.service.PowerLimitService;
@@ -63,6 +64,9 @@ public class CocktailOrderService {
 
     @Autowired
     private OrderHistoryService orderHistoryService;
+
+    @Autowired
+    private IngredientRestrictionLevelService restrictionLevelService;
 
 
     public synchronized void orderCocktail(User user, Recipe recipe, CocktailOrderConfiguration orderConfiguration, Runnable onFinishCallback) {
@@ -148,7 +152,8 @@ public class CocktailOrderService {
     }
 
     public FeasibilityFactory checkFeasibility(Recipe recipe, CocktailOrderConfiguration orderConfig) {
-        return new FeasibilityFactory(recipe, orderConfig, pumpDataService.getAllCompletedPumps());
+        return new FeasibilityFactory(recipe, orderConfig, pumpDataService.getAllCompletedPumps(),
+                restrictionLevelService.getAvailableIngredientIds());
     }
 
     public synchronized void continueCocktailProduction() {
@@ -198,7 +203,7 @@ public class CocktailOrderService {
             AddableIngredient addableIngredientReplacement = null;
             if(replacementDto.getReplacementId() != null) {
                 Ingredient replacement = ingredientService.getIngredient(replacementDto.getReplacementId());
-                if(replacement == null) {
+                if(replacement == null || !restrictionLevelService.isAvailable(replacement)) {
                     throw new IllegalArgumentException("AddableIngredient with id \"" + replacementDto.getReplacementId() + "\" not found!");
                 }
                 if(!(replacement instanceof AddableIngredient)) {
@@ -227,7 +232,7 @@ public class CocktailOrderService {
             additionalIngredient.setAmount(additionalIngredientDto.getAmount());
             Ingredient ingredient = ingredientService.getIngredient(additionalIngredientDto.getIngredientId());
 
-            if(ingredient == null) {
+            if(ingredient == null || !restrictionLevelService.isAvailable(ingredient)) {
                 throw new IllegalArgumentException("AddableIngredient with id \"" + additionalIngredientDto.getIngredientId() + "\" not found!");
             }
             if(!(ingredient instanceof AddableIngredient)) {

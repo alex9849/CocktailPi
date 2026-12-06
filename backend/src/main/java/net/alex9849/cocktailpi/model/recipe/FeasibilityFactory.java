@@ -23,16 +23,19 @@ public class FeasibilityFactory {
     private final Recipe recipe;
     private final CocktailOrderConfiguration orderConfiguration;
     private final List<Pump> pumps;
+    private final Set<Long> availableIngredientIds;
     private final FeasibilityReport feasibilityReport;
     private final FeasibleRecipe feasibleRecipe;
 
     /**
      * @param recipe The recipe that should be checked. Note: IngredientGroups within this instance will be replaced. Don't continue to use this object
+     * @param availableIngredientIds The ingredients an IngredientGroup may be replaced with automatically, null: all
      */
-    public FeasibilityFactory(Recipe recipe, CocktailOrderConfiguration orderConfiguration, List<Pump> pumps) {
+    public FeasibilityFactory(Recipe recipe, CocktailOrderConfiguration orderConfiguration, List<Pump> pumps, Set<Long> availableIngredientIds) {
         this.recipe = recipe;
         this.orderConfiguration = orderConfiguration;
         this.pumps = pumps;
+        this.availableIngredientIds = availableIngredientIds;
         this.feasibilityReport = new FeasibilityReport();
         this.feasibleRecipe = new FeasibleRecipe();
         this.feasibleRecipe.setRecipe(recipe);
@@ -318,6 +321,9 @@ public class FeasibilityFactory {
         List<AddableIngredient> inBar = new ArrayList<>();
         List<IngredientWithRemainingLiquid> onPump = new ArrayList<>();
         for (AddableIngredient addableIngredient : ingredientGroup.getAddableIngredientChildren()) {
+            if(availableIngredientIds != null && !availableIngredientIds.contains(addableIngredient.getId())) {
+                continue;
+            }
             if(addableIngredient.isOnPump()) {
                 IngredientWithRemainingLiquid ingredientWithRemainingLiquid = new IngredientWithRemainingLiquid();
                 ingredientWithRemainingLiquid.ingredient = addableIngredient;

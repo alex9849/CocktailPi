@@ -59,6 +59,14 @@
                   :disable="form.loading || form.disable"
                   :label="$t('page.user_editor.form.columns.role')"
                 />
+                <c-ingredient-restriction-level-select
+                  v-if="!isSelfUser && editUser.adminLevel < Role.ADMIN"
+                  :dark="color.cardItemGroupDark"
+                  v-model:model-value="editUser.restrictionLevelId"
+                  hide-bottom-space
+                  :disable="form.loading || form.disable"
+                  :label="$t('page.user_editor.form.columns.restriction_level')"
+                />
                 <q-checkbox
                   :dark="color.cardItemGroupDark"
                   v-if="!isSelfUser"
@@ -156,16 +164,19 @@ import useVuelidate from '@vuelidate/core'
 import { mdiEye, mdiEyeOff } from '@mdi/js'
 import { maxLength, minLength, required } from '@vuelidate/validators'
 import { Role } from '@/models/Role.js'
+import CIngredientRestrictionLevelSelect from '@/components/CIngredientRestrictionLevelSelect.vue'
 
 export default {
   name: 'UserEditor',
+  components: { CIngredientRestrictionLevelSelect },
   data () {
     return {
       user: {
         username: '',
         password: '',
         adminLevel: '',
-        accountNonLocked: true
+        accountNonLocked: true,
+        restrictionLevelId: null
       },
       editUser: {
         id: -1,
@@ -173,6 +184,7 @@ export default {
         password: '',
         adminLevel: '',
         accountNonLocked: true,
+        restrictionLevelId: null,
         defaultUserLocal: false,
         defaultUserRemote: false
       },

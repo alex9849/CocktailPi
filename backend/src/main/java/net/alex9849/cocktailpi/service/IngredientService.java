@@ -28,6 +28,9 @@ public class IngredientService {
     @Autowired
     private WebSocketService webSocketService;
 
+    @Autowired
+    private IngredientRestrictionLevelService restrictionLevelService;
+
     public Ingredient getIngredient(long id) {
         return ingredientRepository.findById(id).orElse(null);
     }
@@ -75,6 +78,10 @@ public class IngredientService {
                                                   Long groupChildrenGroupId, boolean inBar, boolean onPump,
                                                   boolean inBarOrOnPump, boolean filterIngredientsWithParents) {
         List<Set<Long>> idsToFindSetList = new ArrayList<>();
+        Set<Long> availableIds = restrictionLevelService.getAvailableIngredientIds();
+        if(availableIds != null) {
+            idsToFindSetList.add(availableIds);
+        }
 
         if(nameStartsWith != null) {
             idsToFindSetList.add(ingredientRepository.findIdsAutocompleteName(nameStartsWith));

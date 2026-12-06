@@ -13,6 +13,8 @@ import net.alex9849.cocktailpi.model.pump.Pump;
 import net.alex9849.cocktailpi.model.pump.StepperPump;
 import net.alex9849.cocktailpi.model.recipe.Recipe;
 import net.alex9849.cocktailpi.model.system.settings.ReversePumpSettings;
+import net.alex9849.cocktailpi.model.IngredientRestrictionLevel;
+import net.alex9849.cocktailpi.model.recipe.ingredient.AddableIngredient;
 import net.alex9849.cocktailpi.model.recipe.ingredient.AutomatedIngredient;
 import net.alex9849.cocktailpi.model.recipe.ingredient.Ingredient;
 import net.alex9849.cocktailpi.model.recipe.ingredient.IngredientGroup;
@@ -58,6 +60,8 @@ public class SeedDataInserter {
      */
     private static final List<String> DEMO_PUMP_INGREDIENTS = List.of("Vodka", "Dry Gin", "White Vermouth",
             "Orange Juice", "Pineapple Juice", "Grenadine Syrup");
+    /** The users of this restriction level may use the alcoholic ingredients, all others only the non-alcoholic ones */
+    private static final String ALCOHOL_RESTRICTION_LEVEL = "Alcohol";
     /** Demo mode: every pump uses this much power, the power limit lets 4 of them run at the same time */
     private static final int DEMO_PUMP_POWER_IN_MW = 6000;
     private static final int DEMO_POWER_LIMIT_IN_MW = 4 * DEMO_PUMP_POWER_IN_MW;
@@ -91,6 +95,9 @@ public class SeedDataInserter {
     @Autowired
     private PowerLimitService powerLimitService;
 
+    @Autowired
+    private IngredientRestrictionLevelService restrictionLevelService;
+
     Logger logger = LoggerFactory.getLogger(SeedDataInserter.class);
 
     @Value("${alex9849.app.demoMode}")
@@ -107,7 +114,7 @@ public class SeedDataInserter {
 
         User defaultUser = createDefaultUser();
         LocalGpioBoard gpioBoard = createLocalGpioBoard();
-        Map<Long, Long> ingredientsOldIdToNewIdMap = this.migrateIngredients();
+        Map<Long, Long> ingredientsOldIdToNewIdMap = this.migrateIngredients(createAlcoholRestrictionLevel());
         Map<Long, Long> categoriesOldIdToNewIdMap = this.migrateCategories();
         Map<Long, Long> glassesOldIdToNewIdMap = this.migrateGlasses();
         this.migrateRecipes(defaultUser, ingredientsOldIdToNewIdMap, categoriesOldIdToNewIdMap, glassesOldIdToNewIdMap);
@@ -146,7 +153,14 @@ public class SeedDataInserter {
         return (LocalGpioBoard) gpioService.createGpioBoard(board);
     }
 
-    private Map<Long, Long> migrateIngredients() throws IOException {
+    private long createAlcoholRestrictionLevel() {
+        IngredientRestrictionLevel alcohol = new IngredientRestrictionLevel();
+        alcohol.setName(ALCOHOL_RESTRICTION_LEVEL);
+        return restrictionLevelService.create(alcohol).getId();
+    }
+
+    /** @param alcoholRestrictionLevelId the level of the alcoholic ingredients */
+    private Map<Long, Long> migrateIngredients(long alcoholRestrictionLevelId) throws IOException {
         Map<Long, Long> oldToNewIdMap = new HashMap<>();
         Map<Long, Long> childParentRelation = new HashMap<>();
         List<IngredientDto.Response.Detailed> ingredientDtos = loadFromFile("/db/defaultdata/ingredients.json", IngredientDto.Response.Detailed.class);
@@ -158,7 +172,11 @@ public class SeedDataInserter {
                 childParentRelation.put(ingredientDto.getId(), parentGroupId);
                 createDto.setParentGroupId(null);
             }
-            Ingredient createdIngredient = ingredientService.createIngredient(ingredientService.fromDto(createDto));
+            Ingredient ingredient = ingredientService.fromDto(createDto);
+            if (ingredient instanceof AddableIngredient addableIngredient && addableIngredient.getAlcoholContent() > 0) {
+                addableIngredient.setRestrictionLevelId(alcoholRestrictionLevelId);
+            }
+            Ingredient createdIngredient = ingredientService.createIngredient(ingredient);
             oldToNewIdMap.put(ingredientDto.getId(), createdIngredient.getId());
 
             InputStream ingredientImageStream = this.getClass().getResourceAsStream("/db/defaultdata/images/ingredients/" + createdIngredient.getName() + ".jpg");

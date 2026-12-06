@@ -92,7 +92,8 @@ class IngredientDtoMapper {
         unit: ingredient.unit,
         alcoholContent: ingredient.alcoholContent,
         bottleSize: ingredient.bottleSize,
-        bottlePrice: ingredient.bottlePrice
+        bottlePrice: ingredient.bottlePrice,
+        restrictionLevelId: ingredient.restrictionLevelId
       }
     } else if (ingredient.type === 'automated') {
       return {
@@ -102,7 +103,8 @@ class IngredientDtoMapper {
         bottleSize: ingredient.bottleSize,
         bottlePrice: ingredient.bottlePrice,
         parentGroupId: ingredient.parentGroupId,
-        pumpTimeMultiplier: ingredient.pumpTimeMultiplier
+        pumpTimeMultiplier: ingredient.pumpTimeMultiplier,
+        restrictionLevelId: ingredient.restrictionLevelId
       }
     }
     throw new Error('Unknown ingredient type: ' + ingredient.type)
