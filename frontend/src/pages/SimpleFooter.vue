@@ -9,8 +9,6 @@
       dense
       align="justify"
       indicator-color="transparent"
-      class="q-mx-auto"
-      style="max-width: 600px"
     >
       <q-route-tab
         v-for="link in footerLinks"
