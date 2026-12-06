@@ -18,17 +18,17 @@
               bordered
               class="full-height"
               :class="[
-                $q.screen.lt.sm ? 'q-pa-sm' : 'q-pa-md',
+                $q.screen.lt.lg ? 'q-pa-sm' : 'q-pa-md',
                 $route.matched.some(r => r.name === button.routeName) ? 'bg-primary text-primary' : 'bg-card-item-group text-card-item-group'
               ]"
             >
-              <div :class="$q.screen.lt.sm ? 'column items-center text-center' : 'row no-wrap items-center'">
+              <div :class="$q.screen.lt.lg ? 'column items-center text-center' : 'row no-wrap items-center'">
                 <q-icon
                   :name="button.icon"
-                  :size="$q.screen.lt.sm ? 'md' : 'xl'"
-                  :class="{ 'q-mr-md': $q.screen.gt.xs }"
+                  :size="$q.screen.lt.lg ? 'md' : 'xl'"
+                  :class="{ 'q-mr-md': $q.screen.gt.md }"
                 />
-                <div :class="$q.screen.lt.sm ? 'text-subtitle1 text-weight-medium' : 'text-h6'">{{ button.name }}</div>
+                <div :class="$q.screen.lt.lg ? 'text-subtitle1 text-weight-medium' : 'text-h6'">{{ button.name }}</div>
               </div>
             </q-card>
           </router-link>

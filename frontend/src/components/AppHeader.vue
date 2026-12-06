@@ -36,6 +36,7 @@
       <q-btn
         flat
         round
+        dense
         :icon="mdiTabletDashboard"
         :aria-label="$t('header.simple_view')"
         data-test="simple-view-btn"
