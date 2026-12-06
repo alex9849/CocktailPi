@@ -16,17 +16,27 @@
           @click="onRefreshButton"
         />
       </top-button-arranger>
-      <div class="q-gutter-xs q-mt-sm" :class="{ 'overflow-auto text-no-wrap': $q.screen.xs }">
-        <q-chip
+      <q-tabs
+        :model-value="categoryId ?? 'all'"
+        @update:model-value="onSelectCategory"
+        :dark="color.cardBodyDark"
+        class="bg-card-body text-card-body rounded-borders q-mt-sm"
+        active-class="bg-primary text-primary"
+        no-caps
+        outside-arrows
+        mobile-arrows
+      >
+        <q-tab
+          name="all"
+          :label="$t('page.recipes.all_categories')"
+        />
+        <q-tab
           v-for="category in recipeCategories"
           :key="category.id"
-          clickable
-          :class="category.id === categoryId ? 'bg-primary text-primary' : 'bg-card-body text-card-body'"
-          @click="$router.push(category.id === categoryId ? { name: 'publicrecipes' } : { name: 'publiccategoryrecipes', params: { cid: category.id } })"
-        >
-          {{ category.name }}
-        </q-chip>
-      </div>
+          :name="category.id"
+          :label="category.name"
+        />
+      </q-tabs>
       <div class="q-py-md">
         <c-recipe-search-list
           :category-id="categoryId"
@@ -58,6 +68,9 @@ export default {
     return true
   },
   methods: {
+    onSelectCategory (id) {
+      this.$router.push(id === 'all' ? { name: 'publicrecipes' } : { name: 'publiccategoryrecipes', params: { cid: id } })
+    },
     onRefreshButton () {
       this.$refs.recipeSearchList.onClickSearch()
     }
@@ -65,6 +78,7 @@ export default {
   computed: {
     ...mapGetters({
       recipeCategories: 'category/getCategories',
+      color: 'appearance/getNormalColors',
       isRecipeCreatorRole: 'auth/isRecipeCreator'
     }),
     categoryId () {

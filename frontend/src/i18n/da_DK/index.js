@@ -10,7 +10,6 @@ export default {
   },
   header: {
     machine_name: 'CocktailPi',
-    simple_view: 'Simpel visning',
     profile: {
       profile_btn_label: 'Profil',
       reload_btn_label: 'Genindlæs',
@@ -54,13 +53,13 @@ export default {
   layout: {
     full_layout: {
       sidebar: {
+        simple_view: 'Simpel visning',
         dashboard: 'Dashboard',
         cocktails: {
           label: 'Cocktails',
           recipes: 'Opskrifter',
-          by_ingredient: 'Efter ingrediens',
-          collections: 'Samlinger',
-          my_recipes: 'Mine opskrifter'
+          single_ingredients: 'Enkelte ingredienser',
+          collections: 'Samlinger'
         },
         bar: {
           label: 'Bar',
@@ -78,7 +77,8 @@ export default {
         hardware: {
           label: 'Hardware',
           pumps: 'Pumper',
-          gpio: 'GPIO'
+          gpio: 'GPIO',
+          events: 'Begivenheder'
         },
         settings: 'Indstillinger'
       },
@@ -286,7 +286,7 @@ export default {
       default_description: 'Min seje samling'
     },
     recipes: {
-      my_recipes_headline: 'Mine opskrifter',
+      all_categories: 'Alle',
       all_recipes_headline: 'Offentlige opskrifter',
       create_recipe_btn_label: 'Opret opskrift',
       refresh_btn_label: 'Opdater'
@@ -411,7 +411,7 @@ export default {
       }
     },
     gpio_mgmt: {
-      headline: 'GPIO',
+      headline: 'GPIO-styring',
       status_box: {
         headline: 'Status',
         pin_box: {
@@ -421,6 +421,7 @@ export default {
         },
         i2c_box: {
           headline: 'I2C',
+          configure_btn_label: 'Konfigurer',
           status: 'Status:',
           sda_pin: 'SDA-Pin:',
           scl_pin: 'SCL-Pin:'
@@ -476,7 +477,7 @@ export default {
       }
     },
     event_mgmt: {
-      headline: 'GPIO-handlinger',
+      headline: 'Begivenhedsstyring',
       add_btn_label: 'Tilføj handling',
       refresh_btn_label: 'Opdater',
       delete_btn_label: 'Slet valgte handlinger',
@@ -974,6 +975,7 @@ export default {
     },
     recipe_search_filter_card: {
       headline: 'Søgemuligheder',
+      only_own_label: 'Kun mine opskrifter',
       expert_search_label: 'Ekspertsøgning',
       cocktail_name_field_label: 'Søg',
       fabricable_box: {
@@ -1224,6 +1226,7 @@ export default {
     },
     pump_status: {
       headline: 'Status',
+      configure_btn: 'Konfigurer',
       pumps: {
         headline: 'Pumper',
         pumps_installed: 'Installerede pumper:',
@@ -1264,7 +1267,7 @@ export default {
       }
     },
     pump_mgmt: {
-      headline: 'Pumper',
+      headline: 'Pumpestyring',
       add_btn_label: 'Tilføj',
       start_all_btn_label: 'Start alle',
       stop_all_btn_label: 'Stop alle',

@@ -7,7 +7,7 @@ test('the STOMP websocket connects after login and pushes live updates', async (
   const socket = await socketPromise
   // STOMP CONNECTED frame (wrapped in a SockJS array frame)
   await socket.waitForEvent('framereceived', { predicate: f => String(f.payload).includes('CONNECTED'), timeout: 15_000 })
-  await expect(page.getByRole('main').getByRole('button', { name: 'Pumps', exact: true, pressed: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Pump Management' })).toBeVisible()
   // no "Connection lost" banner
   await expect(page.getByText('Connection lost!')).toHaveCount(0)
 

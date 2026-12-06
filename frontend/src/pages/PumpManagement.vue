@@ -1,7 +1,7 @@
 <template>
-  <div>
+  <q-page class="page-content" padding>
     <div class="q-gutter-sm">
-      <TopButtonArranger>
+      <TopButtonArranger :title="$t('component.pump_mgmt.headline')">
         <q-btn
           color="positive"
           :label="$t('component.pump_mgmt.add_btn_label')"
@@ -71,7 +71,7 @@
     <c-pump-setup-type-selector
       v-model:show="showAddDialog"
     />
-  </div>
+  </q-page>
 </template>
 
 <script>
@@ -80,9 +80,9 @@ import TopButtonArranger from '@/components/TopButtonArranger.vue'
 import CPumpCard from '@/components/CPumpCard.vue'
 import CPumpSetupTypeSelector from '@/components/pumpsetup/CPumpSetupTypeSelector.vue'
 import { mdiChevronDoubleUp, mdiChevronDoubleDown, mdiAlert, mdiDelete, mdiPencilOutline, mdiPlay, mdiPlusCircleOutline, mdiStop } from '@mdi/js'
-import CPumpStatus from '@/components/CPumpStatus.vue'
 import PumpService from '@/services/pump.service.js'
 import { mapGetters } from 'vuex'
+import CPumpStatus from '@/components/CPumpStatus.vue'
 
 export default {
   name: 'PumpManagement',

@@ -1,5 +1,6 @@
 <template>
-  <div class="q-gutter-y-lg">
+  <q-page class="page-content q-gutter-y-lg" padding>
+    <h5>{{ $t('page.load_cell_mgmt.headline') }}</h5>
     <q-card
       :dark="color.cardItemGroupDark"
       class="q-pa-md bg-card-body text-card-body"
@@ -255,7 +256,7 @@
               </q-input>
               <q-stepper-navigation class="q-gutter-sm">
                 <q-btn
-                  @click="$router.push({ name: 'pumpmanagement' })"
+                  @click="$router.back()"
                   :disable="!currentLoadCell.enable"
                   color="positive"
                   :label="$t('page.load_cell_mgmt.calibration.validation.finish_and_return_btn_label')"
@@ -273,7 +274,7 @@
         </q-card>
       </div>
     </q-card>
-  </div>
+  </q-page>
 </template>
 
 <script>
@@ -357,7 +358,7 @@ export default {
             message: this.$t('page.load_cell_mgmt.hardware_settings.update_success_message')
           })
           if (pushBack) {
-            this.$router.push({ name: 'pumpmanagement' })
+            this.$router.back()
           } else {
             this.receiveLoadCellFromBackend(loadcell)
           }

@@ -5,7 +5,7 @@ test('add a DC pump with the setup assistant and delete it again', async ({ page
   let pumpId = null
   try {
     await page.goto('/admin/pump')
-    await expect(page.getByRole('main').getByRole('button', { name: 'Pumps', exact: true, pressed: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Pump Management' })).toBeVisible()
     await page.getByRole('button', { name: 'Add' }).click()
     const typeDialog = page.getByRole('dialog').filter({ hasText: 'What type of pump do you want to add?' })
     await typeDialog.getByText('DC Pump').click()

@@ -10,7 +10,6 @@ export default {
   },
   header: {
     machine_name: 'CocktailPi',
-    simple_view: 'Touchansicht',
     profile: {
       profile_btn_label: 'Profil',
       reload_btn_label: 'Neu laden',
@@ -54,13 +53,13 @@ export default {
   layout: {
     full_layout: {
       sidebar: {
+        simple_view: 'Touchansicht',
         dashboard: 'Dashboard',
         cocktails: {
           label: 'Cocktails',
           recipes: 'Rezepte',
-          by_ingredient: 'Nach Zutat',
-          collections: 'Listen',
-          my_recipes: 'Meine Rezepte'
+          single_ingredients: 'Einzelne Zutaten',
+          collections: 'Listen'
         },
         bar: {
           label: 'Bar',
@@ -78,7 +77,8 @@ export default {
         hardware: {
           label: 'Hardware',
           pumps: 'Pumpen',
-          gpio: 'GPIO'
+          gpio: 'GPIO',
+          events: 'Events'
         },
         settings: 'Einstellungen'
       },
@@ -313,7 +313,7 @@ export default {
       breadcrumb: 'Listen'
     },
     recipes: {
-      my_recipes_headline: 'Meine Rezepte',
+      all_categories: 'Alle',
       all_recipes_headline: 'Rezepte',
       create_recipe_btn_label: 'Rezept erstellen',
       refresh_btn_label: 'Aktualisieren'
@@ -438,7 +438,7 @@ export default {
       }
     },
     gpio_mgmt: {
-      headline: 'GPIO',
+      headline: 'GPIO-Verwaltung',
       status_box: {
         headline: 'Status',
         pin_box: {
@@ -448,6 +448,7 @@ export default {
         },
         i2c_box: {
           headline: 'I2C',
+          configure_btn_label: 'Konfigurieren',
           status: 'Status:',
           sda_pin: 'SDA-Pin:',
           scl_pin: 'SCL-Pin:'
@@ -503,7 +504,7 @@ export default {
       }
     },
     event_mgmt: {
-      headline: 'GPIO-Aktionen',
+      headline: 'Event-Verwaltung',
       add_btn_label: 'Aktion hinzufügen',
       refresh_btn_label: 'Aktualisieren',
       delete_btn_label: 'Ausgewählte Aktionen löschen',
@@ -987,6 +988,7 @@ export default {
     },
     recipe_search_filter_card: {
       headline: 'Suchoptionen',
+      only_own_label: 'Nur meine Rezepte',
       expert_search_label: 'Experten-Suche',
       cocktail_name_field_label: 'Suchen',
       fabricable_box: {
@@ -1237,6 +1239,7 @@ export default {
     },
     pump_status: {
       headline: 'Status',
+      configure_btn: 'Konfigurieren',
       pumps: {
         headline: 'Pumpen',
         pumps_installed: 'Pumpen erstellt:',
@@ -1277,7 +1280,7 @@ export default {
       }
     },
     pump_mgmt: {
-      headline: 'Pumpen',
+      headline: 'Pumpenverwaltung',
       add_btn_label: 'Hinzufügen',
       start_all_btn_label: 'Alle starten',
       stop_all_btn_label: 'Alle stoppen',

@@ -1,5 +1,6 @@
 <template>
-  <div class="q-gutter-y-lg">
+  <q-page class="page-content q-gutter-y-lg" padding>
+    <h5>{{ $t('page.power_limit_mgmt.headline') }}</h5>
     <q-card
       :dark="color.cardBodyDark"
       class="q-pa-md bg-card-body text-card-body"
@@ -70,7 +71,7 @@
         </div>
       </q-form>
     </q-card>
-  </div>
+  </q-page>
 </template>
 
 <script>
@@ -123,7 +124,7 @@ export default {
             message: this.$t('page.power_limit_mgmt.hardware_settings.update_success_message')
           })
           if (pushBack) {
-            this.$router.push({ name: 'pumpmanagement' })
+            this.$router.back()
           } else {
             this.receiveLoadCellFromBackend(powerLimit)
           }

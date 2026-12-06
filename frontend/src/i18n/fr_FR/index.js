@@ -10,7 +10,6 @@ export default {
   },
   header: {
     machine_name: 'CocktailPi',
-    simple_view: 'Vue simple',
     profile: {
       profile_btn_label: 'Profil',
       reload_btn_label: 'Recharger',
@@ -54,13 +53,13 @@ export default {
   layout: {
     full_layout: {
       sidebar: {
+        simple_view: 'Vue simple',
         dashboard: 'Tableau de bord',
         cocktails: {
           label: 'Cocktails',
           recipes: 'Recettes',
-          by_ingredient: 'Par ingrédient',
-          collections: 'Collections',
-          my_recipes: 'Mes recettes'
+          single_ingredients: 'Ingrédients seuls',
+          collections: 'Collections'
         },
         bar: {
           label: 'Bar',
@@ -78,7 +77,8 @@ export default {
         hardware: {
           label: 'Matériel',
           pumps: 'Pompes',
-          gpio: 'GPIO'
+          gpio: 'GPIO',
+          events: 'Événements'
         },
         settings: 'Paramètres'
       },
@@ -286,7 +286,7 @@ export default {
       default_description: 'Ma collection'
     },
     recipes: {
-      my_recipes_headline: 'Mes recettes',
+      all_categories: 'Toutes',
       all_recipes_headline: 'Recettes publiques',
       create_recipe_btn_label: 'Créer une recette',
       refresh_btn_label: 'Actualiser'
@@ -426,7 +426,7 @@ export default {
       }
     },
     gpio_mgmt: {
-      headline: 'GPIO',
+      headline: 'Gestion des GPIO',
       status_box: {
         headline: 'État',
         pin_box: {
@@ -436,6 +436,7 @@ export default {
         },
         i2c_box: {
           headline: 'I2C',
+          configure_btn_label: 'Configurer',
           status: 'État :',
           sda_pin: 'Pin SDA :',
           scl_pin: 'Pin SCL :'
@@ -500,7 +501,7 @@ export default {
       }
     },
     event_mgmt: {
-      headline: 'Actions GPIO',
+      headline: 'Gestion des événements',
       add_btn_label: 'Ajouter une action',
       refresh_btn_label: 'Actualiser',
       delete_btn_label: 'Supprimer la sélection',
@@ -1040,6 +1041,7 @@ export default {
     },
     recipe_search_filter_card: {
       headline: 'Options de recherche',
+      only_own_label: 'Uniquement mes recettes',
       expert_search_label: 'Recherche avancée',
       cocktail_name_field_label: 'Rechercher',
       fabricable_box: {
@@ -1290,6 +1292,7 @@ export default {
     },
     pump_status: {
       headline: 'État',
+      configure_btn: 'Configurer',
       pumps: {
         headline: 'Pompes',
         pumps_installed: 'Pompes installées :',
@@ -1330,7 +1333,7 @@ export default {
       }
     },
     pump_mgmt: {
-      headline: 'Pompes',
+      headline: 'Gestion des pompes',
       add_btn_label: 'Ajouter',
       start_all_btn_label: 'Tout démarrer',
       stop_all_btn_label: 'Tout arrêter',

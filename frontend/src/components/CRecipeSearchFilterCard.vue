@@ -27,6 +27,17 @@
                 <div
                   class="row justify-evenly q-col-gutter-sm q-pa-sm"
                 >
+                  <div
+                    v-if="isRecipeCreator"
+                    class="col-12"
+                  >
+                    <q-toggle
+                      :dark="color.cardItemGroupDark"
+                      :model-value="!!filter.onlyOwn"
+                      @update:model-value="$emit('update:filter', {...filter, onlyOwn: $event})"
+                      :label="$t('component.recipe_search_filter_card.only_own_label')"
+                    />
+                  </div>
                   <div class="col-12">
                     <c-fabricable-filter
                       :model-value="filter.fabricable"
@@ -130,7 +141,8 @@ export default {
   },
   computed: {
     ...mapGetters({
-      color: 'appearance/getNormalColors'
+      color: 'appearance/getNormalColors',
+      isRecipeCreator: 'auth/isRecipeCreator'
     })
   },
   methods: {
@@ -139,7 +151,8 @@ export default {
         query: '',
         fabricable: '',
         containsIngredients: [],
-        orderBy: null
+        orderBy: null,
+        onlyOwn: false
       }
     },
     onSearch () {

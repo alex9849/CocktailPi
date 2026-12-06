@@ -10,7 +10,6 @@ export default {
   },
   header: {
     machine_name: 'CocktailPi',
-    simple_view: 'Simple view',
     profile: {
       profile_btn_label: 'Profile',
       reload_btn_label: 'Reload',
@@ -54,13 +53,13 @@ export default {
   layout: {
     full_layout: {
       sidebar: {
+        simple_view: 'Simple view',
         dashboard: 'Dashboard',
         cocktails: {
           label: 'Cocktails',
           recipes: 'Recipes',
-          by_ingredient: 'By ingredient',
-          collections: 'Collections',
-          my_recipes: 'My recipes'
+          single_ingredients: 'Single ingredients',
+          collections: 'Collections'
         },
         bar: {
           label: 'Bar',
@@ -78,7 +77,8 @@ export default {
         hardware: {
           label: 'Hardware',
           pumps: 'Pumps',
-          gpio: 'GPIO'
+          gpio: 'GPIO',
+          events: 'Events'
         },
         settings: 'Settings'
       },
@@ -286,7 +286,7 @@ export default {
       default_description: 'My cool collection'
     },
     recipes: {
-      my_recipes_headline: 'My recipes',
+      all_categories: 'All',
       all_recipes_headline: 'Public recipes',
       create_recipe_btn_label: 'Create recipe',
       refresh_btn_label: 'Refresh'
@@ -426,7 +426,7 @@ export default {
       }
     },
     gpio_mgmt: {
-      headline: 'GPIO',
+      headline: 'GPIO Management',
       status_box: {
         headline: 'Status',
         pin_box: {
@@ -436,6 +436,7 @@ export default {
         },
         i2c_box: {
           headline: 'I2C',
+          configure_btn_label: 'Configure',
           status: 'Status:',
           sda_pin: 'SDA-Pin:',
           scl_pin: 'SCL-Pin:'
@@ -500,7 +501,7 @@ export default {
       }
     },
     event_mgmt: {
-      headline: 'GPIO actions',
+      headline: 'Event Management',
       add_btn_label: 'Add action',
       refresh_btn_label: 'Refresh',
       delete_btn_label: 'Delete selected actions',
@@ -1040,6 +1041,7 @@ export default {
     },
     recipe_search_filter_card: {
       headline: 'Search-options',
+      only_own_label: 'Only my recipes',
       expert_search_label: 'Expert-search',
       cocktail_name_field_label: 'Search',
       fabricable_box: {
@@ -1290,6 +1292,7 @@ export default {
     },
     pump_status: {
       headline: 'Status',
+      configure_btn: 'Configure',
       pumps: {
         headline: 'Pumps',
         pumps_installed: 'Pumps installed:',
@@ -1330,7 +1333,7 @@ export default {
       }
     },
     pump_mgmt: {
-      headline: 'Pumps',
+      headline: 'Pump Management',
       add_btn_label: 'Add',
       start_all_btn_label: 'Start all',
       stop_all_btn_label: 'Stop all',

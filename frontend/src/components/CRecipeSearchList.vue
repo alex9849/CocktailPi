@@ -84,7 +84,6 @@ export default {
   components: { CRecipeList, CRecipeSearchFilterCard },
   props: {
     collectionId: Number,
-    onlyOwnRecipes: Boolean,
     categoryId: Number,
     cardClass: {
       type: String,
@@ -151,7 +150,8 @@ export default {
         query: '',
         fabricable: '',
         containsIngredients: [],
-        orderBy: null
+        orderBy: null,
+        onlyOwn: false
       }
     },
 
@@ -165,7 +165,7 @@ export default {
       this.fetchRecipes({
         page: index,
         filter: this.filter,
-        userId: this.onlyOwnRecipes ? this.user.id : null,
+        userId: this.filter.onlyOwn ? this.user.id : null,
         collectionId: this.collectionId,
         categoryId: this.categoryId,
         orderBy: this.filter.orderBy
@@ -203,7 +203,6 @@ export default {
   },
   watch: {
     collectionId: 'onClickSearch',
-    onlyOwnRecipes: 'onClickSearch',
     categoryId: 'onClickSearch'
   }
 }

@@ -15,9 +15,6 @@ test('all main routes render without uncaught errors or failed API calls', async
   const collectionId = Api.idOf(await api.post('/api/collection/', { name: `Smoke ${suffix}`, description: 'smoke' }))
   const pumpId = await api.createDcPump(`Smoke pump ${suffix}`, { pinNr: 23 })
 
-  // the active tab of the pump, GPIO and transfer pages
-  const tab = name => page.getByRole('main').getByRole('button', { name, exact: true, pressed: true })
-
   const routes = [
     // [path, a text/heading that proves the page rendered its content]
     ['/dashboard', page.locator('.quote')],
@@ -26,7 +23,7 @@ test('all main routes render without uncaught errors or failed API calls', async
     [`/collection/${collectionId}`, page.getByRole('heading', { name: `Smoke ${suffix}` })],
     ['/user/profile', page.getByRole('heading', { name: 'My profile' })],
     ['/recipe/add', page.getByRole('heading', { name: 'Add Recipe' })],
-    ['/recipe/own', page.getByRole('heading', { name: 'My recipes' })],
+    ['/recipe/own', page.getByRole('heading', { name: 'Public recipes' })],
     ['/recipe/public', page.getByRole('heading', { name: 'Public recipes' })],
     ['/recipe/public/category/1', page.getByRole('heading', { name: 'Public recipes' })],
     ['/recipe/ingredients', page.getByRole('heading', { name: 'Pumpable ingredients' })],
@@ -36,16 +33,15 @@ test('all main routes render without uncaught errors or failed API calls', async
     ['/admin/user', page.getByRole('heading', { name: 'User Management' })],
     ['/admin/user/create', page.getByRole('heading', { name: 'Add user' })],
     ['/admin/user/1/edit', page.getByRole('heading', { name: 'Edit user' })],
-    ['/admin/pump', tab('Pumps')],
-    ['/admin/pump/settings/reversepumping', tab('Reverse pumping')],
-    ['/admin/pump/settings/loadcell', tab('Load cell')],
-    ['/admin/pump/settings/powerlimit', tab('Power limit')],
+    ['/admin/pump', page.getByRole('heading', { name: 'Pump Management' })],
+    ['/admin/pump/settings/reversepumping', page.getByRole('heading', { name: 'Reverse pumping' })],
+    ['/admin/pump/settings/loadcell', page.getByRole('heading', { name: 'Load cell' })],
+    ['/admin/pump/settings/powerlimit', page.getByRole('heading', { name: 'Power limit' })],
     [`/admin/pump/${pumpId}/edit`, page.getByText(`Pump Setup Assistant (Smoke pump ${suffix})`)],
     ['/admin/category', page.getByRole('heading', { name: 'Category Management' })],
-    ['/admin/event', tab('GPIO actions')],
-    ['/admin/gpio/actions', tab('GPIO actions')],
-    ['/admin/gpio', tab('GPIO')],
-    ['/admin/gpio/i2c', tab('I2C configuration')],
+    ['/admin/event', page.getByRole('heading', { name: 'Event Management' })],
+    ['/admin/gpio', page.getByRole('heading', { name: 'GPIO Management' })],
+    ['/admin/gpio/i2c', page.getByRole('heading', { name: 'I2C configuration' })],
     ['/admin/gpio/expander/new', page.getByRole('heading', { name: 'Add I2C GPIO Expander' })],
     ['/admin/system', page.getByRole('button', { name: 'Shutdown system' })],
     ['/admin/system/network', page.getByRole('heading', { name: 'Reverse proxy' })],

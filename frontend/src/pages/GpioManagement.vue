@@ -1,5 +1,7 @@
 <template>
-  <div>
+  <q-page class="page-content" padding>
+    <h5>{{ $t('page.gpio_mgmt.headline') }}</h5>
+
     <div class="row q-col-gutter-md reverse">
       <div class="col-12 col-md-4 col-lg-3">
         <q-card class="bg-card-body text-card-body">
@@ -40,6 +42,9 @@
               <div class="col-12 col-sm-6 col-md-12">
                 <status-card
                   :headline="$t('page.gpio_mgmt.status_box.i2c_box.headline')"
+                  :headline-button-icon="mdiPencilOutline"
+                  :headline-button-label="$t('page.gpio_mgmt.status_box.i2c_box.configure_btn_label')"
+                  :headline-button-destination="{name: 'i2cmanagement'}"
                 >
                   <template v-slot:cardBody>
                     <q-separator />
@@ -249,12 +254,12 @@
         </q-banner>
       </template>
     </c-question>
-  </div>
+  </q-page>
 
 </template>
 
 <script>
-import { mdiAlert, mdiDelete, mdiPlusCircleOutline } from '@mdi/js'
+import { mdiAlert, mdiDelete, mdiPencilOutline, mdiPlusCircleOutline } from '@mdi/js'
 import CGpioExpanderExpansionItem from '@/components/gpiosetup/CGpioExpanderExpansionItem.vue'
 import GpioService from '@/services/gpio.service.js'
 import SystemService from '@/services/system.service.js'
@@ -300,6 +305,7 @@ export default {
   created () {
     this.mdiAlert = mdiAlert
     this.mdiDelete = mdiDelete
+    this.mdiPencilOutline = mdiPencilOutline
     this.mdiPlusCircleOutline = mdiPlusCircleOutline
     this.localBoards.loading = true
     GpioService.getBoardsByType(GpioService.types.LOCAL)

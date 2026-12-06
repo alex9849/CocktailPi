@@ -42,6 +42,9 @@
                 <status-card
                   class="full-height"
                   :headline="$t('component.pump_status.reverse_pumping.headline')"
+                  :headline-button-label="$t('component.pump_status.configure_btn')"
+                  :headline-button-destination="{name: 'reversepumpsettings'}"
+                  :headline-button-icon="mdiPencilOutline"
                 >
                   <table class="table-no-stripes">
                     <tbody>
@@ -78,6 +81,9 @@
                 <status-card
                   class="full-height"
                   :headline="$t('component.pump_status.load_cell.headline')"
+                  :headline-button-label="$t('component.pump_status.configure_btn')"
+                  :headline-button-destination="{name: 'loadcellsettings'}"
+                  :headline-button-icon="mdiPencilOutline"
                 >
                   <table class="table-no-stripes">
                     <tbody>
@@ -134,6 +140,9 @@
                 <status-card
                   class="full-height"
                   :headline="$t('component.pump_status.power_limit.headline')"
+                  :headline-button-label="$t('component.pump_status.configure_btn')"
+                  :headline-button-destination="{name: 'powerlimitsettings'}"
+                  :headline-button-icon="mdiPencilOutline"
                 >
                   <table class="table-no-stripes">
                     <tbody>
@@ -170,6 +179,7 @@
 </template>
 
 <script>
+import { mdiPencilOutline } from '@mdi/js'
 import PumpSettingsService from '@/services/pumpsettings.service.js'
 import { mapGetters } from 'vuex'
 import StatusCard from '@/components/StatusCard.vue'
@@ -197,6 +207,7 @@ export default {
     }
   },
   created () {
+    this.mdiPencilOutline = mdiPencilOutline
     this.fetchLoadCell()
     this.fetchReversePumpSettings()
     if (this.isSuperAdmin) {

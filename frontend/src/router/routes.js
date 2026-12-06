@@ -98,9 +98,7 @@ const routes = [
             meta: { reqLevel: Role.RECIPE_CREATOR }
           }, {
             path: 'recipe/own',
-            component: () => import('@/pages/RecipesOwn.vue'),
-            name: 'myrecipes',
-            meta: { reqLevel: Role.RECIPE_CREATOR, eventModeRedirect: 'publicrecipes' }
+            redirect: { name: 'publicrecipes', query: { onlyOwn: 'true' } }
           }, {
             path: 'recipe/public',
             component: () => import('@/pages/RecipesPublic.vue'),
@@ -150,25 +148,24 @@ const routes = [
             meta: { reqLevel: Role.ADMIN }
           }, {
             path: 'admin/pump',
-            component: () => import('@/pages/PumpLayout.vue'),
-            meta: { reqLevel: Role.ADMIN },
-            children: [{
-              path: '',
-              component: () => import('@/pages/PumpManagement.vue'),
-              name: 'pumpmanagement'
-            }, {
-              path: 'settings/reversepumping',
-              component: () => import('@/pages/ReversePumpSettings.vue'),
-              name: 'reversepumpsettings'
-            }, {
-              path: 'settings/loadcell',
-              component: () => import('@/pages/LoadCellSettings.vue'),
-              name: 'loadcellsettings'
-            }, {
-              path: 'settings/powerlimit',
-              component: () => import('@/pages/PowerLimitSettings.vue'),
-              name: 'powerlimitsettings'
-            }]
+            component: () => import('@/pages/PumpManagement.vue'),
+            name: 'pumpmanagement',
+            meta: { reqLevel: Role.ADMIN }
+          }, {
+            path: 'admin/pump/settings/reversepumping',
+            component: () => import('@/pages/ReversePumpSettings.vue'),
+            name: 'reversepumpsettings',
+            meta: { reqLevel: Role.ADMIN }
+          }, {
+            path: 'admin/pump/settings/loadcell',
+            component: () => import('@/pages/LoadCellSettings.vue'),
+            name: 'loadcellsettings',
+            meta: { reqLevel: Role.ADMIN }
+          }, {
+            path: 'admin/pump/settings/powerlimit',
+            component: () => import('@/pages/PowerLimitSettings.vue'),
+            name: 'powerlimitsettings',
+            meta: { reqLevel: Role.ADMIN }
           }, {
             path: 'admin/pump/:pumpId/edit',
             component: () => import('@/pages/SetupPump.vue'),
@@ -181,24 +178,19 @@ const routes = [
             meta: { reqLevel: Role.ADMIN }
           }, {
             path: 'admin/event',
-            redirect: { name: 'eventmanagement' }
+            component: () => import('@/pages/EventManagement.vue'),
+            name: 'eventmanagement',
+            meta: { reqLevel: Role.SUPER_ADMIN }
           }, {
             path: 'admin/gpio',
-            component: () => import('@/pages/GpioLayout.vue'),
-            meta: { reqLevel: Role.SUPER_ADMIN },
-            children: [{
-              path: '',
-              component: () => import('@/pages/GpioManagement.vue'),
-              name: 'gpiomanagement'
-            }, {
-              path: 'i2c',
-              component: () => import('@/pages/I2CManagement.vue'),
-              name: 'i2cmanagement'
-            }, {
-              path: 'actions',
-              component: () => import('@/pages/EventManagement.vue'),
-              name: 'eventmanagement'
-            }]
+            component: () => import('@/pages/GpioManagement.vue'),
+            name: 'gpiomanagement',
+            meta: { reqLevel: Role.SUPER_ADMIN }
+          }, {
+            path: 'admin/gpio/i2c',
+            component: () => import('@/pages/I2CManagement.vue'),
+            name: 'i2cmanagement',
+            meta: { reqLevel: Role.SUPER_ADMIN }
           }, {
             path: 'admin/gpio/expander/new',
             component: () => import('@/pages/GpioExpanderEdit.vue'),

@@ -32,6 +32,13 @@ test('search recipes by name and open the detail page', async ({ page }) => {
   await expect(page.getByText('Ingredients').filter({ visible: true }).first()).toBeVisible()
 })
 
+test('the old address of "My recipes" opens the recipe page with the own-recipes filter', async ({ page }) => {
+  await page.goto('/recipe/own')
+  await expect(page).toHaveURL(/\/recipe\/public\?onlyOwn=true$/)
+  await page.getByRole('main').getByText('Expert-search').click()
+  await expect(page.getByRole('main').getByRole('switch', { name: 'Only my recipes' })).toBeChecked()
+})
+
 test('create, edit and delete a recipe via the UI', async ({ page, api }) => {
   const suffix = uid()
   const ingredientName = `E2E Syrup ${suffix}`

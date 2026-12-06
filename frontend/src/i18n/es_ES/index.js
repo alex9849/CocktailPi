@@ -10,7 +10,6 @@ export default {
   },
   header: {
     machine_name: 'CocktailPi',
-    simple_view: 'Vista simple',
     profile: {
       profile_btn_label: 'Perfil',
       reload_btn_label: 'Recargar',
@@ -54,13 +53,13 @@ export default {
   layout: {
     full_layout: {
       sidebar: {
+        simple_view: 'Vista simple',
         dashboard: 'Inicio',
         cocktails: {
           label: 'Cócteles',
           recipes: 'Recetas',
-          by_ingredient: 'Por ingrediente',
-          collections: 'Colecciones',
-          my_recipes: 'Mis recetas'
+          single_ingredients: 'Ingredientes sueltos',
+          collections: 'Colecciones'
         },
         bar: {
           label: 'Bar',
@@ -78,7 +77,8 @@ export default {
         hardware: {
           label: 'Hardware',
           pumps: 'Bombas',
-          gpio: 'GPIO'
+          gpio: 'GPIO',
+          events: 'Eventos'
         },
         settings: 'Ajustes'
       },
@@ -286,7 +286,7 @@ export default {
       default_description: 'Mi colección'
     },
     recipes: {
-      my_recipes_headline: 'Mis recetas',
+      all_categories: 'Todas',
       all_recipes_headline: 'Recetas públicas',
       create_recipe_btn_label: 'Crear receta',
       refresh_btn_label: 'Actualizar'
@@ -426,7 +426,7 @@ export default {
       }
     },
     gpio_mgmt: {
-      headline: 'GPIO',
+      headline: 'Gestión de GPIO',
       status_box: {
         headline: 'Estado',
         pin_box: {
@@ -436,6 +436,7 @@ export default {
         },
         i2c_box: {
           headline: 'I2C',
+          configure_btn_label: 'Configurar',
           status: 'Estado:',
           sda_pin: 'Pin SDA:',
           scl_pin: 'Pin SCL:'
@@ -500,7 +501,7 @@ export default {
       }
     },
     event_mgmt: {
-      headline: 'Acciones GPIO',
+      headline: 'Gestión de eventos',
       add_btn_label: 'Añadir acción',
       refresh_btn_label: 'Actualizar',
       delete_btn_label: 'Eliminar acciones elegidas',
@@ -1040,6 +1041,7 @@ export default {
     },
     recipe_search_filter_card: {
       headline: 'Opciones de búsqueda',
+      only_own_label: 'Solo mis recetas',
       expert_search_label: 'Búsqueda avanzada',
       cocktail_name_field_label: 'Buscar',
       fabricable_box: {
@@ -1290,6 +1292,7 @@ export default {
     },
     pump_status: {
       headline: 'Estado',
+      configure_btn: 'Configurar',
       pumps: {
         headline: 'Bombas',
         pumps_installed: 'Bombas instaladas:',
@@ -1330,7 +1333,7 @@ export default {
       }
     },
     pump_mgmt: {
-      headline: 'Bombas',
+      headline: 'Gestión de bombas',
       add_btn_label: 'Añadir',
       start_all_btn_label: 'Iniciar todas',
       stop_all_btn_label: 'Parar todas',

@@ -1,5 +1,6 @@
 <template>
-  <div>
+  <q-page class="page-content" padding>
+    <h5>{{ $t('component.reverse_pump_settings.headline') }}</h5>
     <q-card
       class="q-pa-md bg-card-body text-card-body"
       flat
@@ -115,7 +116,7 @@
         color="info"
       />
     </q-card>
-  </div>
+  </q-page>
 </template>
 
 <script>

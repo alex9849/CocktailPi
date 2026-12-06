@@ -135,6 +135,7 @@ import {
   mdiChip,
   mdiCogs,
   mdiEarth,
+  mdiGestureTap,
   mdiGithub,
   mdiLibraryShelves,
   mdiViewDashboardOutline,
@@ -254,6 +255,12 @@ export default {
       const t = key => this.$t('layout.full_layout.sidebar.' + key)
       return [
         {
+          key: 'simpleview',
+          label: t('simple_view'),
+          icon: mdiGestureTap,
+          reqLevel: Role.CATALOG,
+          to: { name: this.isEventModeRestricted ? 'simplerecipes' : 'simplecollections' }
+        }, {
           key: 'dashboard',
           label: t('dashboard'),
           icon: mdiViewDashboardOutline,
@@ -266,9 +273,8 @@ export default {
           reqLevel: Role.CATALOG,
           subSections: [
             { reqLevel: Role.CATALOG, label: t('cocktails.recipes'), to: { name: 'publicrecipes' } },
-            { reqLevel: Role.USER, label: t('cocktails.by_ingredient'), to: { name: 'ingredientrecipes' } },
-            { reqLevel: Role.CATALOG, label: t('cocktails.collections'), to: { name: 'collections' } },
-            { reqLevel: Role.RECIPE_CREATOR, label: t('cocktails.my_recipes'), to: { name: 'myrecipes' } }
+            { reqLevel: Role.USER, label: t('cocktails.single_ingredients'), to: { name: 'ingredientrecipes' } },
+            { reqLevel: Role.CATALOG, label: t('cocktails.collections'), to: { name: 'collections' } }
           ]
         }, {
           key: 'bar',
@@ -298,7 +304,8 @@ export default {
           reqLevel: Role.ADMIN,
           subSections: [
             { reqLevel: Role.ADMIN, label: t('hardware.pumps'), to: { name: 'pumpmanagement' } },
-            { reqLevel: Role.SUPER_ADMIN, label: t('hardware.gpio'), to: { name: 'gpiomanagement' } }
+            { reqLevel: Role.SUPER_ADMIN, label: t('hardware.gpio'), to: { name: 'gpiomanagement' } },
+            { reqLevel: Role.SUPER_ADMIN, label: t('hardware.events'), to: { name: 'eventmanagement' } }
           ]
         }, {
           key: 'settings',

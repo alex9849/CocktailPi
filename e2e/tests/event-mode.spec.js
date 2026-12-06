@@ -56,7 +56,7 @@ test('an admin enables the event mode, a user only sees the menu and no collecti
   const sidebar = page.locator('.q-drawer')
   await expect(sidebar.getByText('Recipes', { exact: true })).toBeVisible()
   await expect(sidebar.getByText('Collections', { exact: true })).toHaveCount(0)
-  await expect(sidebar.getByText('By ingredient', { exact: true })).toHaveCount(0)
+  await expect(sidebar.getByText('Single ingredients', { exact: true })).toHaveCount(0)
   await page.goto('/collection/own')
   await expect(page).toHaveURL(/\/recipe\/public$/)
   await page.goto(`/recipe/${menuId}`)
