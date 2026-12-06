@@ -69,11 +69,9 @@ public class IngredientRestrictionLevelService {
 
     /** The users and ingredients of the level get no level (database: ON DELETE SET NULL). */
     public void delete(long id) {
-        IngredientRestrictionLevel level = getById(id);
-        if(level != null && level.isFixed()) {
-            throw new IllegalArgumentException("This restriction level can't be deleted!");
+        if(!restrictionLevelRepository.delete(id)) {
+            throw new IllegalArgumentException("This restriction level doesn't exist or can't be deleted!");
         }
-        restrictionLevelRepository.delete(id);
         savePositions(getManagedLevels());
     }
 

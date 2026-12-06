@@ -71,20 +71,25 @@ public class IngredientRestrictionLevelRepository extends JdbcDaoSupport {
         return findAll().stream().filter(level -> name.equalsIgnoreCase(level.getName())).findFirst();
     }
 
+    /** Full access can't be changed: @return false for it */
     public boolean update(IngredientRestrictionLevel level) {
         return getJdbcTemplate().execute((ConnectionCallback<Boolean>) con -> {
-            PreparedStatement pstmt = con.prepareStatement("UPDATE ingredient_restriction_level SET name = ?, position = ? WHERE id = ?");
+            PreparedStatement pstmt = con.prepareStatement("UPDATE ingredient_restriction_level SET name = ?, position = ? " +
+                    "WHERE id = ? AND position != ?");
             pstmt.setString(1, level.getName());
             pstmt.setInt(2, level.getPosition());
             pstmt.setLong(3, level.getId());
+            pstmt.setInt(4, IngredientRestrictionLevel.FULL_ACCESS_POSITION);
             return pstmt.executeUpdate() != 0;
         });
     }
 
+    /** Full access can't be deleted: @return false for it */
     public boolean delete(long id) {
         return getJdbcTemplate().execute((ConnectionCallback<Boolean>) con -> {
-            PreparedStatement pstmt = con.prepareStatement("DELETE FROM ingredient_restriction_level WHERE id = ?");
+            PreparedStatement pstmt = con.prepareStatement("DELETE FROM ingredient_restriction_level WHERE id = ? AND position != ?");
             pstmt.setLong(1, id);
+            pstmt.setInt(2, IngredientRestrictionLevel.FULL_ACCESS_POSITION);
             return pstmt.executeUpdate() != 0;
         });
     }
