@@ -2,7 +2,7 @@
 
 ## Add your pumps
 
-1. Go to **Administration → Pumps** and click **Add pump**.
+1. Go to **Machine → Pumps** and click **Add pump**.
 2. Choose the pump type (DC pump, stepper pump or valve) and fill in the form.
 
 ::: warning BCM pin ≠ physical pin
@@ -19,7 +19,7 @@ If your power supply can't run all pumps at once, set a [power limit](./pumps-in
 
 ## Add ingredients and assign them to pumps
 
-Create the ingredients you own under **Administration → Ingredients** and assign them to your pumps.
+Create the ingredients you own under **Library → Ingredients** and assign them to your pumps.
 Ingredients that you own but that are not connected to a pump can still be used: put them into the
 [bar](./bar) and CocktailPi will prompt you to add them by hand during production.
 See [Ingredients & recipes](./ingredients-and-recipes) for ingredient types and groups.

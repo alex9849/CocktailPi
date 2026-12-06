@@ -31,7 +31,7 @@ ingredients. In the full UI an icon on the card shows the same; hover over it fo
 (*The cocktail can be made automatically!*, *Some ingredients have to be added by hand!* or
 *Missing ingredients!*).
 
-An admin can set which filter is active by default: **Administration → System → Recipes → Default filter**.
+An admin can set which filter is active by default: **Administration → Settings → General → Default filter**.
 
 During production, CocktailPi stops at every ingredient that isn't on a pump and asks you to add it by hand
 (see [Making cocktails](./making-cocktails#manual-additions-and-instructions)). The order dialog shows such

@@ -9,7 +9,7 @@ CocktailPi offers two ways to save data, for different purposes:
 | Restoring | Replaces all data | Adds to the existing data |
 | Who | Super-Admin | Admin |
 
-Both are under **Administration → Transfer**.
+Both are under **Administration → Settings → Backup & transfer**.
 
 ## Backup and restore
 
@@ -53,7 +53,7 @@ Pumps, users and settings are never part of an export.
 
 ### The built-in updater
 
-**Administration → System → General → Check for update** (Super-Admin) looks for a newer release on GitHub.
+**Administration → Settings → General → Check for update** (Super-Admin) looks for a newer release on GitHub.
 If there is one, **Install update** installs it:
 
 1. The new version is downloaded while CocktailPi keeps running. Every file is checked against the

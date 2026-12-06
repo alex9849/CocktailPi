@@ -5,7 +5,7 @@ and add your own.
 
 ## Ingredient types
 
-Ingredients are managed under **Administration → Ingredients**. There are three kinds:
+Ingredients are managed under **Library → Ingredients**. There are three kinds:
 
 | Type | What it is | Example |
 |---|---|---|
@@ -67,8 +67,8 @@ Recipes are created with the **Recipe-Creator** role and can only be changed by 
 
 ## Categories and collections
 
-- **Categories** (e.g. *Classics*, *Alcohol Free*) are managed by admins under **Administration →
-  Categories**. Each one appears in the sidebar under *Cocktails*.
+- **Categories** (e.g. *Classics*, *Alcohol Free*) are managed by admins under **Library →
+  Categories**. Each one appears as a tab above the recipe list.
 - **Collections** are lists of recipes that every user can create: "Summer party", "Favourites", …
   They have their own image and description and are shown as large tiles in the simple view. A collection
   is also what the [event mode](./event-mode) uses as its menu.

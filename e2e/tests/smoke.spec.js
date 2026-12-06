@@ -90,7 +90,7 @@ test('all main routes render without uncaught errors or failed API calls', async
   }
 })
 
-test('the sidebar opens the group of the page after a reload, also for the single settings entry', async ({ page }) => {
+test('the sidebar opens the group of the page after a reload, also for the settings', async ({ page }) => {
   const sidebar = page.getByRole('complementary')
   await page.goto('/admin/system/network')
   await expect(sidebar.getByRole('link', { name: 'Settings' })).toHaveClass(/bg-navigation-active/)

@@ -16,12 +16,12 @@ Users are managed under **Administration → Users** (admins only).
 | **User** | Guests and family | Order cocktails and single ingredients, cancel their own order, create collections and edit their own, see the bar (read only) and the order history |
 | **Recipe-Creator** | People who write recipes | Create recipes, edit and delete **their own** recipes |
 | **Pump-Ingredient-Editor** | The person who refills the machine | Change which ingredients are in the [bar](./bar), use the [shopping advisor](./bar#shopping-advisor) and the order statistics, and in the order dialog: set the ingredient and filling level of a pump, pump up, pump back, turn pumps on and off |
-| **Admin** | Whoever runs the machine | Everything in **Administration** except GPIO and Events: ingredients, categories, glasses, users, pumps (name and calibration), reverse pumping and load cell settings, system settings, WiFi, event mode, import/export; edit and delete every recipe and collection; cancel every order |
+| **Admin** | Whoever runs the machine | Everything in **Library**, **Machine** and **Administration** except GPIO and Events: ingredients, categories, glasses, users, pumps (name and calibration), reverse pumping and load cell settings, system settings, WiFi, event mode, import/export; edit and delete every recipe and collection; cancel every order |
 | **Super-Admin** | The person who built the machine | Hardware and system: add and delete pumps and set their pins, GPIO boards and I²C, power limit, [events & actions](./events-and-actions), [backups](./backup-and-updates) and [updates](./backup-and-updates#updates) |
 
 Some details worth knowing:
 
-- **Recipes and collections are visible to everyone.** "My recipes" only filters the list; there are no
+- **Recipes and collections are visible to everyone.** "Only my recipes" only filters the list; there are no
   private recipes.
 - The **order history** shows the orders of all users. The statistics need the Pump-Ingredient-Editor role.
 - A Pump-Ingredient-Editor can't open the **Pumps** page (that needs Admin). Refilling and pumping up are
@@ -34,7 +34,7 @@ Some details worth knowing:
 ## Restriction levels
 
 Roles decide what a user may do, **restriction levels** decide which ingredients they may use, e.g. no alcohol
-for the kids. Levels are managed under **Administration → Ingredients** and assigned in the user and
+for the kids. Levels are managed under **Library → Ingredients** and assigned in the user and
 ingredient editors.
 
 - Levels work like clearances. The first level, **Public**, is fixed: ingredients on it are available to

@@ -59,28 +59,32 @@ export default {
           label: 'Cócteles',
           recipes: 'Recetas',
           single_ingredients: 'Ingredientes sueltos',
-          collections: 'Colecciones'
+          collections: 'Colecciones',
+          order_history: 'Historial'
         },
         bar: {
           label: 'Bar',
           bar: 'Bar',
-          shopping_advisor: 'Asesor de compras',
-          order_history: 'Historial'
+          shopping_advisor: 'Asesor de compras'
         },
         library: {
           label: 'Biblioteca',
           ingredients: 'Ingredientes',
           categories: 'Categorías',
-          glasses: 'Vasos',
-          users: 'Usuarios'
+          glasses: 'Vasos'
         },
-        hardware: {
-          label: 'Hardware',
+        machine: {
+          label: 'Máquina',
           pumps: 'Bombas',
           gpio: 'GPIO',
           events: 'Eventos'
         },
-        settings: 'Ajustes'
+        administration: {
+          label: 'Administración',
+          users: 'Usuarios',
+          event_mode: 'Modo evento',
+          settings: 'Ajustes'
+        }
       },
       donate_btn_label: 'Donar',
       menu_btn_label: 'Menú'

@@ -8,7 +8,7 @@ dialog shows what will happen before anything runs:
 - **Ingredients** – each with an icon: added automatically by a pump, or **Add by hand**. Groups show the
   concrete ingredient CocktailPi picked (e.g. *Vodka → Absolut Vodka*); tap it to choose another one.
 - **Glass** – the recipe's default glass, otherwise the glass marked as default under
-  **Administration → Glasses**. Switch to **ml** to enter any **Amount to produce** instead.
+  **Library → Glasses**. Switch to **ml** to enter any **Amount to produce** instead.
 - **Adjust** – per-order changes, see below.
 - **Pumps** – only for Pump-Ingredient-Editors and above: which pumps this cocktail uses, their filling
   level, **Fill** (set to a full bottle), **Pump up**, **Pump back** and **Turn on/off**. Handy when a bottle

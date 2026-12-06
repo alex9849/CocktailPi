@@ -1,6 +1,6 @@
 # Pumps in daily use
 
-Pumps are set up under **Administration → Pumps**. The page shows every pump with its ingredient, filling
+Pumps are set up under **Machine → Pumps**. The page shows every pump with its ingredient, filling
 level and state, and on the right a **Status** box with the machine-wide settings: reverse pumping, load cell
 and power limit.
 
@@ -104,7 +104,7 @@ With a load cell, two more options are available:
 
 - **Check if glass placed in dispensing area** – orders are blocked while the scale reads less than 20 g.
 - **Use measured weight to detect glass type** – the glass is recognised by its weight. Enter each glass's
-  **Empty weight (in g)** under **Administration → Glasses** (the **Measure** button weighs it for you).
+  **Empty weight (in g)** under **Library → Glasses** (the **Measure** button weighs it for you).
 
 ## Manual control and cleaning
 

@@ -1,76 +1,79 @@
 <template>
-  <q-card
-    bordered
-    class="bg-card-body text-card-body q-pa-md"
-    data-test="event-mode-card"
-  >
-    <q-form
-      class="q-col-gutter-md"
-      @submit.prevent="onClickSaveEventMode"
+  <q-page class="page-content" padding>
+    <h5>{{ $t('page.system_mgmt.event_mode.headline') }}</h5>
+    <q-card
+      bordered
+      class="bg-card-body text-card-body q-pa-md"
+      data-test="event-mode-card"
     >
-      <div class="row">
-        <q-card
-          class="col bg-card-item-group text-card-item-group"
-          :dark="color.cardItemGroupDark"
-          flat
-          bordered
-        >
-          <q-card-section class="q-gutter-y-sm">
-            <p class="text-subtitle2">{{ $t('page.system_mgmt.event_mode.headline') }}</p>
-            <p class="text-body2">{{ $t('page.system_mgmt.event_mode.description') }}</p>
-            <q-card
-              class="bg-card-item-group text-card-item-group"
-              :dark="color.cardItemGroupDark"
-              bordered
-              flat
-            >
-              <q-toggle
+      <q-form
+        class="q-col-gutter-md"
+        @submit.prevent="onClickSaveEventMode"
+      >
+        <div class="row">
+          <q-card
+            class="col bg-card-item-group text-card-item-group"
+            :dark="color.cardItemGroupDark"
+            flat
+            bordered
+          >
+            <q-card-section class="q-gutter-y-sm">
+              <p class="text-subtitle2">{{ $t('page.system_mgmt.event_mode.headline') }}</p>
+              <p class="text-body2">{{ $t('page.system_mgmt.event_mode.description') }}</p>
+              <q-card
+                class="bg-card-item-group text-card-item-group"
                 :dark="color.cardItemGroupDark"
-                :label="$t('page.system_mgmt.event_mode.enable_btn_label')"
-                color="green"
+                bordered
+                flat
+              >
+                <q-toggle
+                  :dark="color.cardItemGroupDark"
+                  :label="$t('page.system_mgmt.event_mode.enable_btn_label')"
+                  color="green"
+                  :disable="eventMode.saving"
+                  v-model="eventMode.enable"
+                  data-test="event-mode-toggle"
+                />
+              </q-card>
+              <q-select
+                v-if="eventMode.enable"
+                outlined
+                hide-bottom-space
+                :dark="color.cardItemGroupDark"
+                :label="$t('page.system_mgmt.event_mode.collection_label')"
+                :options="eventMode.collections"
+                option-label="name"
+                option-value="id"
+                emit-value
+                map-options
                 :disable="eventMode.saving"
-                v-model="eventMode.enable"
-                data-test="event-mode-toggle"
-              />
-            </q-card>
-            <q-select
-              v-if="eventMode.enable"
-              outlined
-              hide-bottom-space
-              :dark="color.cardItemGroupDark"
-              :label="$t('page.system_mgmt.event_mode.collection_label')"
-              :options="eventMode.collections"
-              option-label="name"
-              option-value="id"
-              emit-value
-              map-options
-              :disable="eventMode.saving"
-              v-model="eventMode.collectionId"
-              data-test="event-mode-collection"
-            >
-              <template v-slot:no-option>
-                <q-item>
-                  <q-item-section class="text-grey">
-                    {{ $t('page.system_mgmt.event_mode.no_collections') }}
-                  </q-item-section>
-                </q-item>
-              </template>
-            </q-select>
-          </q-card-section>
-        </q-card>
-      </div>
-      <div class="row justify-end">
-        <q-btn
-          :label="$t('page.system_mgmt.event_mode.save_btn_label')"
-          :loading="eventMode.saving"
-          :disable="eventMode.enable && !eventMode.collectionId"
-          color="green"
-          data-test="event-mode-save"
-          @click="onClickSaveEventMode"
-        />
-      </div>
-    </q-form>
-  </q-card>
+                v-model="eventMode.collectionId"
+                data-test="event-mode-collection"
+              >
+                <template v-slot:no-option>
+                  <q-item>
+                    <q-item-section class="text-grey">
+                      {{ $t('page.system_mgmt.event_mode.no_collections') }}
+                    </q-item-section>
+                  </q-item>
+                </template>
+              </q-select>
+            </q-card-section>
+          </q-card>
+        </div>
+        <div class="row justify-end">
+          <q-btn
+            :label="$t('page.system_mgmt.event_mode.save_btn_label')"
+            :loading="eventMode.saving"
+            :disable="eventMode.enable && !eventMode.collectionId"
+            color="green"
+            data-test="event-mode-save"
+            @click="onClickSaveEventMode"
+          />
+        </div>
+      </q-form>
+    </q-card>
+  </q-page>
 </template>
 
 <script>

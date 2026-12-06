@@ -221,10 +221,6 @@ const routes = [
                 component: () => import('@/components/CSettingsAppearance.vue'),
                 name: 'systemappearance'
               }, {
-                path: 'event-mode',
-                component: () => import('@/pages/system/EventMode.vue'),
-                name: 'systemeventmode'
-              }, {
                 path: 'transfer',
                 component: () => import('@/pages/ImportExport.vue'),
                 name: 'importexport',
@@ -247,6 +243,11 @@ const routes = [
                 ]
               }
             ]
+          }, {
+            path: 'admin/system/event-mode',
+            component: () => import('@/pages/system/EventMode.vue'),
+            name: 'systemeventmode',
+            meta: { reqLevel: Role.ADMIN }
           }, {
             path: 'admin/system/recipes',
             redirect: { name: 'systemeventmode' }

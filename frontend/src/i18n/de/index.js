@@ -59,28 +59,32 @@ export default {
           label: 'Cocktails',
           recipes: 'Rezepte',
           single_ingredients: 'Einzelne Zutaten',
-          collections: 'Listen'
+          collections: 'Listen',
+          order_history: 'Bestellverlauf'
         },
         bar: {
           label: 'Bar',
           bar: 'Bar',
-          shopping_advisor: 'Einkaufsberater',
-          order_history: 'Bestellverlauf'
+          shopping_advisor: 'Einkaufsberater'
         },
         library: {
           label: 'Bibliothek',
           ingredients: 'Zutaten',
           categories: 'Kategorien',
-          glasses: 'Gläser',
-          users: 'Benutzer'
+          glasses: 'Gläser'
         },
-        hardware: {
-          label: 'Hardware',
+        machine: {
+          label: 'Maschine',
           pumps: 'Pumpen',
           gpio: 'GPIO',
           events: 'Events'
         },
-        settings: 'Einstellungen'
+        administration: {
+          label: 'Verwaltung',
+          users: 'Benutzer',
+          event_mode: 'Event-Modus',
+          settings: 'Einstellungen'
+        }
       },
       donate_btn_label: 'Spenden',
       menu_btn_label: 'Menü'

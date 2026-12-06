@@ -39,7 +39,7 @@ The touchscreen has no keyboard, so CocktailPi brings its own on-screen keyboard
 and appears when a text field is tapped – only in the kiosk browser on the machine, not on phones or
 desktops.
 
-Configure it under **Administration → System → Appearance → On-screen kiosk-keyboard**:
+Configure it under **Administration → Settings → Appearance → On-screen kiosk-keyboard**:
 
 - **Enable** turns it on or off.
 - **Keyboard layout** sets the layout for all kiosk screens, independently of the UI language: International,
@@ -50,7 +50,7 @@ The keyboard takes its accent colour from the **Button / Primary** colour of the
 
 ## Appearance
 
-**Administration → System → Appearance** applies to all devices:
+**Administration → Settings → Appearance** applies to all devices:
 
 - **System language** – English, German, Danish, Spanish or French. Translations are welcome on
   [GitHub](https://github.com/alex9849/CocktailPi).
@@ -72,7 +72,7 @@ itself are *local* and get the local autologin user (and, while the hotspot runs
 
 If you put a reverse proxy on the Pi in front of CocktailPi (e.g. for HTTPS or a different port), every
 request seems to come from the Pi itself – so every phone would be treated as the touchscreen. In that case
-turn on **Administration → System → Network → Behind a reverse proxy**. CocktailPi then takes the client
+turn on **Administration → Settings → Network → Behind a reverse proxy**. CocktailPi then takes the client
 address from the `X-Forwarded-For` header.
 
 Only turn it on if remote devices can reach CocktailPi **only** through the proxy. Otherwise a device could

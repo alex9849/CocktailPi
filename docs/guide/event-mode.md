@@ -8,7 +8,7 @@ the menu of the evening.
 
 1. Create a collection with the drinks you want to serve, e.g. "Summer party". Check that they can be made
    (the [shopping advisor](./bar#shopping-advisor) helps with the selection).
-2. Go to **Administration → System → Recipes → Event mode**, turn on **Enable**, choose the collection
+2. Go to **Administration → Event mode**, turn on **Enable**, choose the collection
    under **Menu (collection)** and press **Save**.
 
 ![Event mode settings](/img/screenshots/event_mode.png)
@@ -21,8 +21,8 @@ Everyone **below Admin** – users, guests, the autologin user of the touchscree
 
 - recipe lists, search and the simple view only contain the recipes of the collection, and only these can
   be opened and ordered,
-- the categories in the sidebar are reduced to those used on the menu,
-- collections, single ingredients, *My recipes* and the shopping advisor are hidden; their pages lead back
+- the category tabs are reduced to those used on the menu,
+- collections, single ingredients and the shopping advisor are hidden; their pages lead back
   to the recipe list,
 - the order history only shows orders of menu recipes,
 - new recipes, created by anyone, are added to the menu collection automatically.
@@ -43,4 +43,4 @@ touchscreen and the **User** role for guests' phones: they get a clean menu and 
 anything.
 :::
 
-Not to be confused with **Administration → Events**, which runs [actions on events](./events-and-actions).
+Not to be confused with **Machine → Events**, which runs [actions on events](./events-and-actions).

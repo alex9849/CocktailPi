@@ -255,17 +255,17 @@ export default {
       const t = key => this.$t('layout.full_layout.sidebar.' + key)
       return [
         {
-          key: 'simpleview',
-          label: t('simple_view'),
-          icon: mdiGestureTap,
-          reqLevel: Role.CATALOG,
-          to: { name: this.isEventModeRestricted ? 'simplerecipes' : 'simplecollections' }
-        }, {
           key: 'dashboard',
           label: t('dashboard'),
           icon: mdiViewDashboardOutline,
           reqLevel: Role.CATALOG,
           to: { name: 'dashboard' }
+        }, {
+          key: 'simpleview',
+          label: t('simple_view'),
+          icon: mdiGestureTap,
+          reqLevel: Role.CATALOG,
+          to: { name: this.isEventModeRestricted ? 'simplerecipes' : 'simplecollections' }
         }, {
           key: 'cocktails',
           label: t('cocktails.label'),
@@ -274,7 +274,8 @@ export default {
           subSections: [
             { reqLevel: Role.CATALOG, label: t('cocktails.recipes'), to: { name: 'publicrecipes' } },
             { reqLevel: Role.USER, label: t('cocktails.single_ingredients'), to: { name: 'ingredientrecipes' } },
-            { reqLevel: Role.CATALOG, label: t('cocktails.collections'), to: { name: 'collections' } }
+            { reqLevel: Role.CATALOG, label: t('cocktails.collections'), to: { name: 'collections' } },
+            { reqLevel: Role.USER, label: t('cocktails.order_history'), to: { name: 'orderhistory' } }
           ]
         }, {
           key: 'bar',
@@ -283,8 +284,7 @@ export default {
           reqLevel: Role.USER,
           subSections: [
             { reqLevel: Role.USER, label: t('bar.bar'), to: { name: 'bar' } },
-            { reqLevel: Role.PUMP_INGREDIENT_EDITOR, label: t('bar.shopping_advisor'), to: { name: 'shoppingadvisor' } },
-            { reqLevel: Role.USER, label: t('bar.order_history'), to: { name: 'orderhistory' } }
+            { reqLevel: Role.PUMP_INGREDIENT_EDITOR, label: t('bar.shopping_advisor'), to: { name: 'shoppingadvisor' } }
           ]
         }, {
           key: 'library',
@@ -294,25 +294,28 @@ export default {
           subSections: [
             { reqLevel: Role.ADMIN, label: t('library.ingredients'), to: { name: 'ingredientmanagement' } },
             { reqLevel: Role.ADMIN, label: t('library.categories'), to: { name: 'categorymanagement' } },
-            { reqLevel: Role.ADMIN, label: t('library.glasses'), to: { name: 'glassmanagement' } },
-            { reqLevel: Role.ADMIN, label: t('library.users'), to: { name: 'usermanagement' } }
+            { reqLevel: Role.ADMIN, label: t('library.glasses'), to: { name: 'glassmanagement' } }
           ]
         }, {
-          key: 'hardware',
-          label: t('hardware.label'),
+          key: 'machine',
+          label: t('machine.label'),
           icon: mdiChip,
           reqLevel: Role.ADMIN,
           subSections: [
-            { reqLevel: Role.ADMIN, label: t('hardware.pumps'), to: { name: 'pumpmanagement' } },
-            { reqLevel: Role.SUPER_ADMIN, label: t('hardware.gpio'), to: { name: 'gpiomanagement' } },
-            { reqLevel: Role.SUPER_ADMIN, label: t('hardware.events'), to: { name: 'eventmanagement' } }
+            { reqLevel: Role.ADMIN, label: t('machine.pumps'), to: { name: 'pumpmanagement' } },
+            { reqLevel: Role.SUPER_ADMIN, label: t('machine.gpio'), to: { name: 'gpiomanagement' } },
+            { reqLevel: Role.SUPER_ADMIN, label: t('machine.events'), to: { name: 'eventmanagement' } }
           ]
         }, {
-          key: 'settings',
-          label: t('settings'),
+          key: 'administration',
+          label: t('administration.label'),
           icon: mdiCogs,
           reqLevel: Role.ADMIN,
-          to: { name: 'systemmanagement' }
+          subSections: [
+            { reqLevel: Role.ADMIN, label: t('administration.users'), to: { name: 'usermanagement' } },
+            { reqLevel: Role.ADMIN, label: t('administration.event_mode'), to: { name: 'systemeventmode' } },
+            { reqLevel: Role.ADMIN, label: t('administration.settings'), to: { name: 'systemmanagement' } }
+          ]
         }
       ]
     }

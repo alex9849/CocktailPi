@@ -32,7 +32,7 @@ After a (re)start it takes a moment until the web UI answers, especially on olde
 - Use `http://`, not `https://`, and port 80: `http://<hostname>/`.
 - If the hostname doesn't resolve, use the IP address of the Pi instead (e.g. `http://192.168.1.20/`). You
   find it in your router, with `hostname -I` on the Pi, or – if you can still log in somewhere – under
-  **Administration → System → Network**.
+  **Administration → Settings → Network**.
 - If your browser asks whether the page may access devices in your local network, allow it, or open
   CocktailPi via its IP address as above.
 - Check that the service is running (see above) and look at the log.
@@ -91,7 +91,7 @@ If a recipe isn't listed as makeable at all, check that all its ingredients are 
 
 ## I²C expanders are not found
 
-1. **Administration → GPIO → I2C → Configure:** **Enable I2C** and choose the **SDA Pin** and **SCL Pin**
+1. **Machine → GPIO → I2C → Configure:** **Enable I2C** and choose the **SDA Pin** and **SCL Pin**
    (usually BCM 2 and 3). CocktailPi enables the I²C bus of the Pi for you. Only the bus
    `/sys/bus/i2c/devices/i2c-1` is supported.
 2. Check the wiring: SDA to SDA, SCL to SCL, common ground, and power for the expander.

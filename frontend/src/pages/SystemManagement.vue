@@ -61,10 +61,6 @@ const tiles = computed(() => [{
   name: t('page.system_mgmt.appearance.headline'),
   routeName: 'systemappearance'
 }, {
-  icon: 'celebration',
-  name: t('page.system_mgmt.event_mode.headline'),
-  routeName: 'systemeventmode'
-}, {
   icon: 'settings_backup_restore',
   name: t('page.transfer.headline'),
   routeName: 'importexport'

@@ -2,7 +2,7 @@
 
 CocktailPi can react to what happens on the machine: play a sound when a cocktail is ready, switch on
 LEDs while the pumps run, or notify your home automation. You set this up under
-**Administration → Events** (Super-Admin), as a list of actions, each with a trigger.
+**Machine → Events** (Super-Admin), as a list of actions, each with a trigger.
 
 ![Event management](/img/screenshots/events.png)
 

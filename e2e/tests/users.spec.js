@@ -31,7 +31,7 @@ test('admin creates a low privileged user who cannot see or use the administrati
     await expect(sidebar.getByRole('link', { name: 'Recipes', exact: true })).toBeVisible()
     await sidebar.getByRole('button', { name: /"Bar"/ }).click()
     await expect(sidebar.getByRole('link', { name: 'Bar', exact: true })).toBeVisible()
-    await expect(sidebar.getByRole('button', { name: /Library|Hardware/ })).toHaveCount(0)
+    await expect(sidebar.getByRole('button', { name: /Library|Machine|Administration/ })).toHaveCount(0)
     for (const entry of ['Users', 'Pumps', 'GPIO', 'Settings', 'Glasses', 'Events']) {
       await expect(sidebar.getByRole('link', { name: entry, exact: true })).toHaveCount(0)
     }

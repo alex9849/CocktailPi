@@ -74,13 +74,13 @@ Continue with [First steps](./first-steps).
 
 ## Updating
 
-Use the [built-in updater](./backup-and-updates#updates) under **Administration → System → General**, or
+Use the [built-in updater](./backup-and-updates#updates) under **Administration → Settings → General**, or
 re-run the installer as root and choose the same option again – it stops the running instance and
 replaces it with the latest release. Your data is kept.
 
 ## Backup and restore
 
-**Administration → Transfer → Backup** (super admins only) saves and restores a complete copy of the
+**Administration → Settings → Backup & transfer → Backup** (super admins only) saves and restores a complete copy of the
 machine's data, see [Backup, import/export & updates](./backup-and-updates#backup-and-restore).
 
 ## Resize the touchscreen UI

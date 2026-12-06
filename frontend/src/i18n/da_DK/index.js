@@ -59,28 +59,32 @@ export default {
           label: 'Cocktails',
           recipes: 'Opskrifter',
           single_ingredients: 'Enkelte ingredienser',
-          collections: 'Samlinger'
+          collections: 'Samlinger',
+          order_history: 'Ordrehistorik'
         },
         bar: {
           label: 'Bar',
           bar: 'Bar',
-          shopping_advisor: 'Indkøbsrådgiver',
-          order_history: 'Ordrehistorik'
+          shopping_advisor: 'Indkøbsrådgiver'
         },
         library: {
           label: 'Bibliotek',
           ingredients: 'Ingredienser',
           categories: 'Kategorier',
-          glasses: 'Glas',
-          users: 'Brugere'
+          glasses: 'Glas'
         },
-        hardware: {
-          label: 'Hardware',
+        machine: {
+          label: 'Maskine',
           pumps: 'Pumper',
           gpio: 'GPIO',
           events: 'Begivenheder'
         },
-        settings: 'Indstillinger'
+        administration: {
+          label: 'Administration',
+          users: 'Brugere',
+          event_mode: 'Eventtilstand',
+          settings: 'Indstillinger'
+        }
       },
       donate_btn_label: 'Donér',
       menu_btn_label: 'Menu'

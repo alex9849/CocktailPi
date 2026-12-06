@@ -11,7 +11,7 @@ access, so the first WiFi has to be set up when you write the SD card (Raspberry
 
 ## WiFi settings
 
-**Administration → System → Network** (admins) shows:
+**Administration → Settings → Network** (admins) shows:
 
 - **Status** – WiFi (network and IP), LAN and hotspot,
 - **Networks in range** – press **Search**, then tap a network to connect. Protected networks ask for their
