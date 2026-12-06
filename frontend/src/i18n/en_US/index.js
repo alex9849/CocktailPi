@@ -54,6 +54,7 @@ export default {
   layout: {
     full_layout: {
       sidebar: {
+        dashboard: 'Dashboard',
         cocktails: {
           label: 'Cocktails',
           recipes: 'Recipes',
@@ -280,7 +281,7 @@ export default {
         headline: 'Add collection',
         name_field_label: 'Name',
         abort_btn_label: 'Abort',
-        create_btn_label: 'Create'
+        create_btn_label: 'Add'
       },
       default_description: 'My cool collection'
     },
@@ -351,7 +352,6 @@ export default {
       },
       ingredient_groups: {
         headline: 'Ingredient groups',
-        create_btn_label: 'Create group',
         refresh_btn_label: 'Refresh',
         group_table: {
           search_field_label: 'Search',
@@ -367,7 +367,6 @@ export default {
       },
       ingredients: {
         headline: 'Ingredients',
-        create_btn_label: 'Create ingredient',
         refresh_btn_label: 'Refresh',
         ingredient_table: {
           search_field_label: 'Search',
@@ -685,7 +684,7 @@ export default {
         desc: 'Description',
         default_glass: 'Default glass'
       },
-      save_btn_label: 'Create',
+      save_btn_label: 'Add',
       update_btn_label: 'Update',
       abort_btn_label: 'Abort'
     },
@@ -1251,6 +1250,47 @@ export default {
       caption_local: 'Board: Local, Usage: {pinsUsed}/{pinsMax}',
       caption_i2c: 'Address: {addr}, Board: {board}, Usage: {pinsUsed}/{pinsMax}',
       i2c_backend_restarted: 'I2C backend restarted'
+    },
+    pump_status: {
+      headline: 'Status',
+      pumps: {
+        headline: 'Pumps',
+        pumps_installed: 'Pumps installed:',
+        ingredients_installed: 'Ingredients installed:'
+      },
+      reverse_pumping: {
+        headline: 'Reverse pumping',
+        status: 'Status:',
+        status_enabled: 'Enabled',
+        status_disabled: 'Disabled',
+        overshoot: 'Overshoot:',
+        timer: 'Timer:',
+        timer_no_timer_label: 'Never',
+        overshoot_no_overshoot_label: 'No'
+      },
+      load_cell: {
+        headline: 'Load cell',
+        status: 'Status:',
+        status_enabled: 'Enabled',
+        status_disabled: 'Disabled',
+        calibrated: 'Calibrated:',
+        calibrated_yes: 'Yes',
+        calibrated_no: 'No',
+        check_glass_placed: 'Glass detection:',
+        check_glass_placed_yes: 'Yes',
+        check_glass_placed_no: 'No',
+        match_glass: 'Glass matching:',
+        match_glass_yes: 'Yes',
+        match_glass_no: 'No'
+      },
+      power_limit: {
+        headline: 'Power limit',
+        status: 'Status:',
+        status_enabled: 'Enabled',
+        status_disabled: 'Disabled',
+        limit_label: 'Limit:',
+        limit_value: '{limit} mW'
+      }
     },
     pump_mgmt: {
       headline: 'Pumps',

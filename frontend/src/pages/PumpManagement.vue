@@ -37,28 +37,35 @@
         />
       </TopButtonArranger>
     </div>
-    <div class="row q-col-gutter-sm q-mt-sm">
-      <div
-        class="col-12 col-sm-6 col-lg-4 col-xl-3"
-        v-bind:key="pump.id"
-        v-for="pump in pumps"
-      >
-        <c-pump-card
-          style="height: 100%"
-          :pump="pump"
-          :show-detailed="showPumpDetails"
-        />
+    <div class="row q-col-gutter-lg q-mt-md reverse">
+      <div class="col-lg-3 col-12">
+        <c-pump-status />
       </div>
-      <div
-        class="col-12"
-        v-if="pumps.length === 0"
-      >
-        <q-card flat bordered class="bg-card-header text-card-header">
-          <div class="row q-pa-md items-center q-gutter-sm">
-            <q-icon size="sm" :name="mdiAlert" />
-            <p class="">{{ $t('component.pump_mgmt.no_pumps_found') }}</p>
+      <div class="col-lg-9 col-12">
+        <div class="row q-col-gutter-sm">
+          <div
+            class="col-12 col-sm-6 col-lg-4"
+            v-bind:key="pump.id"
+            v-for="pump in pumps"
+          >
+            <c-pump-card
+              style="height: 100%"
+              :pump="pump"
+              :show-detailed="showPumpDetails"
+            />
           </div>
-        </q-card>
+          <div
+            class="col-12"
+            v-if="pumps.length === 0"
+          >
+            <q-card flat bordered class="bg-card-header text-card-header">
+              <div class="row q-pa-md items-center q-gutter-sm">
+                <q-icon size="sm" :name="mdiAlert" />
+                <p class="">{{ $t('component.pump_mgmt.no_pumps_found') }}</p>
+              </div>
+            </q-card>
+          </div>
+        </div>
       </div>
     </div>
     <c-pump-setup-type-selector
@@ -73,12 +80,13 @@ import TopButtonArranger from '@/components/TopButtonArranger.vue'
 import CPumpCard from '@/components/CPumpCard.vue'
 import CPumpSetupTypeSelector from '@/components/pumpsetup/CPumpSetupTypeSelector.vue'
 import { mdiChevronDoubleUp, mdiChevronDoubleDown, mdiAlert, mdiDelete, mdiPencilOutline, mdiPlay, mdiPlusCircleOutline, mdiStop } from '@mdi/js'
+import CPumpStatus from '@/components/CPumpStatus.vue'
 import PumpService from '@/services/pump.service.js'
 import { mapGetters } from 'vuex'
 
 export default {
   name: 'PumpManagement',
-  components: { CPumpSetupTypeSelector, CPumpCard, TopButtonArranger },
+  components: { CPumpStatus, CPumpSetupTypeSelector, CPumpCard, TopButtonArranger },
   created () {
     this.mdiDelete = mdiDelete
     this.mdiPencilOutline = mdiPencilOutline

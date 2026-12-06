@@ -8,7 +8,7 @@ test('login with valid credentials opens the dashboard, logout returns to the lo
   await loginViaForm(page, ADMIN)
 
   await expect(page).toHaveURL(/\/dashboard$/)
-  await expect(page.getByRole('complementary').getByRole('link', { name: 'Recipes', exact: true })).toBeVisible()
+  await expect(page.getByRole('complementary').getByRole('link', { name: 'Dashboard' })).toBeVisible()
   const userMenu = page.getByRole('banner').getByRole('button', { name: 'Admin' })
   await expect(userMenu).toBeVisible()
 

@@ -255,7 +255,7 @@
               </q-input>
               <q-stepper-navigation class="q-gutter-sm">
                 <q-btn
-                  @click="$router.back()"
+                  @click="$router.push({ name: 'pumpmanagement' })"
                   :disable="!currentLoadCell.enable"
                   color="positive"
                   :label="$t('page.load_cell_mgmt.calibration.validation.finish_and_return_btn_label')"
@@ -357,7 +357,7 @@ export default {
             message: this.$t('page.load_cell_mgmt.hardware_settings.update_success_message')
           })
           if (pushBack) {
-            this.$router.back()
+            this.$router.push({ name: 'pumpmanagement' })
           } else {
             this.receiveLoadCellFromBackend(loadcell)
           }

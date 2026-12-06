@@ -54,6 +54,7 @@ export default {
   layout: {
     full_layout: {
       sidebar: {
+        dashboard: 'Inicio',
         cocktails: {
           label: 'Cócteles',
           recipes: 'Recetas',
@@ -280,7 +281,7 @@ export default {
         headline: 'Añadir colección',
         name_field_label: 'Nombre',
         abort_btn_label: 'Cancelar',
-        create_btn_label: 'Crear'
+        create_btn_label: 'Añadir'
       },
       default_description: 'Mi colección'
     },
@@ -351,7 +352,6 @@ export default {
       },
       ingredient_groups: {
         headline: 'Grupos de ingredientes',
-        create_btn_label: 'Crear grupo',
         refresh_btn_label: 'Actualizar',
         group_table: {
           search_field_label: 'Buscar',
@@ -367,7 +367,6 @@ export default {
       },
       ingredients: {
         headline: 'Ingredientes',
-        create_btn_label: 'Crear ingrediente',
         refresh_btn_label: 'Actualizar',
         ingredient_table: {
           search_field_label: 'Buscar',
@@ -685,7 +684,7 @@ export default {
         desc: 'Descripción',
         default_glass: 'Vaso predeterminado'
       },
-      save_btn_label: 'Crear',
+      save_btn_label: 'Añadir',
       update_btn_label: 'Actualizar',
       abort_btn_label: 'Cancelar'
     },
@@ -1251,6 +1250,47 @@ export default {
       caption_local: 'Placa: local, uso: {pinsUsed}/{pinsMax}',
       caption_i2c: 'Dirección: {addr}, placa: {board}, uso: {pinsUsed}/{pinsMax}',
       i2c_backend_restarted: 'Backend I2C reiniciado'
+    },
+    pump_status: {
+      headline: 'Estado',
+      pumps: {
+        headline: 'Bombas',
+        pumps_installed: 'Bombas instaladas:',
+        ingredients_installed: 'Ingredientes conectados:'
+      },
+      reverse_pumping: {
+        headline: 'Bombeo inverso',
+        status: 'Estado:',
+        status_enabled: 'Activado',
+        status_disabled: 'Desactivado',
+        overshoot: 'Exceso:',
+        timer: 'Temporizador:',
+        timer_no_timer_label: 'Nunca',
+        overshoot_no_overshoot_label: 'No'
+      },
+      load_cell: {
+        headline: 'Célula de carga',
+        status: 'Estado:',
+        status_enabled: 'Activada',
+        status_disabled: 'Desactivada',
+        calibrated: 'Calibrada:',
+        calibrated_yes: 'Sí',
+        calibrated_no: 'No',
+        check_glass_placed: 'Detección de vaso:',
+        check_glass_placed_yes: 'Sí',
+        check_glass_placed_no: 'No',
+        match_glass: 'Reconocer vaso:',
+        match_glass_yes: 'Sí',
+        match_glass_no: 'No'
+      },
+      power_limit: {
+        headline: 'Límite de potencia',
+        status: 'Estado:',
+        status_enabled: 'Activado',
+        status_disabled: 'Desactivado',
+        limit_label: 'Límite:',
+        limit_value: '{limit} mW'
+      }
     },
     pump_mgmt: {
       headline: 'Bombas',

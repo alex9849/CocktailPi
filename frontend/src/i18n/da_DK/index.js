@@ -54,6 +54,7 @@ export default {
   layout: {
     full_layout: {
       sidebar: {
+        dashboard: 'Dashboard',
         cocktails: {
           label: 'Cocktails',
           recipes: 'Opskrifter',
@@ -280,7 +281,7 @@ export default {
         headline: 'Tilføj samling',
         name_field_label: 'Navn',
         abort_btn_label: 'Afbryd',
-        create_btn_label: 'Opret'
+        create_btn_label: 'Tilføj'
       },
       default_description: 'Min seje samling'
     },
@@ -336,7 +337,6 @@ export default {
       },
       ingredient_groups: {
         headline: 'Ingrediensgrupper',
-        create_btn_label: 'Opret gruppe',
         refresh_btn_label: 'Opdater',
         group_table: {
           search_field_label: 'Søg',
@@ -352,7 +352,6 @@ export default {
       },
       ingredients: {
         headline: 'Ingredienser',
-        create_btn_label: 'Opret ingrediens',
         refresh_btn_label: 'Opdater',
         ingredient_table: {
           search_field_label: 'Søg',
@@ -661,7 +660,7 @@ export default {
         desc: 'Beskrivelse',
         default_glass: 'Standardglas'
       },
-      save_btn_label: 'Opret',
+      save_btn_label: 'Tilføj',
       update_btn_label: 'Opdater',
       abort_btn_label: 'Afbryd'
     },
@@ -1185,6 +1184,47 @@ export default {
       caption_local: 'Board: Lokal, Anvendelse: {pinsUsed}/{pinsMax}',
       caption_i2c: 'Adresse: {addr}, Board: {board}, Anvendelse: {pinsUsed}/{pinsMax}',
       i2c_backend_restarted: 'I2C-backend genstartet'
+    },
+    pump_status: {
+      headline: 'Status',
+      pumps: {
+        headline: 'Pumper',
+        pumps_installed: 'Installerede pumper:',
+        ingredients_installed: 'Tilsluttede ingredienser:'
+      },
+      reverse_pumping: {
+        headline: 'Omvendt pumpning',
+        status: 'Status:',
+        status_enabled: 'Aktiveret',
+        status_disabled: 'Deaktiveret',
+        overshoot: 'Overshoot:',
+        timer: 'Timer:',
+        timer_no_timer_label: 'Aldrig',
+        overshoot_no_overshoot_label: 'Nej'
+      },
+      load_cell: {
+        headline: 'Vejecelle',
+        status: 'Status:',
+        status_enabled: 'Aktiveret',
+        status_disabled: 'Deaktiveret',
+        calibrated: 'Kalibreret:',
+        calibrated_yes: 'Ja',
+        calibrated_no: 'Nej',
+        check_glass_placed: 'Glasgenkendelse:',
+        check_glass_placed_yes: 'Ja',
+        check_glass_placed_no: 'Nej',
+        match_glass: 'Glastype-match:',
+        match_glass_yes: 'Ja',
+        match_glass_no: 'Nej'
+      },
+      power_limit: {
+        headline: 'Strømgrænse',
+        status: 'Status:',
+        status_enabled: 'Aktiveret',
+        status_disabled: 'Deaktiveret',
+        limit_label: 'Grænse:',
+        limit_value: '{limit} mW'
+      }
     },
     pump_mgmt: {
       headline: 'Pumper',

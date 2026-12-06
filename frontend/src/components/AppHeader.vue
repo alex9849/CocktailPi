@@ -37,7 +37,7 @@
         flat
         round
         dense
-        :icon="mdiTabletDashboard"
+        :icon="mdiTablet"
         :aria-label="$t('header.simple_view')"
         data-test="simple-view-btn"
         :to="{ name: isEventModeRestricted ? 'simplerecipes' : 'simplecollections' }"
@@ -48,7 +48,7 @@
         <q-btn-dropdown
           size="md"
           flat
-          :label="username"
+          :label="$q.screen.gt.xs ? username : undefined"
           :icon="mdiAccountBox"
         >
           <q-list separator bordered style="border-radius: 0px">
@@ -139,7 +139,7 @@
 
 <script>
 import { mapGetters, mapMutations } from 'vuex'
-import { mdiAccountBox, mdiReload, mdiAlert, mdiPower, mdiGlassCocktail, mdiAccountSwitchOutline, mdiPartyPopper, mdiAccessPoint, mdiTabletDashboard } from '@mdi/js'
+import { mdiAccountBox, mdiReload, mdiAlert, mdiPower, mdiGlassCocktail, mdiAccountSwitchOutline, mdiPartyPopper, mdiAccessPoint, mdiTablet } from '@mdi/js'
 import CLoginCard from '@/components/CLoginCard.vue'
 import { logback } from '@/mixins/logback.js'
 
@@ -234,7 +234,7 @@ export default {
       mdiAccountSwitchOutline,
       mdiPartyPopper,
       mdiAccessPoint,
-      mdiTabletDashboard
+      mdiTablet
     }
   }
 }

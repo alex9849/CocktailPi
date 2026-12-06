@@ -16,7 +16,7 @@
           @click="onRefreshButton"
         />
       </top-button-arranger>
-      <div class="q-gutter-xs q-mt-sm">
+      <div class="q-gutter-xs q-mt-sm" :class="{ 'overflow-auto text-no-wrap': $q.screen.xs }">
         <q-chip
           v-for="category in recipeCategories"
           :key="category.id"

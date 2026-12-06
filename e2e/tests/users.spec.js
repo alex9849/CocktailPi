@@ -27,6 +27,7 @@ test('admin creates a low privileged user who cannot see or use the administrati
 
     // only the entries of the "User" role are shown in the sidebar
     const sidebar = page.getByRole('complementary')
+    await expect(sidebar.getByRole('link', { name: 'Dashboard' })).toBeVisible()
     await expect(sidebar.getByRole('link', { name: 'Recipes', exact: true })).toBeVisible()
     await sidebar.getByRole('button', { name: /"Bar"/ }).click()
     await expect(sidebar.getByRole('link', { name: 'Bar', exact: true })).toBeVisible()

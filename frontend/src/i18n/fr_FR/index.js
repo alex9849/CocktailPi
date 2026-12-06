@@ -54,6 +54,7 @@ export default {
   layout: {
     full_layout: {
       sidebar: {
+        dashboard: 'Tableau de bord',
         cocktails: {
           label: 'Cocktails',
           recipes: 'Recettes',
@@ -280,7 +281,7 @@ export default {
         headline: 'Ajouter une collection',
         name_field_label: 'Nom',
         abort_btn_label: 'Annuler',
-        create_btn_label: 'Créer'
+        create_btn_label: 'Ajouter'
       },
       default_description: 'Ma collection'
     },
@@ -351,7 +352,6 @@ export default {
       },
       ingredient_groups: {
         headline: 'Groupes d’ingrédients',
-        create_btn_label: 'Créer un groupe',
         refresh_btn_label: 'Actualiser',
         group_table: {
           search_field_label: 'Rechercher',
@@ -367,7 +367,6 @@ export default {
       },
       ingredients: {
         headline: 'Ingrédients',
-        create_btn_label: 'Créer un ingrédient',
         refresh_btn_label: 'Actualiser',
         ingredient_table: {
           search_field_label: 'Rechercher',
@@ -685,7 +684,7 @@ export default {
         desc: 'Description',
         default_glass: 'Verre par défaut'
       },
-      save_btn_label: 'Créer',
+      save_btn_label: 'Ajouter',
       update_btn_label: 'Mettre à jour',
       abort_btn_label: 'Annuler'
     },
@@ -1251,6 +1250,47 @@ export default {
       caption_local: 'Carte : locale, utilisation : {pinsUsed}/{pinsMax}',
       caption_i2c: 'Adresse : {addr}, carte : {board}, utilisation : {pinsUsed}/{pinsMax}',
       i2c_backend_restarted: 'Backend I2C redémarré'
+    },
+    pump_status: {
+      headline: 'État',
+      pumps: {
+        headline: 'Pompes',
+        pumps_installed: 'Pompes installées :',
+        ingredients_installed: 'Ingrédients installés :'
+      },
+      reverse_pumping: {
+        headline: 'Pompage inverse',
+        status: 'État :',
+        status_enabled: 'Activé',
+        status_disabled: 'Désactivé',
+        overshoot: 'Dépassement :',
+        timer: 'Minuterie :',
+        timer_no_timer_label: 'Jamais',
+        overshoot_no_overshoot_label: 'Non'
+      },
+      load_cell: {
+        headline: 'Capteur de poids',
+        status: 'État :',
+        status_enabled: 'Activé',
+        status_disabled: 'Désactivé',
+        calibrated: 'Étalonné :',
+        calibrated_yes: 'Oui',
+        calibrated_no: 'Non',
+        check_glass_placed: 'Détection du verre :',
+        check_glass_placed_yes: 'Oui',
+        check_glass_placed_no: 'Non',
+        match_glass: 'Reconnaissance du verre :',
+        match_glass_yes: 'Oui',
+        match_glass_no: 'Non'
+      },
+      power_limit: {
+        headline: 'Limite de puissance',
+        status: 'État :',
+        status_enabled: 'Activée',
+        status_disabled: 'Désactivée',
+        limit_label: 'Limite :',
+        limit_value: '{limit} mW'
+      }
     },
     pump_mgmt: {
       headline: 'Pompes',

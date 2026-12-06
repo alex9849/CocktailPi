@@ -93,3 +93,13 @@ test('all main routes render without uncaught errors or failed API calls', async
     await api.delete(`/api/collection/${collectionId}`)
   }
 })
+
+test('the sidebar opens the group of the page after a reload, also for the single settings entry', async ({ page }) => {
+  const sidebar = page.getByRole('complementary')
+  await page.goto('/admin/system/network')
+  await expect(sidebar.getByRole('link', { name: 'Settings' })).toHaveClass(/bg-navigation-active/)
+  await expect(sidebar.getByRole('link', { name: 'Recipes', exact: true })).toBeHidden()
+  await page.goto('/admin/pump/settings/loadcell')
+  await expect(sidebar.getByRole('link', { name: 'Pumps', exact: true })).toBeVisible()
+  await expect(sidebar.getByRole('link', { name: 'Recipes', exact: true })).toBeHidden()
+})

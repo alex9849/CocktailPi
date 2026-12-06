@@ -123,7 +123,7 @@ export default {
             message: this.$t('page.power_limit_mgmt.hardware_settings.update_success_message')
           })
           if (pushBack) {
-            this.$router.back()
+            this.$router.push({ name: 'pumpmanagement' })
           } else {
             this.receiveLoadCellFromBackend(powerLimit)
           }

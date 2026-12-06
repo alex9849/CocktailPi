@@ -1,6 +1,7 @@
 <template>
   <q-page class="page-content" padding>
     <q-btn-toggle
+      v-if="tabs.length > 1"
       :model-value="$route.name"
       @update:model-value="name => $router.push({ name })"
       no-caps

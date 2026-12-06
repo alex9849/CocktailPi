@@ -54,6 +54,7 @@ export default {
   layout: {
     full_layout: {
       sidebar: {
+        dashboard: 'Dashboard',
         cocktails: {
           label: 'Cocktails',
           recipes: 'Rezepte',
@@ -280,7 +281,7 @@ export default {
         headline: 'Liste hinzufügen',
         name_field_label: 'Name',
         abort_btn_label: 'Abbrechen',
-        create_btn_label: 'Erstellen'
+        create_btn_label: 'Hinzufügen'
       },
       default_description: 'Meine coole Liste'
     },
@@ -363,7 +364,6 @@ export default {
       },
       ingredient_groups: {
         headline: 'Zutatengruppen',
-        create_btn_label: 'Gruppe erstellen',
         refresh_btn_label: 'Aktualisieren',
         group_table: {
           search_field_label: 'Suche',
@@ -379,7 +379,6 @@ export default {
       },
       ingredients: {
         headline: 'Zutaten',
-        create_btn_label: 'Zutat erstellen',
         refresh_btn_label: 'Aktualisieren',
         ingredient_table: {
           search_field_label: 'Suche',
@@ -689,7 +688,7 @@ export default {
         desc: 'Beschreibung',
         default_glass: 'Standardglas'
       },
-      save_btn_label: 'Erstellen',
+      save_btn_label: 'Hinzufügen',
       update_btn_label: 'Aktualisieren',
       abort_btn_label: 'Abbrechen'
     },
@@ -1198,6 +1197,47 @@ export default {
       caption_local: 'Board: Lokal, Nutzung: {pinsUsed}/{pinsMax}',
       caption_i2c: 'Adresse: {addr}, Board: {board}, Nutzung: {pinsUsed}/{pinsMax}',
       i2c_backend_restarted: 'I2C backend neu gestartet'
+    },
+    pump_status: {
+      headline: 'Status',
+      pumps: {
+        headline: 'Pumpen',
+        pumps_installed: 'Pumpen erstellt:',
+        ingredients_installed: 'Zutaten zugewiesen:'
+      },
+      reverse_pumping: {
+        headline: 'Rückpumpen',
+        status: 'Status:',
+        status_enabled: 'Aktiviert',
+        status_disabled: 'Deaktiviert',
+        overshoot: 'Overshoot:',
+        timer: 'Timer:',
+        timer_no_timer_label: 'Niemals',
+        overshoot_no_overshoot_label: 'Nein'
+      },
+      load_cell: {
+        headline: 'Wägezelle',
+        status: 'Status:',
+        status_enabled: 'Aktiviert',
+        status_disabled: 'Deaktiviert',
+        calibrated: 'Kalibriert',
+        calibrated_yes: 'Ja',
+        calibrated_no: 'Nein',
+        check_glass_placed: 'Glas erkennen:',
+        check_glass_placed_yes: 'Ja',
+        check_glass_placed_no: 'Nein',
+        match_glass: 'Glas abgleichen:',
+        match_glass_yes: 'Ja',
+        match_glass_no: 'Nein'
+      },
+      power_limit: {
+        headline: 'Leistungsbegrenzung',
+        status: 'Status:',
+        status_enabled: 'Aktiviert',
+        status_disabled: 'Deaktiviert',
+        limit_label: 'Limit:',
+        limit_value: '{limit} mW'
+      }
     },
     pump_mgmt: {
       headline: 'Pumpen',

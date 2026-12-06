@@ -59,7 +59,7 @@ test('create, edit and delete a recipe via the UI', async ({ page, api }) => {
     await expect(dialog).toBeHidden()
     await expect(page.getByRole('main').getByText(`120 ml ${ingredientName}`)).toBeVisible()
 
-    await page.getByRole('button', { name: 'Create' }).click()
+    await page.getByRole('button', { name: 'Add', exact: true }).click()
     await expect(notification(page, 'Recipe created successfully')).toBeVisible()
     await expect(page).toHaveURL(/\/recipe\/\d+$/)
     await expect(page.getByRole('main').getByText(recipeName, { exact: true }).filter({ visible: true }).first()).toBeVisible()

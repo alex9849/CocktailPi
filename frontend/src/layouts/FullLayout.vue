@@ -137,6 +137,7 @@ import {
   mdiEarth,
   mdiGithub,
   mdiLibraryShelves,
+  mdiViewDashboardOutline,
   mdiLinkedin,
   mdiPiggyBank,
   mdiWeb,
@@ -175,7 +176,7 @@ export default {
   created () {
     window.addEventListener('resize', this.handleResize)
     this.handleResize()
-    this.openedSection = this.activeSectionKey ?? this.permittedSidebarItems[0]?.key
+    this.openedSection = this.activeSectionKey ?? this.permittedSidebarItems.find(item => item.subSections)?.key
     this.mdiChevronRight = mdiChevronRight
     this.mdiPiggyBank = mdiPiggyBank
     this.mdiGlassCocktail = mdiGlassCocktail
@@ -244,13 +245,21 @@ export default {
         .filter(item => item.to || item.subSections.length > 0)
     },
     activeSectionKey () {
+      // the dashboard is no group: the first group is open there
       return this.permittedSidebarItems
-        .find(item => item.subSections?.some(x => this.$route.path.startsWith(this.$router.resolve(x.to).path)))?.key
+        .filter(item => item.key !== 'dashboard')
+        .find(item => (item.subSections ?? [item]).some(x => this.$route.path.startsWith(this.$router.resolve(x.to).path)))?.key
     },
     sidebarItems () {
       const t = key => this.$t('layout.full_layout.sidebar.' + key)
       return [
         {
+          key: 'dashboard',
+          label: t('dashboard'),
+          icon: mdiViewDashboardOutline,
+          reqLevel: Role.CATALOG,
+          to: { name: 'dashboard' }
+        }, {
           key: 'cocktails',
           label: t('cocktails.label'),
           icon: mdiEarth,
