@@ -15,7 +15,8 @@
             size="md"
             :name="mdiGlassCocktail"
           />
-          {{ getProjectName }}
+          <!-- the name gives way to the buttons on a phone -->
+          {{ $q.screen.gt.xs ? getProjectName : '' }}
         </router-link>
       </q-toolbar-title>
 
@@ -37,7 +38,7 @@
         flat
         round
         dense
-        :icon="mdiTablet"
+        :icon="mdiGestureTap"
         :aria-label="$t('header.simple_view')"
         data-test="simple-view-btn"
         :to="{ name: isEventModeRestricted ? 'simplerecipes' : 'simplecollections' }"
@@ -139,7 +140,7 @@
 
 <script>
 import { mapGetters, mapMutations } from 'vuex'
-import { mdiAccountBox, mdiReload, mdiAlert, mdiPower, mdiGlassCocktail, mdiAccountSwitchOutline, mdiPartyPopper, mdiAccessPoint, mdiTablet } from '@mdi/js'
+import { mdiAccountBox, mdiReload, mdiAlert, mdiPower, mdiGlassCocktail, mdiAccountSwitchOutline, mdiPartyPopper, mdiAccessPoint, mdiGestureTap } from '@mdi/js'
 import CLoginCard from '@/components/CLoginCard.vue'
 import { logback } from '@/mixins/logback.js'
 
@@ -234,7 +235,7 @@ export default {
       mdiAccountSwitchOutline,
       mdiPartyPopper,
       mdiAccessPoint,
-      mdiTablet
+      mdiGestureTap
     }
   }
 }
