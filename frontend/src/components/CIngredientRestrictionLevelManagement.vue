@@ -32,16 +32,16 @@
         </q-td>
       </template>
       <template v-slot:body-cell-actions="props">
-        <!-- Public and Full access can't be changed -->
+        <!-- Public and Full access are fixed by the system: no actions -->
         <q-td
           key="actions"
           :props="props"
           class="q-pa-md"
         >
-          <div class="q-gutter-x-sm">
+          <div v-if="!props.row.fixed" class="q-gutter-x-sm">
             <q-btn
               :icon="mdiChevronUp"
-              :disable="props.row.fixed || props.row.position === 1"
+              :disable="props.row.position === 1"
               dense
               flat
               round
@@ -53,7 +53,7 @@
             </q-btn>
             <q-btn
               :icon="mdiChevronDown"
-              :disable="props.row.fixed || restrictionLevels[props.rowIndex + 1].fixed"
+              :disable="restrictionLevels[props.rowIndex + 1].fixed"
               dense
               flat
               round
@@ -66,7 +66,6 @@
             <q-btn
               :icon="mdiPencilOutline"
               :style="{backgroundColor: '#31ccec'}"
-              :disable="props.row.fixed"
               dense
               rounded
               text-color="white"
@@ -79,7 +78,6 @@
             <q-btn
               :icon="mdiDelete"
               color="red"
-              :disable="props.row.fixed"
               dense
               rounded
               @click="showDeleteDialog(props.row)"
