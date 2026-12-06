@@ -75,10 +75,29 @@ class IngredientRestrictionLevelTest {
     @Test
     void unavailableRecipesCannotBeOpenedOrOrdered() {
         ApiClient lowUser = user(ERole.ROLE_USER, low);
-        assertThat(lowUser.get("/api/recipe/" + highRecipe).status()).isEqualTo(404);
-        assertThat(lowUser.put("/api/cocktail/" + highRecipe + "/feasibility", ORDER).status()).isEqualTo(404);
-        assertThat(lowUser.put("/api/cocktail/" + highRecipe, ORDER).status()).isEqualTo(404);
-        assertThat(lowUser.put("/api/cocktail/" + highIngredient + "?isIngredient=true", ORDER).status()).isEqualTo(404);
+        assertThat(lowUser.get("/api/recipe/" + highRecipe).status()).isEqualTo(403);
+        assertThat(lowUser.put("/api/cocktail/" + highRecipe + "/feasibility", ORDER).status()).isEqualTo(403);
+        assertThat(lowUser.put("/api/cocktail/" + highRecipe, ORDER).status()).isEqualTo(403);
+        assertThat(lowUser.put("/api/cocktail/" + highIngredient + "?isIngredient=true", ORDER).status()).isEqualTo(403);
+    }
+
+    @Test
+    void groupsWithoutAvailableMembersAndTheirRecipesAreUnavailable() {
+        long lockedGroup = ingredient(Map.of("type", "group", "name", "Locked group " + suffix));
+        long lockedMember = ingredient("Locked member", lockedGroup, high);
+        long lockedGroupRecipe = recipe("Locked group", lockedGroup);
+        try {
+            ApiClient lowUser = user(ERole.ROLE_USER, low);
+            assertThat(lowUser.get("/api/ingredient/?autocomplete=Locked%20group%20" + suffix).body().valueStream().toList()).isEmpty();
+            assertThat(lowUser.get("/api/ingredient/?autocomplete=Group%20" + suffix).body().valueStream()
+                    .map(found -> found.get("id").asLong()).toList()).contains(group);
+            assertThat(recipes(lowUser)).doesNotContain(lockedGroupRecipe).contains(groupRecipe);
+            assertThat(lowUser.get("/api/recipe/" + lockedGroupRecipe).status()).isEqualTo(403);
+        } finally {
+            admin.delete("/api/recipe/" + lockedGroupRecipe);
+            admin.delete("/api/ingredient/" + lockedMember);
+            admin.delete("/api/ingredient/" + lockedGroup);
+        }
     }
 
     @Test

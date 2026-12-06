@@ -194,6 +194,7 @@ public class RecipeRepository extends JdbcDaoSupport {
     /** A recipe is available if all of its ingredients are, an ingredient group if at least one of its ingredients is. */
     public Set<Long> getIdsAvailableForRestrictionLevel(long restrictionLevelId) {
         return getJdbcTemplate().execute((ConnectionCallback<Set<Long>>) con -> {
+            // every ingredient of the recipe needs an available concrete ingredient: itself or a member of the group
             PreparedStatement pstmt = con.prepareStatement("SELECT r.id FROM recipes r WHERE NOT EXISTS (" +
                     "SELECT 1 FROM production_step_ingredients psi WHERE psi.recipe_id = r.id AND NOT EXISTS (" +
                     "SELECT 1 FROM concrete_ingredient_dependencies cid JOIN ingredients i ON i.id = cid.leaf " +

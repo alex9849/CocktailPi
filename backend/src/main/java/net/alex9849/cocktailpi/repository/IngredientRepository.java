@@ -161,7 +161,9 @@ public class IngredientRepository extends JdbcDaoSupport {
     /** Ingredient groups have no level: they are always contained. */
     public Set<Long> findIdsAvailableForRestrictionLevel(long restrictionLevelId) {
         return getJdbcTemplate().execute((ConnectionCallback<Set<Long>>) con -> {
-            PreparedStatement pstmt = con.prepareStatement("SELECT i.id FROM ingredients i " +
+            // the available concrete ingredients and every group above them: a group without an available member is unavailable
+            PreparedStatement pstmt = con.prepareStatement("SELECT DISTINCT cid.is_a AS id FROM concrete_ingredient_dependencies cid " +
+                    "JOIN ingredients i ON i.id = cid.leaf " +
                     "LEFT JOIN ingredient_restriction_level irl ON irl.id = i.restriction_level_id " +
                     "WHERE irl.position IS NULL OR irl.position >= (SELECT position FROM ingredient_restriction_level WHERE id = ?)");
             pstmt.setLong(1, restrictionLevelId);
