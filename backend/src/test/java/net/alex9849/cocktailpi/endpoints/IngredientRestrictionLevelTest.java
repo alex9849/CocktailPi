@@ -73,6 +73,36 @@ class IngredientRestrictionLevelTest {
     }
 
     @Test
+    void fullAccessUsersSeeEverything() {
+        long fullAccess = fullAccessLevel().get("id").asLong();
+        long fullAccessIngredient = ingredient("Full access", null, fullAccess);
+        long fullAccessRecipe = recipe("Full access", fullAccessIngredient);
+        try {
+            assertThat(recipes(user(ERole.ROLE_USER, fullAccess))).containsExactlyInAnyOrder(restrictedRecipe, superRecipe, groupRecipe,
+                    baseRecipe, fullAccessRecipe);
+            assertThat(recipes(user(ERole.ROLE_USER, superRestricted))).doesNotContain(fullAccessRecipe);
+        } finally {
+            admin.delete("/api/recipe/" + fullAccessRecipe);
+            admin.delete("/api/ingredient/" + fullAccessIngredient);
+        }
+    }
+
+    @Test
+    void fullAccessStaysTheLastLevelAndCannotBeChanged() {
+        List<JsonNode> levelList = admin.get("/api/ingredientrestrictionlevel/").body().valueStream().toList();
+        JsonNode fullAccess = levelList.get(levelList.size() - 1);
+        assertThat(fullAccess.get("position").asInt()).isEqualTo(Integer.MAX_VALUE);
+        assertThat(levelList.get(levelList.size() - 2).get("id").asLong()).isEqualTo(superRestricted);
+        assertThat(admin.put("/api/ingredientrestrictionlevel/" + fullAccess.get("id").asLong(),
+                Map.of("name", "Renamed " + suffix, "position", 1)).status()).isEqualTo(400);
+        assertThat(admin.delete("/api/ingredientrestrictionlevel/" + fullAccess.get("id").asLong()).status()).isEqualTo(400);
+        assertThat(admin.put("/api/ingredientrestrictionlevel/" + restricted,
+                Map.of("name", "Restricted " + suffix, "position", 99)).status()).isEqualTo(200);
+        assertThat(fullAccessLevel().get("id").asLong())
+                .isEqualTo(fullAccess.get("id").asLong());
+    }
+
+    @Test
     void adminsSeeEverything() {
         assertThat(recipes(user(ERole.ROLE_ADMIN, null))).containsExactlyInAnyOrder(restrictedRecipe, superRecipe, groupRecipe, baseRecipe);
     }
@@ -186,6 +216,11 @@ class IngredientRestrictionLevelTest {
         levels.remove(superRestricted);
         assertThat(superUser.get("/api/user/current").body().get("restrictionLevelId").isNull()).isTrue();
         assertThat(admin.get("/api/ingredient/?autocomplete=Super%20" + suffix).body().get(0).get("restrictionLevelId").isNull()).isTrue();
+    }
+
+    private JsonNode fullAccessLevel() {
+        List<JsonNode> levelList = admin.get("/api/ingredientrestrictionlevel/").body().valueStream().toList();
+        return levelList.get(levelList.size() - 1);
     }
 
     private long level(String name) {

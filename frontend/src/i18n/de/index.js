@@ -359,7 +359,7 @@ export default {
         },
         restriction_levels: {
           headline: 'Einschränkungsstufen:',
-          text: 'Einschränkungsstufen funktionieren wie Freigaben und legen fest, welche Zutaten ein Benutzer verwenden darf. Zutaten auf der Stufe "Öffentlich" sind für alle verfügbar. Eine Zutat auf einer höheren Stufe ist nur für Benutzer dieser oder einer höheren Stufe verfügbar: Eine höhere Stufe ist stärker eingeschränkt. Benutzer auf "Öffentlich" dürfen nur die öffentlichen Zutaten verwenden, Admins alles. Rezepte mit einer nicht verfügbaren Zutat werden ausgeblendet.'
+          text: 'Einschränkungsstufen funktionieren wie Freigaben und legen fest, welche Zutaten ein Benutzer verwenden darf. Zutaten auf der Stufe "Öffentlich" sind für alle verfügbar. Eine Zutat auf einer höheren Stufe ist nur für Benutzer dieser oder einer höheren Stufe verfügbar: Eine höhere Stufe ist stärker eingeschränkt. Benutzer auf "Öffentlich" dürfen nur die öffentlichen Zutaten verwenden, Benutzer auf "Vollzugriff" und Admins alles. Rezepte mit einer nicht verfügbaren Zutat werden ausgeblendet.'
         },
         close_btn_label: 'Schließen'
       },
@@ -1208,6 +1208,7 @@ export default {
       edit_headline: 'Stufe bearbeiten',
       delete_headline: '{name} löschen?',
       public: 'Öffentlich',
+      full_access: 'Vollzugriff',
       notifications: {
         level_created: 'Stufe erfolgreich erstellt',
         level_updated: 'Stufe erfolgreich aktualisiert',

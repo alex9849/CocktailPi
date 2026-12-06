@@ -349,7 +349,7 @@ export default {
         },
         restriction_levels: {
           headline: 'Niveles de restricción:',
-          text: 'Los niveles de restricción funcionan como autorizaciones y deciden qué ingredientes puede usar un usuario. Los ingredientes del nivel "Público" están disponibles para todos. Un ingrediente de un nivel superior solo está disponible para los usuarios de ese nivel o de uno superior: un nivel más alto está más restringido. Los usuarios en "Público" solo pueden usar los ingredientes públicos, los administradores todo. Las recetas con un ingrediente no disponible se ocultan.'
+          text: 'Los niveles de restricción funcionan como autorizaciones y deciden qué ingredientes puede usar un usuario. Los ingredientes del nivel "Público" están disponibles para todos. Un ingrediente de un nivel superior solo está disponible para los usuarios de ese nivel o de uno superior: un nivel más alto está más restringido. Los usuarios en "Público" solo pueden usar los ingredientes públicos, los usuarios en "Acceso total" y los administradores todo. Las recetas con un ingrediente no disponible se ocultan.'
         },
         close_btn_label: 'Cerrar'
       },
@@ -1261,6 +1261,7 @@ export default {
       edit_headline: 'Editar nivel',
       delete_headline: '¿Eliminar {name}?',
       public: 'Público',
+      full_access: 'Acceso total',
       notifications: {
         level_created: 'Nivel creado',
         level_updated: 'Nivel actualizado',

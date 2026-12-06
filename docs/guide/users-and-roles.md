@@ -40,7 +40,9 @@ ingredient editors.
 - Levels work like clearances. The first level, **Public**, is fixed: ingredients on it are available to
   everyone, users on it may only use those. New users and ingredients start there.
 - An ingredient on a higher level is only available to the users of that level or a higher one: the
-  further down a level is in the list, the more restricted it is. Admins may use everything.
+  further down a level is in the list, the more restricted it is.
+- The last level, **Full access**, is fixed as well: its users and admins may use everything, also the
+  ingredients of levels created later. Ingredients on it are only available to them.
 - Recipes with an unavailable ingredient are hidden from the user and don't count in collections. A recipe
   with an [ingredient group](./ingredients-and-recipes) is shown if one of the group's ingredients is
   available, and only those are offered and picked automatically.

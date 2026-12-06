@@ -37,7 +37,7 @@ export default {
   computed: {
     options () {
       return this.restrictionLevels
-        .map(level => ({ value: level.id, label: level.name ?? this.$t('component.ingredient_restriction_level_mgmt.public') }))
+        .map(level => ({ value: level.id, label: level.name }))
     }
   }
 }

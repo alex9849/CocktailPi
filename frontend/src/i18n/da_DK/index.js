@@ -334,7 +334,7 @@ export default {
         },
         restriction_levels: {
           headline: 'Begrænsningsniveauer:',
-          text: 'Begrænsningsniveauer fungerer som adgangsniveauer og bestemmer, hvilke ingredienser en bruger må bruge. Ingredienser på niveauet "Offentlig" er tilgængelige for alle. En ingrediens på et højere niveau er kun tilgængelig for brugere på det niveau eller et højere: et højere niveau er mere begrænset. Brugere på "Offentlig" må kun bruge de offentlige ingredienser, administratorer alt. Opskrifter med en utilgængelig ingrediens skjules.'
+          text: 'Begrænsningsniveauer fungerer som adgangsniveauer og bestemmer, hvilke ingredienser en bruger må bruge. Ingredienser på niveauet "Offentlig" er tilgængelige for alle. En ingrediens på et højere niveau er kun tilgængelig for brugere på det niveau eller et højere: et højere niveau er mere begrænset. Brugere på "Offentlig" må kun bruge de offentlige ingredienser, brugere på "Fuld adgang" og administratorer alt. Opskrifter med en utilgængelig ingrediens skjules.'
         },
         close_btn_label: 'Luk'
       },
@@ -1195,6 +1195,7 @@ export default {
       edit_headline: 'Rediger niveau',
       delete_headline: 'Slet {name}?',
       public: 'Offentlig',
+      full_access: 'Fuld adgang',
       notifications: {
         level_created: 'Niveau oprettet succesfuldt',
         level_updated: 'Niveau opdateret succesfuldt',

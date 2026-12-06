@@ -28,11 +28,11 @@
     >
       <template v-slot:body-cell-position="props">
         <q-td :props="props">
-          <q-badge color="info" :label="props.value"/>
+          <q-badge v-if="props.value !== FULL_ACCESS_POSITION" color="info" :label="props.value"/>
         </q-td>
       </template>
       <template v-slot:body-cell-actions="props">
-        <!-- the entry without a level can't be changed -->
+        <!-- Public and Full access can't be changed -->
         <q-td
           key="actions"
           :props="props"
@@ -41,7 +41,7 @@
           <div class="q-gutter-x-sm">
             <q-btn
               :icon="mdiChevronUp"
-              :disable="props.row.position <= 1"
+              :disable="props.row.fixed || props.row.position === 1"
               dense
               flat
               round
@@ -53,7 +53,7 @@
             </q-btn>
             <q-btn
               :icon="mdiChevronDown"
-              :disable="props.row.id === null || props.rowIndex === restrictionLevels.length - 1"
+              :disable="props.row.fixed || restrictionLevels[props.rowIndex + 1].fixed"
               dense
               flat
               round
@@ -66,7 +66,7 @@
             <q-btn
               :icon="mdiPencilOutline"
               :style="{backgroundColor: '#31ccec'}"
-              :disable="props.row.id === null"
+              :disable="props.row.fixed"
               dense
               rounded
               text-color="white"
@@ -79,7 +79,7 @@
             <q-btn
               :icon="mdiDelete"
               color="red"
-              :disable="props.row.id === null"
+              :disable="props.row.fixed"
               dense
               rounded
               @click="showDeleteDialog(props.row)"
@@ -143,7 +143,7 @@ import { mdiChevronDown, mdiChevronUp, mdiDelete, mdiPencilOutline } from '@mdi/
 import TopButtonArranger from '@/components/TopButtonArranger.vue'
 import CEditDialog from '@/components/CEditDialog.vue'
 import CQuestion from '@/components/CQuestion.vue'
-import IngredientRestrictionLevelService from '@/services/ingredient-restriction-level.service.js'
+import IngredientRestrictionLevelService, { FULL_ACCESS_POSITION } from '@/services/ingredient-restriction-level.service.js'
 import { mapGetters } from 'vuex'
 
 export default {
@@ -167,7 +167,7 @@ export default {
         {
           name: 'name',
           label: this.$t('component.ingredient_restriction_level_mgmt.level_table.columns.name'),
-          field: level => level.name ?? this.$t('component.ingredient_restriction_level_mgmt.public'),
+          field: 'name',
           align: 'center'
         },
         {
@@ -287,6 +287,7 @@ export default {
   },
   setup () {
     return {
+      FULL_ACCESS_POSITION,
       mdiChevronDown,
       mdiChevronUp,
       mdiDelete,

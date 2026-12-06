@@ -349,7 +349,7 @@ export default {
         },
         restriction_levels: {
           headline: 'Restriction levels:',
-          text: 'Restriction levels work like clearances and decide which ingredients a user may use. Ingredients on the level "Public" are available to everyone. An ingredient on a higher level is only available to the users of that level or a higher one: a higher level is more restricted. Users on "Public" may only use the public ingredients, admins may use everything. Recipes with an unavailable ingredient are hidden.'
+          text: 'Restriction levels work like clearances and decide which ingredients a user may use. Ingredients on the level "Public" are available to everyone. An ingredient on a higher level is only available to the users of that level or a higher one: a higher level is more restricted. Users on "Public" may only use the public ingredients, users on "Full access" and admins may use everything. Recipes with an unavailable ingredient are hidden.'
         },
         close_btn_label: 'Close'
       },
@@ -1261,6 +1261,7 @@ export default {
       edit_headline: 'Edit level',
       delete_headline: 'Delete {name}?',
       public: 'Public',
+      full_access: 'Full access',
       notifications: {
         level_created: 'Level created successfully',
         level_updated: 'Level updated successfully',

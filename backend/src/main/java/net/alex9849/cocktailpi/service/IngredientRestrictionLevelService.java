@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -33,7 +34,7 @@ public class IngredientRestrictionLevelService {
     @Autowired
     private RecipeRepository recipeRepository;
 
-    /** Starts with the users and ingredients without a level (id null, position 0). */
+    /** Starts with Public (no level: id null, position 0) and ends with Full access. */
     public List<IngredientRestrictionLevel> getAll() {
         return restrictionLevelRepository.findAll();
     }
@@ -42,12 +43,12 @@ public class IngredientRestrictionLevelService {
         return restrictionLevelRepository.findById(id).orElse(null);
     }
 
-    /** New levels are the most restricted ones. */
+    /** New levels are the most restricted ones below Full access. */
     public IngredientRestrictionLevel create(IngredientRestrictionLevel level) {
         if(restrictionLevelRepository.findByNameIgnoringCase(level.getName()).isPresent()) {
             throw new IllegalArgumentException("Restriction level already exists!");
         }
-        level.setPosition(restrictionLevelRepository.findAll().size());
+        level.setPosition(getManagedLevels().size() + 1);
         return restrictionLevelRepository.create(level);
     }
 
@@ -57,25 +58,36 @@ public class IngredientRestrictionLevelService {
         if(levelWithName.isPresent() && !Objects.equals(levelWithName.get().getId(), level.getId())) {
             throw new IllegalArgumentException("Restriction level with this name already exists!");
         }
-        List<IngredientRestrictionLevel> levels = restrictionLevelRepository.findAll();
+        List<IngredientRestrictionLevel> levels = getManagedLevels();
         if(!levels.removeIf(existing -> Objects.equals(existing.getId(), level.getId()))) {
-            throw new IllegalArgumentException("Restriction level doesn't exist!");
+            throw new IllegalArgumentException("This restriction level can't be changed!");
         }
-        levels.add(Math.max(1, Math.min(levels.size(), level.getPosition())), level);
+        levels.add(Math.max(0, Math.min(levels.size(), level.getPosition() - 1)), level);
         savePositions(levels);
         return level;
     }
 
     /** The users and ingredients of the level get no level (database: ON DELETE SET NULL). */
     public void delete(long id) {
+        IngredientRestrictionLevel level = getById(id);
+        if(level != null && level.isFixed()) {
+            throw new IllegalArgumentException("This restriction level can't be deleted!");
+        }
         restrictionLevelRepository.delete(id);
-        savePositions(restrictionLevelRepository.findAll());
+        savePositions(getManagedLevels());
     }
 
-    /** Numbers the levels in the order of the list, which starts with the entry without a level at position 0. */
+    /** @return the levels between Public and Full access, ordered by position */
+    private List<IngredientRestrictionLevel> getManagedLevels() {
+        return restrictionLevelRepository.findAll().stream()
+                .filter(level -> !level.isFixed())
+                .collect(Collectors.toList());
+    }
+
+    /** Numbers the managed levels in the order of the list, starting with 1. */
     private void savePositions(List<IngredientRestrictionLevel> levels) {
-        for (int i = 1; i < levels.size(); i++) {
-            levels.get(i).setPosition(i);
+        for (int i = 0; i < levels.size(); i++) {
+            levels.get(i).setPosition(i + 1);
             restrictionLevelRepository.update(levels.get(i));
         }
     }

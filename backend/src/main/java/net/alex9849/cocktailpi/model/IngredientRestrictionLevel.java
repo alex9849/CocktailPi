@@ -5,9 +5,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 /**
- * Users without a level may use every ingredient, ingredients without a level are available to everyone.
- * The further down a level is (the higher its position), the fewer ingredients its users may use:
- * an ingredient is available to the users of its level and of the levels above it.
+ * Levels work like clearances: users may use the ingredients up to their level's position.
+ * Public (no level, position 0) and Full access (the highest position) are fixed, the levels in between are managed.
  */
 @Setter
 @Getter
@@ -19,4 +18,11 @@ public class IngredientRestrictionLevel {
     private int position;
     private int nrUsers;
     private int nrIngredients;
+
+    public static final int FULL_ACCESS_POSITION = Integer.MAX_VALUE;
+
+    /** Public and Full access can't be renamed, moved or deleted. */
+    public boolean isFixed() {
+        return id == null || position == FULL_ACCESS_POSITION;
+    }
 }
