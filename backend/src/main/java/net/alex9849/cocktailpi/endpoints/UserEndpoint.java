@@ -85,6 +85,7 @@ public class UserEndpoint {
         } else {
             updateUser.setAuthority(beforeUpdate.getAuthority());
             updateUser.setAccountNonLocked(beforeUpdate.isAccountNonLocked());
+            updateUser.setRestrictionLevelId(beforeUpdate.getRestrictionLevelId());
         }
         //If user wants to update his password update it. Otherwise fill in the old encrypted password
         if(!updateUserRequest.isUpdatePassword()) {

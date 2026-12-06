@@ -138,6 +138,7 @@ export default {
         this.resetCache()
         this.setApplicableRoute({
           name: this.$route.name,
+          params: this.$route.params,
           query: this.$route.query
         })
         this.$refs.infiniteScroll.reset()

@@ -348,7 +348,14 @@ export default {
             'o \'Whisky\'. Pero ten en cuenta que \'Whisky 08/15\' no puede sustituir a ingredientes en recetas que ' +
             'piden expresamente \'Scotch\' u otros ingredientes distintos. '
         },
+        restriction_levels: {
+          headline: 'Niveles de restricción:',
+          text: 'Los niveles de restricción funcionan como autorizaciones y deciden qué ingredientes puede usar un usuario. Los ingredientes del nivel "Público" están disponibles para todos. Un ingrediente de un nivel superior solo está disponible para los usuarios de ese nivel o de uno superior: un nivel más alto está más restringido. Los usuarios en "Público" solo pueden usar los ingredientes públicos, los usuarios en "Acceso total" y los administradores todo. Las recetas con un ingrediente no disponible se ocultan.'
+        },
         close_btn_label: 'Cerrar'
+      },
+      restriction_levels: {
+        headline: 'Niveles de restricción'
       },
       ingredient_groups: {
         headline: 'Grupos de ingredientes',
@@ -697,7 +704,8 @@ export default {
           username: 'Usuario',
           password: 'Contraseña',
           role: 'Rol',
-          locked: 'Bloqueado'
+          locked: 'Bloqueado',
+          restriction_level: 'Nivel de restricción'
         },
         default_user: {
           checkbox_local: 'Autologin (local)',
@@ -1189,6 +1197,34 @@ export default {
         group_updated: 'Grupo actualizado'
       }
     },
+    ingredient_restriction_level_mgmt: {
+      create_btn_label: 'Crear nivel',
+      refresh_btn_label: 'Actualizar',
+      level_table: {
+        columns: {
+          level: 'Nivel',
+          name: 'Nombre',
+          users: 'Usuarios',
+          ingredients: 'Ingredientes',
+          actions: 'Acciones'
+        },
+        move_up_btn_tooltip: 'Subir',
+        move_down_btn_tooltip: 'Bajar',
+        edit_btn_tooltip: 'Editar',
+        delete_btn_tooltip: 'Eliminar',
+        higher_is_more_restricted: 'Un nivel más alto está más restringido. Los usuarios pueden usar los ingredientes hasta su nivel.'
+      },
+      create_headline: 'Crear nivel',
+      edit_headline: 'Editar nivel',
+      delete_headline: '¿Eliminar {name}?',
+      public: 'Público',
+      full_access: 'Acceso total',
+      notifications: {
+        level_created: 'Nivel creado',
+        level_updated: 'Nivel actualizado',
+        level_deleted: 'Nivel eliminado'
+      }
+    },
     ingredient_mgmt: {
       create_btn_label: 'Añadir ingrediente',
       refresh_btn_label: 'Actualizar',
@@ -1227,6 +1263,7 @@ export default {
       }
     },
     ingredient_form: {
+      restriction_level: 'Nivel de restricción',
       name: 'Nombre',
       alc_content: 'Graduación',
       tab_automated: 'Automático',

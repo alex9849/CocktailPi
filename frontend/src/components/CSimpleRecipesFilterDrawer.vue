@@ -170,15 +170,17 @@
         @click="leftDrawerOpen = true"
         color="sv-btn-primary"
         text-color="sv-btn-primary"
-        :label="$t('component.simple_recipes_filter_drawer.open_btn_label')"
-        icon="chevron_right"
-      />
+        :aria-label="$t('component.simple_recipes_filter_drawer.open_btn_label')"
+        :icon="mdiFilterVariant"
+      >
+        <span class="gt-xs">{{ $t('component.simple_recipes_filter_drawer.open_btn_label') }}</span>
+      </q-btn>
     </transition>
   </div>
 </template>
 
 <script>
-import { mdiMagnify } from '@mdi/js'
+import { mdiFilterVariant, mdiMagnify } from '@mdi/js'
 import { recipeOrderOptions } from '@/mixins/constants.js'
 import CIngredientSelector from '@/components/CIngredientSelector.vue'
 import { mapGetters } from 'vuex'
@@ -196,6 +198,7 @@ export default {
   emits: ['clickSearch', 'update:filter'],
   setup () {
     return {
+      mdiFilterVariant,
       mdiMagnify
     }
   },

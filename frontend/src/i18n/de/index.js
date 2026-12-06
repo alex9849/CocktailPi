@@ -360,7 +360,14 @@ export default {
           headline: 'Zutatengruppen:',
           text: "Zutatengruppen sind abstrakte Gruppen, die aus mehreren Zutaten oder anderen Zutatengruppen bestehen können. Rezepte können Zutatengruppen enthalten. Bevor ein solches Rezept bestellt werden kann, muss der Benutzer diese Zutatengruppe durch eine konkrete Zutat ersetzen, die zu dieser Gruppe gehört. Die Software erledigt dies automatisch für den Benutzer, wenn eine solche Zutat einer Pumpe zugeordnet wurde oder als 'Bar'-Zutat markiert ist. Zutaten auf Pumpen haben Vorrang.\n\nBeispiel: Sie haben eine spezifische Zutat namens 'Whisky 08/15'. Dieser Whisky ist in der Zutatengruppe 'Bourbon' kategorisiert. Die Gruppe 'Bourbon' wiederum fällt unter die allgemeinere Kategorie 'Whisky'. Es gibt eine zusätzliche Kindzutatengruppe, die mit 'Whisky' verbunden ist, bekannt als 'Scotch'.\n\nSie haben 'Whisky 08/15' in Ihrem Bar-Inventar. Aufgrund der hierarchischen Struktur erkennt CocktailPi nun, dass 'Whisky 08/15' nicht nur in Rezepten verwendet werden kann, die diese spezielle Zutat erfordern, sondern auch in verschiedenen Rezepten, die nach einen beliebigen 'Bourbon' oder 'Whisky' verlangen. Es ist jedoch wichtig zu beachten, dass 'Whisky 08/15' nicht als Ersatz für Rezepte dienen kann, die explizit 'Scotch' oder andere spezifische Zutaten beinhalten."
         },
+        restriction_levels: {
+          headline: 'Einschränkungsstufen:',
+          text: 'Einschränkungsstufen funktionieren wie Freigaben und legen fest, welche Zutaten ein Benutzer verwenden darf. Zutaten auf der Stufe "Öffentlich" sind für alle verfügbar. Eine Zutat auf einer höheren Stufe ist nur für Benutzer dieser oder einer höheren Stufe verfügbar: Eine höhere Stufe ist stärker eingeschränkt. Benutzer auf "Öffentlich" dürfen nur die öffentlichen Zutaten verwenden, Benutzer auf "Vollzugriff" und Admins alles. Rezepte mit einer nicht verfügbaren Zutat werden ausgeblendet.'
+        },
         close_btn_label: 'Schließen'
+      },
+      restriction_levels: {
+        headline: 'Einschränkungsstufen'
       },
       ingredient_groups: {
         headline: 'Zutatengruppen',
@@ -701,7 +708,8 @@ export default {
           username: 'Benutzername',
           password: 'Passwort',
           role: 'Rolle',
-          locked: 'Gesperrt'
+          locked: 'Gesperrt',
+          restriction_level: 'Einschränkungsstufe'
         },
         default_user: {
           checkbox_local: 'Autologin (lokal)',
@@ -1136,6 +1144,34 @@ export default {
         group_updated: 'Gruppe erfolgreich aktualisiert'
       }
     },
+    ingredient_restriction_level_mgmt: {
+      create_btn_label: 'Stufe erstellen',
+      refresh_btn_label: 'Aktualisieren',
+      level_table: {
+        columns: {
+          level: 'Stufe',
+          name: 'Name',
+          users: 'Benutzer',
+          ingredients: 'Zutaten',
+          actions: 'Aktionen'
+        },
+        move_up_btn_tooltip: 'Nach oben',
+        move_down_btn_tooltip: 'Nach unten',
+        edit_btn_tooltip: 'Bearbeiten',
+        delete_btn_tooltip: 'Löschen',
+        higher_is_more_restricted: 'Eine höhere Stufe ist stärker eingeschränkt. Benutzer dürfen Zutaten bis zu ihrer Stufe verwenden.'
+      },
+      create_headline: 'Stufe erstellen',
+      edit_headline: 'Stufe bearbeiten',
+      delete_headline: '{name} löschen?',
+      public: 'Öffentlich',
+      full_access: 'Vollzugriff',
+      notifications: {
+        level_created: 'Stufe erfolgreich erstellt',
+        level_updated: 'Stufe erfolgreich aktualisiert',
+        level_deleted: 'Stufe erfolgreich gelöscht'
+      }
+    },
     ingredient_mgmt: {
       create_btn_label: 'Zutat hinzufügen',
       refresh_btn_label: 'Aktualisieren',
@@ -1174,6 +1210,7 @@ export default {
       }
     },
     ingredient_form: {
+      restriction_level: 'Einschränkungsstufe',
       name: 'Name',
       alc_content: 'Alkoholgehalt',
       tab_automated: 'Automatisch',

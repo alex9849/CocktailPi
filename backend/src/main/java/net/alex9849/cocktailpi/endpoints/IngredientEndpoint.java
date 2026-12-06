@@ -48,6 +48,7 @@ public class IngredientEndpoint {
         skipAutoMinAutocompleteCheck |= inBarOrOnPump;
         skipAutoMinAutocompleteCheck |= inBar;
         skipAutoMinAutocompleteCheck |= onPump;
+        skipAutoMinAutocompleteCheck |= groupChildrenGroupId != null;
 
         if(!skipAutoMinAutocompleteCheck) {
             if(autocomplete == null){

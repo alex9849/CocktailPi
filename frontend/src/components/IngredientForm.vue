@@ -30,6 +30,14 @@
               ]"
       @update:model-value="e => setValue('alcoholContent', e)"
     />
+    <c-ingredient-restriction-level-select
+      :dark="color.cardBodyDark"
+      :label="$t('component.ingredient_form.restriction_level')"
+      :disable="disable"
+      hide-bottom-space
+      :model-value="modelValue.restrictionLevelId"
+      @update:model-value="e => setValue('restrictionLevelId', e)"
+    />
     <div class="row"
          :style="{borderColor: 'grey'}"
          :class="{'rounded-borders q-card--bordered q-card--flat no-shadow q-pa-xs': modelValue.hasImage && !newImage && !removeImage}"
@@ -215,11 +223,12 @@ import { mdiCogs, mdiHandPointingRight, mdiInformation } from '@mdi/js'
 import { maxLength, maxValue, minValue, required, requiredIf } from '@vuelidate/validators'
 import useVuelidate from '@vuelidate/core'
 import CIngredientSelector from '@/components/CIngredientSelector.vue'
+import CIngredientRestrictionLevelSelect from '@/components/CIngredientRestrictionLevelSelect.vue'
 import { mapGetters } from 'vuex'
 
 export default {
   name: 'IngredientForm',
-  components: { CIngredientSelector },
+  components: { CIngredientSelector, CIngredientRestrictionLevelSelect },
   props: {
     modelValue: {
       type: Object,
@@ -308,6 +317,7 @@ export default {
         bottlePrice: {
           minValue: minValue(0)
         },
+        restrictionLevelId: {},
         unit: {
           required: requiredIf(() => this.modelValue.type === 'manual')
         }

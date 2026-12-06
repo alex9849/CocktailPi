@@ -21,6 +21,7 @@ import net.alex9849.cocktailpi.repository.*;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,6 +57,9 @@ public class RecipeService {
     GlassService glassService;
 
     @Autowired
+    IngredientRestrictionLevelService restrictionLevelService;
+
+    @Autowired
     EventModeService eventModeService;
 
 
@@ -78,6 +82,10 @@ public class RecipeService {
         Set<Long> visibleIds = eventModeService.getVisibleRecipeIds();
         if(visibleIds != null) {
             idsToFindSetList.add(visibleIds);
+        }
+        Set<Long> availableIds = restrictionLevelService.getAvailableRecipeIds();
+        if(availableIds != null) {
+            idsToFindSetList.add(availableIds);
         }
 
         if(inCategory != null) {
@@ -144,6 +152,9 @@ public class RecipeService {
         if(ingredient == null || eventModeService.isRestricted()) {
             return null;
         }
+        if(!restrictionLevelService.isAvailable(ingredient)) {
+            throw new AccessDeniedException("The ingredient isn't available for your restriction level!");
+        }
         return genIngredientRecipe(ingredient);
     }
 
@@ -181,13 +192,21 @@ public class RecipeService {
         return recipe;
     }
 
-    /** @return null also if the recipe is locked by the event mode */
+    /**
+     * @return null also if the recipe is locked by the event mode
+     * @throws AccessDeniedException if the recipe contains an ingredient that the restriction level of the user doesn't allow
+     */
     public Recipe getById(long id) {
         Set<Long> visibleIds = eventModeService.getVisibleRecipeIds();
         if(visibleIds != null && !visibleIds.contains(id)) {
             return null;
         }
-        return recipeRepository.findById(id).orElse(null);
+        Recipe recipe = recipeRepository.findById(id).orElse(null);
+        Set<Long> availableIds = restrictionLevelService.getAvailableRecipeIds();
+        if(recipe != null && availableIds != null && !availableIds.contains(id)) {
+            throw new AccessDeniedException("The recipe contains an ingredient that isn't available for your restriction level!");
+        }
+        return recipe;
     }
 
     public List<Recipe> getByIds(Long... ids) {

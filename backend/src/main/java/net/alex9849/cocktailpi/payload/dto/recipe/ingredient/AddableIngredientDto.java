@@ -13,13 +13,15 @@ public abstract class AddableIngredientDto {
     private interface AlcoholContent { @Min(0) @Max(100) int getAlcoholContent(); }
     private interface HasImage { boolean isHasImage(); }
     private interface BottlePrice { @Min(0) Double getBottlePrice(); }
+    private interface RestrictionLevelId { Long getRestrictionLevelId(); }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     public static class Request {
         @Getter @Setter @EqualsAndHashCode(callSuper = true)
-        public abstract static class Create extends IngredientDto.Request.Create implements AlcoholContent, BottlePrice {
+        public abstract static class Create extends IngredientDto.Request.Create implements AlcoholContent, BottlePrice, RestrictionLevelId {
             int alcoholContent;
             Double bottlePrice;
+            Long restrictionLevelId;
 
             protected Create() {}
 
@@ -47,11 +49,12 @@ public abstract class AddableIngredientDto {
     public static class Response {
 
         @Getter @Setter @EqualsAndHashCode(callSuper = true)
-        public abstract static class Detailed extends IngredientDto.Response.Detailed implements AlcoholContent, HasImage, BottlePrice {
+        public abstract static class Detailed extends IngredientDto.Response.Detailed implements AlcoholContent, HasImage, BottlePrice, RestrictionLevelId {
             int alcoholContent;
             boolean inBar;
             boolean hasImage;
             Double bottlePrice;
+            Long restrictionLevelId;
 
             protected Detailed() {}
 

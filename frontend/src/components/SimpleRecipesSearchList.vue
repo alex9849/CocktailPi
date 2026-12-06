@@ -1,109 +1,123 @@
 <template>
   <c-simple-recipes-filter-drawer
     v-model:filter="filter"
-    @clickSearch="updateRecipes"
+    @clickSearch="onClickSearch"
   />
-  <div
-    v-touch-swipe.horizontal="handlePageSwipe"
-    class="row q-col-gutter-lg"
+  <q-infinite-scroll
+    @load="onLoad"
+    :offset="2000"
+    ref="infiniteScroll"
+    :disable="disableLoading"
   >
-    <q-pagination
-      v-if="pagination.totalPages > 1"
-      class="col-12 flex justify-center"
-      :model-value="pagination.page"
-      @update:model-value="onPageClick($event)"
-      :max="pagination.totalPages"
-      :max-pages="9"
-      :active-color="paginationColors.active"
-      :text-color="paginationColors.text"
-      :active-text-color="paginationColors.activeText"
-      :boundary-numbers="true"
-      size="17px"
-      outline
-      direction-links
-    />
-    <c-simple-recipe-list
-      class="col-12"
-      :recipes="recipes"
-    />
-    <q-pagination
-      v-if="pagination.totalPages > 1 && !loading"
-      class="col-12 flex justify-center"
-      :model-value="pagination.page"
-      @update:model-value="onPageClick($event)"
-      :max="pagination.totalPages"
-      :max-pages="9"
-      :active-color="paginationColors.active"
-      :text-color="paginationColors.text"
-      :active-text-color="paginationColors.activeText"
-      :boundary-numbers="true"
-      size="17px"
-      outline
-      direction-links
-    />
-  </div>
-  <q-inner-loading
-    dark class="text-white"
-    style="position: fixed"
-    size="80px"
-    :showing="loading"
-  />
+    <c-simple-recipe-list :recipes="recipes" />
+    <template v-slot:loading>
+      <div class="row justify-center q-my-md">
+        <q-spinner size="50px" />
+      </div>
+    </template>
+  </q-infinite-scroll>
 </template>
 
 <script>
 import CSimpleRecipeList from '@/components/CSimpleRecipeList.vue'
 import CSimpleRecipesFilterDrawer from '@/components/CSimpleRecipesFilterDrawer.vue'
-import { recipeSearchListLogic } from '@/mixins/recipeSearchListLogic.js'
-import { mapGetters } from 'vuex'
+import JsUtils from '@/services/JsUtils.js'
+import { mapActions, mapGetters, mapMutations } from 'vuex'
 
+// the cached infinite list of CRecipeSearchList, with the filter in the route
 export default {
   name: 'SimpleRecipesSearchList',
   components: { CSimpleRecipesFilterDrawer, CSimpleRecipeList },
-  mixins: [recipeSearchListLogic],
+  props: {
+    collectionId: Number
+  },
   emits: ['empty'],
+  data () {
+    return {
+      disableLoading: true,
+      filter: this.routeFilter()
+    }
+  },
+  mounted () {
+    this.disableLoading = false
+    this.updateRoute()
+  },
+  beforeUnmount () {
+    this.setScrollPosition(window.scrollY)
+    this.$refs.infiniteScroll.stop()
+  },
   methods: {
-    handlePageSwipe ({ evt, ...newInfo }) {
-      if (newInfo.direction === 'left' && this.pagination.page !== this.pagination.totalPages) {
-        this.onPageClick(this.pagination.page + 1)
-      } else if (newInfo.direction === 'right' && this.pagination.page !== 1) {
-        this.onPageClick(this.pagination.page - 1)
+    ...mapMutations('recipes', ['setScrollPosition', 'setApplicableRoute', 'reset']),
+    ...mapActions('recipes', ['fetchRecipes']),
+    routeFilter () {
+      const query = this.$route.query
+      const filter = {
+        query: query.query || '',
+        fabricable: query.fabricable || '',
+        containsIngredients: [query.containsIngredients || []].flat(),
+        orderBy: query.orderBy
       }
+      const defaultFilter = this.$store.getters['common/getDefaultFilter']
+      if (defaultFilter.enable && !Object.keys(query).length) {
+        filter.fabricable = defaultFilter.filter.fabricable
+      }
+      return filter
+    },
+    loadCache () {
+      if (this.isCachedRoute(this.$route)) {
+        // delay by 2 ticks, because the router's scroll behaviour otherwise overwrites it
+        this.$nextTick(() => {
+          this.$nextTick(() => window.scrollTo({ top: this.scrollPosition, behavior: 'instant' }))
+        })
+        this.$refs.infiniteScroll.setIndex(this.pagination.page)
+      } else {
+        this.reset()
+        this.setApplicableRoute(this.$route)
+        this.$refs.infiniteScroll.reset()
+      }
+      this.$refs.infiniteScroll.resume()
+      this.$refs.infiniteScroll.poll()
+    },
+    onLoad (index, done) {
+      if (this.pagination.totalPages < index) {
+        done(true)
+        return
+      }
+      // the applied filter, not the one that is just being edited in the drawer
+      const filter = this.routeFilter()
+      this.fetchRecipes({
+        page: index,
+        filter,
+        collectionId: this.collectionId,
+        orderBy: filter.orderBy,
+        route: this.$route
+      }).then(() => done())
+    },
+    onClickSearch () {
+      window.scrollTo({ top: 0 })
+      this.reset()
+      this.updateRoute()
+    },
+    updateRoute () {
+      const query = JsUtils.cleanObject({ ...this.filter })
+      this.$router.replace({ name: this.$route.name, query })
+        .then(this.loadCache)
     }
   },
   watch: {
-    recipes (newVal) {
-      if (this.loading) {
-        return
-      }
-      if (newVal.length === 0) {
-        this.$emit('empty', true)
-      } else {
-        this.$emit('empty', false)
-      }
+    // the backend reports no page at all for an empty result
+    'pagination.totalPages': {
+      handler (value) {
+        this.$emit('empty', value === 0)
+      },
+      immediate: true
     }
   },
   computed: {
+    ...mapGetters('recipes', ['pagination', 'scrollPosition', 'isCachedRoute']),
     ...mapGetters({
-      color: 'appearance/getSvColors'
-    }),
-    paginationColors () {
-      if (this.color.backgroundDark) {
-        return {
-          active: 'yellow',
-          text: 'yellow',
-          activeText: 'black'
-        }
-      } else {
-        return {
-          active: 'deep-orange-9',
-          text: 'deep-orange-9',
-          activeText: 'white'
-        }
-      }
-    }
+      recipes: 'recipes/cachedRecipes'
+    })
   }
 }
 </script>
-
-<style scoped>
-</style>

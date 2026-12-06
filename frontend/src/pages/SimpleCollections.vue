@@ -2,7 +2,7 @@
   <q-page padding class="page-content column flex">
     <h4 class="text-center">{{ $t('page.simple_collections.headline') }}</h4>
     <div class="row q-col-gutter-md justify-evenly">
-      <q-inner-loading size="80px" :showing="isLoading" dark class="text-white"/>
+      <q-inner-loading size="80px" :showing="isLoading"/>
       <div class="col-12 col-sm-6 col-lg-4"
            v-for="collection in collections"
            :key="collection.id"
@@ -21,10 +21,10 @@
          v-if="collections.length === 0 && !isLoading"
     >
       <div
-        class="col-12 text-h5 text-white"
+        class="col-12 text-h5"
       >
         <div class="row items-center justify-center">
-          <q-icon :name="mdiAlert" color="white" size="lg"/>
+          <q-icon :name="mdiAlert" size="lg"/>
           <p>
             {{ $t('page.simple_collections.no_collections_msg') }}
           </p>

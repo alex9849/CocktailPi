@@ -62,12 +62,27 @@ test('simple view: recipe tiles render and a cocktail can be ordered and cancell
     await page.goto('/simple/recipe')
     await expect(page.getByRole('heading', { name: 'Recipes' })).toBeVisible()
     await expect(page.getByRole('main').getByText('20th Century', { exact: true })).toBeVisible()
-    await expect(page.getByRole('navigation', { name: 'Pagination' }).first()).toBeVisible()
+    // scrolling down loads more tiles
+    const tiles = page.getByRole('main').locator('.q-card')
+    const loaded = await tiles.count()
+    await page.mouse.wheel(0, 100_000)
+    await expect.poll(() => tiles.count()).toBeGreaterThan(loaded)
+    const listed = await tiles.count()
+    const scrolled = await page.evaluate(() => window.scrollY)
 
-    // navigate collections -> collection -> recipe tile
-    await page.goto('/simple/collection')
+    // back from another page, the list and the scroll position are still there
+    await page.locator('.q-footer').getByRole('link', { name: 'Ingredients' }).click()
+    await expect(page).toHaveURL(/\/simple\/recipe\/ingredients$/)
+    await page.locator('.q-footer').getByRole('link', { name: 'Recipes' }).click()
+    await expect.poll(() => tiles.count()).toBeGreaterThanOrEqual(listed)
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrolled - 50)
+
+    // a collection does not show the cached recipes, and the Collections button stays active inside it
+    await page.locator('.q-footer').getByRole('link', { name: 'Collections' }).click()
     await page.getByRole('main').getByText(collectionName).click()
     await expect(page.getByRole('heading', { name: `Collection: ${collectionName}` })).toBeVisible()
+    await expect(page.locator('.q-footer').getByRole('link', { name: 'Collections' })).toHaveClass(/bg-sv-navigation-active/)
+    await expect(tiles).toHaveCount(1)
     await page.getByRole('main').getByText(setup.recipeName).click()
 
     const dialog = orderDialog(page)

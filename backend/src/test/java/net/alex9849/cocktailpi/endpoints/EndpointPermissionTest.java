@@ -64,6 +64,10 @@ class EndpointPermissionTest {
             entry("POST /api/category/", ADMIN),
             entry("PUT /api/category/{id}", ADMIN),
             entry("DELETE /api/category/{id}", ADMIN),
+            entry("GET /api/ingredientrestrictionlevel/", ADMIN),
+            entry("POST /api/ingredientrestrictionlevel/", ADMIN),
+            entry("PUT /api/ingredientrestrictionlevel/{id}", ADMIN),
+            entry("DELETE /api/ingredientrestrictionlevel/{id}", ADMIN),
 
             entry("PUT /api/cocktail/{recipeId}", USER),
             entry("PUT /api/cocktail/{recipeId}/feasibility", USER),

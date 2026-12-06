@@ -4,6 +4,7 @@ import net.alex9849.cocktailpi.model.Collection;
 import net.alex9849.cocktailpi.model.recipe.Recipe;
 import net.alex9849.cocktailpi.payload.dto.collection.CollectionDto;
 import net.alex9849.cocktailpi.repository.CollectionRepository;
+import net.alex9849.cocktailpi.repository.RecipeRepository;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,12 @@ public class CollectionService {
 
     @Autowired
     private EventModeService eventModeService;
+
+    @Autowired
+    private IngredientRestrictionLevelService restrictionLevelService;
+
+    @Autowired
+    private RecipeRepository recipeRepository;
 
     public Collection createCollection(Collection collection) {
         Set<Long> idsWithName = collectionRepository.findIdsByName(collection.getName());
@@ -81,7 +88,7 @@ public class CollectionService {
     }
 
     public Collection getCollectionById(long id) {
-        List<Collection> collections = collectionRepository.findByIds(id);
+        List<Collection> collections = countAvailableRecipes(collectionRepository.findByIds(id));
         if(collections.isEmpty()) {
             return null;
         }
@@ -93,7 +100,7 @@ public class CollectionService {
         if(ids.isEmpty()) {
             return new ArrayList<>();
         }
-        return collectionRepository.findByIds(ids.toArray(new Long[1]));
+        return countAvailableRecipes(collectionRepository.findByIds(ids.toArray(new Long[1])));
     }
 
     public List<Collection> getCollectionsContainingRecipe(long recipeId) {
@@ -101,7 +108,7 @@ public class CollectionService {
         if(ids.isEmpty()) {
             return new ArrayList<>();
         }
-        return collectionRepository.findByIds(ids.toArray(new Long[0]));
+        return countAvailableRecipes(collectionRepository.findByIds(ids.toArray(new Long[0])));
     }
 
     public Collection fromDto(CollectionDto.Request.Create collectionDto, long ownerId) {
@@ -123,7 +130,21 @@ public class CollectionService {
         if(ids.isEmpty()) {
             return new ArrayList<>();
         }
-        return collectionRepository.findByIds(ids.toArray(new Long[1]));    }
+        return countAvailableRecipes(collectionRepository.findByIds(ids.toArray(new Long[1])));
+    }
+
+    /** The size of a collection only counts the recipes the user of the current request may see. */
+    private List<Collection> countAvailableRecipes(List<Collection> collections) {
+        Set<Long> availableIds = restrictionLevelService.getAvailableRecipeIds();
+        if(availableIds != null) {
+            for(Collection collection : collections) {
+                Set<Long> recipeIds = recipeRepository.findIdsInCollection(collection.getId());
+                recipeIds.retainAll(availableIds);
+                collection.setSize(recipeIds.size());
+            }
+        }
+        return collections;
+    }
 
     public List<Collection> getCollectionsByName(String name) {
         Set<Long> collectionsWithName = collectionRepository.findIdsByName(name);
