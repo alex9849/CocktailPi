@@ -150,24 +150,25 @@ const routes = [
             meta: { reqLevel: Role.ADMIN }
           }, {
             path: 'admin/pump',
-            component: () => import('@/pages/PumpManagement.vue'),
-            name: 'pumpmanagement',
-            meta: { reqLevel: Role.ADMIN }
-          }, {
-            path: 'admin/pump/settings/reversepumping',
-            component: () => import('@/pages/ReversePumpSettings.vue'),
-            name: 'reversepumpsettings',
-            meta: { reqLevel: Role.ADMIN }
-          }, {
-            path: 'admin/pump/settings/loadcell',
-            component: () => import('@/pages/LoadCellSettings.vue'),
-            name: 'loadcellsettings',
-            meta: { reqLevel: Role.ADMIN }
-          }, {
-            path: 'admin/pump/settings/powerlimit',
-            component: () => import('@/pages/PowerLimitSettings.vue'),
-            name: 'powerlimitsettings',
-            meta: { reqLevel: Role.ADMIN }
+            component: () => import('@/pages/PumpLayout.vue'),
+            meta: { reqLevel: Role.ADMIN },
+            children: [{
+              path: '',
+              component: () => import('@/pages/PumpManagement.vue'),
+              name: 'pumpmanagement'
+            }, {
+              path: 'settings/reversepumping',
+              component: () => import('@/pages/ReversePumpSettings.vue'),
+              name: 'reversepumpsettings'
+            }, {
+              path: 'settings/loadcell',
+              component: () => import('@/pages/LoadCellSettings.vue'),
+              name: 'loadcellsettings'
+            }, {
+              path: 'settings/powerlimit',
+              component: () => import('@/pages/PowerLimitSettings.vue'),
+              name: 'powerlimitsettings'
+            }]
           }, {
             path: 'admin/pump/:pumpId/edit',
             component: () => import('@/pages/SetupPump.vue'),
@@ -180,19 +181,24 @@ const routes = [
             meta: { reqLevel: Role.ADMIN }
           }, {
             path: 'admin/event',
-            component: () => import('@/pages/EventManagement.vue'),
-            name: 'eventmanagement',
-            meta: { reqLevel: Role.SUPER_ADMIN }
+            redirect: { name: 'eventmanagement' }
           }, {
             path: 'admin/gpio',
-            component: () => import('@/pages/GpioManagement.vue'),
-            name: 'gpiomanagement',
-            meta: { reqLevel: Role.SUPER_ADMIN }
-          }, {
-            path: 'admin/gpio/i2c',
-            component: () => import('@/pages/I2CManagement.vue'),
-            name: 'i2cmanagement',
-            meta: { reqLevel: Role.SUPER_ADMIN }
+            component: () => import('@/pages/GpioLayout.vue'),
+            meta: { reqLevel: Role.SUPER_ADMIN },
+            children: [{
+              path: '',
+              component: () => import('@/pages/GpioManagement.vue'),
+              name: 'gpiomanagement'
+            }, {
+              path: 'i2c',
+              component: () => import('@/pages/I2CManagement.vue'),
+              name: 'i2cmanagement'
+            }, {
+              path: 'actions',
+              component: () => import('@/pages/EventManagement.vue'),
+              name: 'eventmanagement'
+            }]
           }, {
             path: 'admin/gpio/expander/new',
             component: () => import('@/pages/GpioExpanderEdit.vue'),
@@ -219,41 +225,47 @@ const routes = [
                 component: () => import('@/pages/system/Network.vue'),
                 name: 'systemnetwork'
               }, {
-                path: 'recipes',
-                component: () => import('@/pages/system/Recipes.vue'),
-                name: 'systemrecipes'
-              }, {
                 path: 'appearance',
                 component: () => import('@/components/CSettingsAppearance.vue'),
                 name: 'systemappearance'
+              }, {
+                path: 'event-mode',
+                component: () => import('@/pages/system/EventMode.vue'),
+                name: 'systemeventmode'
+              }, {
+                path: 'transfer',
+                component: () => import('@/pages/ImportExport.vue'),
+                name: 'importexport',
+                redirect: { name: 'export' },
+                children: [
+                  {
+                    path: 'import',
+                    component: () => import('@/pages/transfer/Import.vue'),
+                    name: 'import'
+                  }, {
+                    path: 'export',
+                    component: () => import('@/pages/transfer/Export.vue'),
+                    name: 'export'
+                  }, {
+                    path: 'backup',
+                    component: () => import('@/pages/transfer/Backup.vue'),
+                    name: 'backup',
+                    meta: { reqLevel: Role.SUPER_ADMIN }
+                  }
+                ]
               }
             ]
+          }, {
+            path: 'admin/system/recipes',
+            redirect: { name: 'systemeventmode' }
+          }, {
+            path: 'admin/transfer/:page?',
+            redirect: to => ({ path: '/admin/system/transfer/' + (to.params.page ?? '') })
           }, {
             path: 'admin/glass',
             component: () => import('@/pages/GlassManagement.vue'),
             name: 'glassmanagement',
             meta: { reqLevel: Role.ADMIN }
-          }, {
-            path: 'admin/transfer',
-            component: () => import('@/pages/ImportExport.vue'),
-            name: 'importexport',
-            meta: { reqLevel: Role.ADMIN },
-            children: [
-              {
-                path: 'import',
-                component: () => import('@/pages/transfer/Import.vue'),
-                name: 'import'
-              }, {
-                path: 'export',
-                component: () => import('@/pages/transfer/Export.vue'),
-                name: 'export'
-              }, {
-                path: 'backup',
-                component: () => import('@/pages/transfer/Backup.vue'),
-                name: 'backup',
-                meta: { reqLevel: Role.SUPER_ADMIN }
-              }
-            ]
           }
           ]
         }, {

@@ -1,6 +1,5 @@
 <template>
-  <q-page class="page-content q-gutter-y-lg" padding>
-    <h5>{{ $t('page.power_limit_mgmt.headline') }}</h5>
+  <div class="q-gutter-y-lg">
     <q-card
       :dark="color.cardBodyDark"
       class="q-pa-md bg-card-body text-card-body"
@@ -71,7 +70,7 @@
         </div>
       </q-form>
     </q-card>
-  </q-page>
+  </div>
 </template>
 
 <script>

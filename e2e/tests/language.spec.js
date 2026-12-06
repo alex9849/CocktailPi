@@ -12,22 +12,22 @@ test('switch the UI language to German and back', async ({ page, api }) => {
 
     // German labels everywhere: notification, page heading, sidebar
     await expect(notification(page, 'Einstellungen aktualisiert!').or(notification(page, 'Settings updated!'))).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'System-Verwaltung' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Einstellungen' })).toBeVisible()
     const sidebar = page.getByRole('complementary')
     await expect(sidebar.getByRole('link', { name: 'Meine Rezepte' })).toBeVisible()
-    await expect(sidebar.getByRole('button', { name: /VERWALTUNG/ })).toBeVisible()
+    await expect(sidebar.getByRole('button', { name: /Bibliothek/ })).toBeVisible()
     expect((await api.get('/api/system/settings/appearance')).body.language.name).toBe('de')
 
     // ...and it survives a reload
     await page.reload()
-    await expect(page.getByRole('heading', { name: 'System-Verwaltung' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Einstellungen' })).toBeVisible()
 
     // switch back via the UI
     const form = page.locator('form').filter({ has: page.getByRole('combobox', { name: 'Systemsprache' }) })
     await form.getByRole('combobox', { name: 'Systemsprache' }).click()
     await page.getByRole('option', { name: /^English/ }).click()
     await form.getByRole('button', { name: 'Speichern' }).click()
-    await expect(page.getByRole('heading', { name: 'System Management' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
     await expect(sidebar.getByRole('link', { name: 'My recipes' })).toBeVisible()
   } finally {
     await api.put('/api/system/settings/appearance', original)

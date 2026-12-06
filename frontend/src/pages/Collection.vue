@@ -23,6 +23,16 @@
         no-caps
       />
       <q-btn
+        v-if="isAdmin"
+        :color="isEventMenu ? 'warning' : 'info'"
+        :icon="mdiPartyPopper"
+        :label="isEventMenu ? $t('page.collection.stop_event_mode') : $t('page.collection.use_as_event_menu')"
+        :loading="eventModeSaving"
+        data-test="collection-event-mode-btn"
+        no-caps
+        @click="onToggleEventMode"
+      />
+      <q-btn
         color="negative"
         :label="$t('page.collection.delete')"
         no-caps
@@ -205,7 +215,7 @@
 <script>
 import { maxLength, minLength, required } from '@vuelidate/validators'
 import CollectionService, { collectionDtoMapper } from '@/services/collection.service.js'
-import { mdiDelete, mdiPlusCircleOutline } from '@mdi/js'
+import { mdiDelete, mdiPartyPopper, mdiPlusCircleOutline } from '@mdi/js'
 import TopButtonArranger from '@/components/TopButtonArranger.vue'
 import CQuestion from '@/components/CQuestion.vue'
 import CEditDialog from '@/components/CEditDialog.vue'
@@ -213,6 +223,7 @@ import CRecipeSelector from '@/components/CRecipeSelector.vue'
 import CRecipeSearchList from '@/components/CRecipeSearchList.vue'
 import useVuelidate from '@vuelidate/core'
 import { mapGetters } from 'vuex'
+import SystemService from '@/services/system.service.js'
 
 export default {
   name: 'Collection',
@@ -266,13 +277,15 @@ export default {
       },
       collectionLoaded: false,
       showDeleteCollectionDialog: false,
-      deletingCollection: false
+      deletingCollection: false,
+      eventModeSaving: false
     }
   },
   setup () {
     return {
       v: useVuelidate(),
       mdiDelete,
+      mdiPartyPopper,
       mdiPlusCircleOutline
     }
   },
@@ -287,13 +300,31 @@ export default {
     ...mapGetters({
       getUser: 'auth/getUser',
       isAdmin: 'auth/isAdmin',
+      eventMode: 'common/getEventMode',
       color: 'appearance/getNormalColors'
     }),
+    isEventMenu () {
+      return this.eventMode?.collectionId === this.collection.id
+    },
     isCanEdit () {
       return this.isAdmin || this.getUser.id === this.collection.ownerId
     }
   },
   methods: {
+    onToggleEventMode () {
+      this.eventModeSaving = true
+      SystemService.setEventMode(this.isEventMenu ? null : this.collection.id)
+        .then(() => this.$store.dispatch('common/fetchGlobalSettings'))
+        .then(() => {
+          this.$q.notify({
+            type: 'positive',
+            message: this.$t('page.system_mgmt.event_mode.notifications.settings_updated')
+          })
+        })
+        .finally(() => {
+          this.eventModeSaving = false
+        })
+    },
     onDeleteCollection () {
       this.deletingCollection = true
       CollectionService.deleteCollection(this.collection.id)

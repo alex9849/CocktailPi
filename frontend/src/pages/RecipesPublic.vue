@@ -16,6 +16,17 @@
           @click="onRefreshButton"
         />
       </top-button-arranger>
+      <div class="q-gutter-xs q-mt-sm">
+        <q-chip
+          v-for="category in recipeCategories"
+          :key="category.id"
+          clickable
+          :class="category.id === categoryId ? 'bg-primary text-primary' : 'bg-card-body text-card-body'"
+          @click="$router.push(category.id === categoryId ? { name: 'publicrecipes' } : { name: 'publiccategoryrecipes', params: { cid: category.id } })"
+        >
+          {{ category.name }}
+        </q-chip>
+      </div>
       <div class="q-py-md">
         <c-recipe-search-list
           :category-id="categoryId"

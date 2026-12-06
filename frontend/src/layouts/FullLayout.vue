@@ -22,38 +22,52 @@
       class="bg-sidebar shadow-5"
     >
       <q-list>
-        <q-expansion-item
-          :dark="colors.sidebarDark"
-          v-for="(section, index) in permittedSidebarItems"
-          :label="section.label"
-          :icon="section.icon"
-          :key="index"
-          expand-separator
-          default-opened
+        <template
+          v-for="section in permittedSidebarItems"
+          :key="section.key"
         >
           <q-item
-            v-for="(subsection, subindex) in section.subSections"
-            style="padding-top: 5px; padding-bottom: 5px; min-height: 30px;"
-            active-class="bg-navigation-active text-navigation-active"
-            :inset-level="0.4"
-            :key="subindex"
+            v-if="section.to"
             clickable
-            :exact="subsection.exact"
-            @click="() => {
-                if(!desktopMode) {
-                  leftDrawerOpen = false;
-                }
-              }"
-            :to="subsection.to"
+            active-class="bg-navigation-active text-navigation-active"
+            :to="section.to"
+            @click="closeDrawerOnMobile"
           >
-            <q-item-section avatar style="min-width: 0">
-              <q-icon :name="mdiChevronRight"/>
+            <q-item-section avatar>
+              <q-icon :name="section.icon"/>
             </q-item-section>
             <q-item-section>
-              {{ subsection.label }}
+              {{ section.label }}
             </q-item-section>
           </q-item>
-        </q-expansion-item>
+          <q-expansion-item
+            v-else
+            :dark="colors.sidebarDark"
+            :label="section.label"
+            :icon="section.icon"
+            :model-value="openedSection === section.key"
+            @update:model-value="open => openedSection = open ? section.key : null"
+            expand-separator
+          >
+            <q-item
+              v-for="subsection in section.subSections"
+              style="padding-top: 5px; padding-bottom: 5px; min-height: 30px;"
+              active-class="bg-navigation-active text-navigation-active"
+              :inset-level="0.4"
+              :key="subsection.label"
+              clickable
+              :to="subsection.to"
+              @click="closeDrawerOnMobile"
+            >
+              <q-item-section avatar style="min-width: 0">
+                <q-icon :name="mdiChevronRight"/>
+              </q-item-section>
+              <q-item-section>
+                {{ subsection.label }}
+              </q-item-section>
+            </q-item>
+          </q-expansion-item>
+        </template>
       </q-list>
       <q-card
         flat
@@ -116,10 +130,13 @@ import CCocktailProgressToast from '@/components/CCocktailProgressToast.vue'
 import CCocktailProgressDialog from '@/components/CCocktailProgressDialog.vue'
 import {
   mdiAccount,
+  mdiBottleWine,
   mdiChevronRight,
+  mdiChip,
   mdiCogs,
   mdiEarth,
   mdiGithub,
+  mdiLibraryShelves,
   mdiLinkedin,
   mdiPiggyBank,
   mdiWeb,
@@ -138,7 +155,7 @@ export default {
       desktopModeBreakPoint: 1024,
       leftDrawerOpen: false,
       windowWidth: 0,
-      categories: [],
+      openedSection: null,
       projectLinks: [{
         icon: mdiGithub,
         link: 'https://github.com/alex9849/CocktailPi/'
@@ -158,6 +175,7 @@ export default {
   created () {
     window.addEventListener('resize', this.handleResize)
     this.handleResize()
+    this.openedSection = this.activeSectionKey ?? this.permittedSidebarItems[0]?.key
     this.mdiChevronRight = mdiChevronRight
     this.mdiPiggyBank = mdiPiggyBank
     this.mdiGlassCocktail = mdiGlassCocktail
@@ -166,10 +184,10 @@ export default {
     window.removeEventListener('resize', this.handleResize)
   },
   watch: {
-    recipeCategories: {
-      immediate: true,
-      handler (newValue) {
-        this.categories = newValue
+    // only the group of the current page is open; the others are opened by hand
+    activeSectionKey (key) {
+      if (key) {
+        this.openedSection = key
       }
     }
   },
@@ -180,6 +198,11 @@ export default {
     }),
     clickDonate () {
       this.setShowDonateDialog(true)
+    },
+    closeDrawerOnMobile () {
+      if (!this.desktopMode) {
+        this.leftDrawerOpen = false
+      }
     },
     handleResize () {
       this.windowWidth = window.innerWidth
@@ -192,7 +215,6 @@ export default {
     ...mapGetters({
       getUser: 'auth/getUser',
       getAdminLevel: 'auth/getAdminLevel',
-      recipeCategories: 'category/getCategories',
       colors: 'appearance/getNormalColors',
       isHideDonationButton: 'common/isHideDonationButton',
       isHideProjectLinks: 'common/isHideProjectLinks',
@@ -209,159 +231,74 @@ export default {
       return this.windowWidth > this.desktopModeBreakPoint
     },
     permittedSidebarItems () {
-      const sidebarItems = []
-      for (const item of this.sidebarItems) {
-        if (item.reqLevel <= this.getAdminLevel) {
-          sidebarItems.push({
-            ...item,
-            subSections: item.subSections
-              .filter(x => x.reqLevel <= this.getAdminLevel)
-              .filter(x => !this.isEventModeRestricted || !this.$router.resolve(x.to).meta.eventModeRedirect)
-          })
-        }
-      }
-      return sidebarItems
+      return this.sidebarItems
+        .filter(item => item.reqLevel <= this.getAdminLevel)
+        .map(item => item.to
+          ? item
+          : {
+              ...item,
+              subSections: item.subSections
+                .filter(x => x.reqLevel <= this.getAdminLevel)
+                .filter(x => !this.isEventModeRestricted || !this.$router.resolve(x.to).meta.eventModeRedirect)
+            })
+        .filter(item => item.to || item.subSections.length > 0)
+    },
+    activeSectionKey () {
+      return this.permittedSidebarItems
+        .find(item => item.subSections?.some(x => this.$route.path.startsWith(this.$router.resolve(x.to).path)))?.key
     },
     sidebarItems () {
-      const sidebarItems = [
+      const t = key => this.$t('layout.full_layout.sidebar.' + key)
+      return [
         {
-          label: this.$t('layout.full_layout.sidebar.me.label').toUpperCase(),
-          icon: mdiAccount,
-          reqLevel: Role.CATALOG,
-          subSections: [
-            {
-              reqLevel: Role.CATALOG,
-              label: this.$t('layout.full_layout.sidebar.me.dashboard'),
-              to: { name: 'dashboard' },
-              exact: false
-            }, {
-              reqLevel: Role.CATALOG,
-              label: this.$t('layout.full_layout.sidebar.me.simple_view'),
-              to: { name: this.isEventModeRestricted ? 'simplerecipes' : 'simplecollections' },
-              exact: false
-            }, {
-              reqLevel: Role.USER,
-              label: this.$t('layout.full_layout.sidebar.me.bar'),
-              to: { name: 'bar' },
-              exact: false
-            }, {
-              reqLevel: Role.PUMP_INGREDIENT_EDITOR,
-              label: this.$t('layout.full_layout.sidebar.me.shopping_advisor'),
-              to: { name: 'shoppingadvisor' },
-              exact: false
-            }, {
-              reqLevel: Role.CATALOG,
-              label: this.$t('layout.full_layout.sidebar.me.collections'),
-              to: { name: 'collections' },
-              exact: false
-            }, {
-              label: this.$t('layout.full_layout.sidebar.me.my_recipes'),
-              reqLevel: Role.RECIPE_CREATOR,
-              to: { name: 'myrecipes' },
-              exact: false
-            }, {
-              reqLevel: Role.USER,
-              label: this.$t('layout.full_layout.sidebar.me.order_history'),
-              to: { name: 'orderhistory' },
-              exact: false
-            }
-          ]
-        }, {
-          label: this.$t('layout.full_layout.sidebar.cocktails.label').toUpperCase(),
+          key: 'cocktails',
+          label: t('cocktails.label'),
           icon: mdiEarth,
           reqLevel: Role.CATALOG,
           subSections: [
-            {
-              label: this.$t('layout.full_layout.sidebar.cocktails.category_all'),
-              to: { name: 'publicrecipes' },
-              exact: true,
-              reqLevel: Role.CATALOG
-            }, {
-              label: this.$t('layout.full_layout.sidebar.cocktails.ingredients'),
-              to: { name: 'ingredientrecipes' },
-              exact: true,
-              reqLevel: Role.USER
-            }
+            { reqLevel: Role.CATALOG, label: t('cocktails.recipes'), to: { name: 'publicrecipes' } },
+            { reqLevel: Role.USER, label: t('cocktails.by_ingredient'), to: { name: 'ingredientrecipes' } },
+            { reqLevel: Role.CATALOG, label: t('cocktails.collections'), to: { name: 'collections' } },
+            { reqLevel: Role.RECIPE_CREATOR, label: t('cocktails.my_recipes'), to: { name: 'myrecipes' } }
           ]
         }, {
-          label: this.$t('layout.full_layout.sidebar.administration.label').toUpperCase(),
-          icon: mdiCogs,
+          key: 'bar',
+          label: t('bar.label'),
+          icon: mdiBottleWine,
+          reqLevel: Role.USER,
+          subSections: [
+            { reqLevel: Role.USER, label: t('bar.bar'), to: { name: 'bar' } },
+            { reqLevel: Role.PUMP_INGREDIENT_EDITOR, label: t('bar.shopping_advisor'), to: { name: 'shoppingadvisor' } },
+            { reqLevel: Role.USER, label: t('bar.order_history'), to: { name: 'orderhistory' } }
+          ]
+        }, {
+          key: 'library',
+          label: t('library.label'),
+          icon: mdiLibraryShelves,
           reqLevel: Role.ADMIN,
           subSections: [
-            {
-              label: this.$t('layout.full_layout.sidebar.administration.user_mgmt'),
-              reqLevel: Role.ADMIN,
-              to: { name: 'usermanagement' },
-              exact: false
-            }, {
-              label: this.$t('layout.full_layout.sidebar.administration.ingredient_mgmt'),
-              reqLevel: Role.ADMIN,
-              to: { name: 'ingredientmanagement' },
-              exact: false
-            }, {
-              label: this.$t('layout.full_layout.sidebar.administration.category_mgmt'),
-              reqLevel: Role.ADMIN,
-              to: { name: 'categorymanagement' },
-              exact: false
-            }, {
-              label: this.$t('layout.full_layout.sidebar.administration.gpio_mgmt'),
-              reqLevel: Role.SUPER_ADMIN,
-              to: { name: 'gpiomanagement' },
-              exact: false
-            }, {
-              label: this.$t('layout.full_layout.sidebar.administration.pump_mgmt'),
-              reqLevel: Role.ADMIN,
-              to: { name: 'pumpmanagement' },
-              exact: false
-            }, {
-              label: this.$t('layout.full_layout.sidebar.administration.glass_mgmt'),
-              reqLevel: Role.ADMIN,
-              to: { name: 'glassmanagement' },
-              exact: false
-            }, {
-              label: this.$t('layout.full_layout.sidebar.administration.event_mgmt'),
-              reqLevel: Role.SUPER_ADMIN,
-              to: { name: 'eventmanagement' },
-              exact: false
-            }, {
-              label: this.$t('layout.full_layout.sidebar.administration.system_mgmt'),
-              reqLevel: Role.ADMIN,
-              to: { name: 'systemmanagement' },
-              exact: false
-            }, {
-              label: this.$t('layout.full_layout.sidebar.administration.import_export'),
-              reqLevel: Role.ADMIN,
-              to: { name: 'importexport' },
-              exact: false
-            }
+            { reqLevel: Role.ADMIN, label: t('library.ingredients'), to: { name: 'ingredientmanagement' } },
+            { reqLevel: Role.ADMIN, label: t('library.categories'), to: { name: 'categorymanagement' } },
+            { reqLevel: Role.ADMIN, label: t('library.glasses'), to: { name: 'glassmanagement' } },
+            { reqLevel: Role.ADMIN, label: t('library.users'), to: { name: 'usermanagement' } }
           ]
+        }, {
+          key: 'hardware',
+          label: t('hardware.label'),
+          icon: mdiChip,
+          reqLevel: Role.ADMIN,
+          subSections: [
+            { reqLevel: Role.ADMIN, label: t('hardware.pumps'), to: { name: 'pumpmanagement' } },
+            { reqLevel: Role.SUPER_ADMIN, label: t('hardware.gpio'), to: { name: 'gpiomanagement' } }
+          ]
+        }, {
+          key: 'settings',
+          label: t('settings'),
+          icon: mdiCogs,
+          reqLevel: Role.ADMIN,
+          to: { name: 'systemmanagement' }
         }
       ]
-
-      sidebarItems[1].subSections = [
-        {
-          label: this.$t('layout.full_layout.sidebar.cocktails.category_all'),
-          to: { name: 'publicrecipes' },
-          exact: true,
-          reqLevel: Role.CATALOG
-        }
-      ]
-      for (const category of this.categories) {
-        sidebarItems[1].subSections.push({
-          label: category.name,
-          reqLevel: Role.CATALOG,
-          to: { name: 'publiccategoryrecipes', params: { cid: category.id } },
-          exact: true
-        })
-      }
-      sidebarItems[1].subSections.push({
-        label: this.$t('layout.full_layout.sidebar.cocktails.ingredients'),
-        to: { name: 'ingredientrecipes' },
-        exact: true,
-        reqLevel: Role.USER
-      })
-
-      return sidebarItems
     }
   }
 }

@@ -7,11 +7,16 @@
     <q-toolbar>
       <slot name="left" />
       <q-toolbar-title class="items-center flex">
-        <q-icon
-          size="md"
-          :name="mdiGlassCocktail"
-        />
-        {{ getProjectName }}
+        <router-link
+          :to="{ name: 'dashboard' }"
+          class="no-link-format"
+        >
+          <q-icon
+            size="md"
+            :name="mdiGlassCocktail"
+          />
+          {{ getProjectName }}
+        </router-link>
       </q-toolbar-title>
 
       <!-- admins are exempt from the event mode: remind them that the others only see its collection -->
@@ -24,10 +29,20 @@
         class="text-header"
         style="max-width: 320px"
         data-test="event-mode-chip"
-        @click="$router.push({ name: 'systemrecipes' })"
+        @click="$router.push({ name: 'systemeventmode' })"
       >
         <q-tooltip>{{ $t('header.event_mode_tooltip', { name: eventMode.collectionName }) }}</q-tooltip>
       </q-chip>
+      <q-btn
+        flat
+        round
+        :icon="mdiTabletDashboard"
+        :aria-label="$t('header.simple_view')"
+        data-test="simple-view-btn"
+        :to="{ name: isEventModeRestricted ? 'simplerecipes' : 'simplecollections' }"
+      >
+        <q-tooltip>{{ $t('header.simple_view') }}</q-tooltip>
+      </q-btn>
       <div>
         <q-btn-dropdown
           size="md"
@@ -123,7 +138,7 @@
 
 <script>
 import { mapGetters, mapMutations } from 'vuex'
-import { mdiAccountBox, mdiReload, mdiAlert, mdiPower, mdiGlassCocktail, mdiAccountSwitchOutline, mdiPartyPopper, mdiAccessPoint } from '@mdi/js'
+import { mdiAccountBox, mdiReload, mdiAlert, mdiPower, mdiGlassCocktail, mdiAccountSwitchOutline, mdiPartyPopper, mdiAccessPoint, mdiTabletDashboard } from '@mdi/js'
 import CLoginCard from '@/components/CLoginCard.vue'
 import { logback } from '@/mixins/logback.js'
 
@@ -198,6 +213,7 @@ export default {
       colors: 'appearance/getNormalColors',
       getProjectName: 'common/getProjectName',
       eventMode: 'common/getEventMode',
+      isEventModeRestricted: 'common/isEventModeRestricted',
       hotspot: 'common/getHotspot'
     }),
     username () {
@@ -216,7 +232,8 @@ export default {
       mdiReload,
       mdiAccountSwitchOutline,
       mdiPartyPopper,
-      mdiAccessPoint
+      mdiAccessPoint,
+      mdiTabletDashboard
     }
   }
 }

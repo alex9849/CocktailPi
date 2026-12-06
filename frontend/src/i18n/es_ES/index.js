@@ -10,6 +10,7 @@ export default {
   },
   header: {
     machine_name: 'CocktailPi',
+    simple_view: 'Vista simple',
     profile: {
       profile_btn_label: 'Perfil',
       reload_btn_label: 'Recargar',
@@ -53,33 +54,32 @@ export default {
   layout: {
     full_layout: {
       sidebar: {
-        me: {
-          label: 'Yo',
-          dashboard: 'Inicio',
-          simple_view: 'Vista simple',
-          bar: 'Bar',
-          shopping_advisor: 'Asesor de compras',
-          collections: 'Colecciones',
-          my_recipes: 'Mis recetas',
-          order_history: 'Historial'
-        },
         cocktails: {
           label: 'Cócteles',
-          category_all: 'Todos',
-          ingredients: 'Ingredientes'
+          recipes: 'Recetas',
+          by_ingredient: 'Por ingrediente',
+          collections: 'Colecciones',
+          my_recipes: 'Mis recetas'
         },
-        administration: {
-          label: 'Administración',
-          user_mgmt: 'Usuarios',
-          ingredient_mgmt: 'Ingredientes',
-          category_mgmt: 'Categorías',
-          gpio_mgmt: 'GPIO',
-          pump_mgmt: 'Bombas',
-          glass_mgmt: 'Vasos',
-          event_mgmt: 'Eventos',
-          system_mgmt: 'Sistema',
-          import_export: 'Transferir'
-        }
+        bar: {
+          label: 'Bar',
+          bar: 'Bar',
+          shopping_advisor: 'Asesor de compras',
+          order_history: 'Historial'
+        },
+        library: {
+          label: 'Biblioteca',
+          ingredients: 'Ingredientes',
+          categories: 'Categorías',
+          glasses: 'Vasos',
+          users: 'Usuarios'
+        },
+        hardware: {
+          label: 'Hardware',
+          pumps: 'Bombas',
+          gpio: 'GPIO'
+        },
+        settings: 'Ajustes'
       },
       donate_btn_label: 'Donar',
       menu_btn_label: 'Menú'
@@ -273,11 +273,11 @@ export default {
     },
     collections: {
       headline: 'Mis colecciones',
-      add_btn_label: 'Crear colección',
+      add_btn_label: 'Añadir colección',
       refresh_btn_label: 'Actualizar',
       no_collections_msg: '¡No se encontraron colecciones!',
       create_dialog: {
-        headline: 'Crear colección',
+        headline: 'Añadir colección',
         name_field_label: 'Nombre',
         abort_btn_label: 'Cancelar',
         create_btn_label: 'Crear'
@@ -301,7 +301,7 @@ export default {
     user_mgmt: {
       headline: 'Gestión de usuarios',
       default_user_off_note: 'Se desactivará el inicio de sesión automático',
-      create_user_btn_label: 'Crear usuario',
+      create_user_btn_label: 'Añadir usuario',
       login_with_password_only_label: 'Entrar solo con contraseña',
       refresh_users_btn_label: 'Actualizar',
       edit_user_btn_tooltip: 'Editar',
@@ -389,7 +389,7 @@ export default {
     },
     category_mgmt: {
       headline: 'Gestión de categorías',
-      create_btn_label: 'Crear categoría',
+      create_btn_label: 'Añadir categoría',
       refresh_btn_label: 'Actualizar',
       no_data_msg: '¡No se encontraron categorías!',
       delete_dialog: {
@@ -413,14 +413,14 @@ export default {
       },
       create_dialog: {
         headline_edit: 'Editar categoría',
-        headline_create: 'Crear categoría',
+        headline_create: 'Añadir categoría',
         name_field_label: 'Nombre',
         save_btn_label: 'Guardar',
         abort_btn_label: 'Cancelar'
       }
     },
     gpio_mgmt: {
-      headline: 'Gestión de GPIO',
+      headline: 'GPIO',
       status_box: {
         headline: 'Estado',
         pin_box: {
@@ -430,7 +430,6 @@ export default {
         },
         i2c_box: {
           headline: 'I2C',
-          configure_btn_label: 'Configurar',
           status: 'Estado:',
           sda_pin: 'Pin SDA:',
           scl_pin: 'Pin SCL:'
@@ -454,7 +453,7 @@ export default {
     },
     glass_mgmt: {
       headline: 'Gestión de vasos',
-      add_glass_btn_label: 'Crear vaso',
+      add_glass_btn_label: 'Añadir vaso',
       refresh_btn_label: 'Actualizar',
       glass_table: {
         columns: {
@@ -474,7 +473,7 @@ export default {
         glass_created: 'Vaso creado'
       },
       edit_dialog: {
-        headline_create: 'Crear vaso',
+        headline_create: 'Añadir vaso',
         headline_edit: 'Editar vaso'
       },
       help_dialog: {
@@ -495,7 +494,7 @@ export default {
       }
     },
     event_mgmt: {
-      headline: 'Gestión de eventos',
+      headline: 'Acciones GPIO',
       add_btn_label: 'Añadir acción',
       refresh_btn_label: 'Actualizar',
       delete_btn_label: 'Eliminar acciones elegidas',
@@ -521,7 +520,7 @@ export default {
         headline: '¿Eliminar acciones?'
       },
       edit_dialog: {
-        headline_create: 'Crear acción',
+        headline_create: 'Añadir acción',
         headline_edit: 'Editar acción'
       },
       notifications: {
@@ -532,9 +531,8 @@ export default {
     system_mgmt: {
       general_btn_label: 'General',
       network_btn_label: 'Red',
-      recipes_btn_label: 'Recetas',
       system: {
-        headline: 'Gestión del sistema',
+        headline: 'Ajustes',
         shutdown_btn_label: 'Apagar sistema',
         reverse_proxy_headline: 'Proxy inverso',
         reverse_proxy_label: 'Detrás de un proxy inverso',
@@ -694,7 +692,7 @@ export default {
     user_editor: {
       headline_edit: 'Editar usuario',
       headline_profile: 'Mi perfil',
-      headline_create: 'Crear usuario',
+      headline_create: 'Añadir usuario',
       form: {
         columns: {
           username: 'Usuario',
@@ -835,6 +833,8 @@ export default {
       }
     },
     collection: {
+      use_as_event_menu: 'Usar como menú del evento',
+      stop_event_mode: 'Terminar modo evento',
       modify_recipes: 'Editar recetas',
       stop_modify_recipes: 'Dejar de editar recetas',
       delete: 'Eliminar colección',
@@ -860,6 +860,7 @@ export default {
       breadcrumb: 'Colecciones'
     },
     transfer: {
+      headline: 'Copia y transferencia',
       backup_btn_label: 'Copia de seguridad',
       backup: {
         download: {
@@ -891,7 +892,6 @@ export default {
           text: 'CocktailPi se está reiniciando. Esto tarda aproximadamente un minuto.'
         }
       },
-      headline: 'Transferir',
       export_btn_label: 'Exportar',
       import_btn_label: 'Importar',
       import: {
@@ -1121,48 +1121,6 @@ export default {
       badge_global_default: 'Predet. global',
       amount_to_produce_label: 'Cantidad a preparar'
     },
-    pump_status: {
-      headline: 'Estado',
-      configure_btn: 'Configurar',
-      pumps: {
-        headline: 'Bombas',
-        pumps_installed: 'Bombas instaladas:',
-        ingredients_installed: 'Ingredientes conectados:'
-      },
-      reverse_pumping: {
-        headline: 'Bombeo inverso',
-        status: 'Estado:',
-        status_enabled: 'Activado',
-        status_disabled: 'Desactivado',
-        overshoot: 'Exceso:',
-        timer: 'Temporizador:',
-        timer_no_timer_label: 'Nunca',
-        overshoot_no_overshoot_label: 'No'
-      },
-      load_cell: {
-        headline: 'Célula de carga',
-        status: 'Estado:',
-        status_enabled: 'Activada',
-        status_disabled: 'Desactivada',
-        calibrated: 'Calibrada:',
-        calibrated_yes: 'Sí',
-        calibrated_no: 'No',
-        check_glass_placed: 'Detección de vaso:',
-        check_glass_placed_yes: 'Sí',
-        check_glass_placed_no: 'No',
-        match_glass: 'Reconocer vaso:',
-        match_glass_yes: 'Sí',
-        match_glass_no: 'No'
-      },
-      power_limit: {
-        headline: 'Límite de potencia',
-        status: 'Estado:',
-        status_enabled: 'Activado',
-        status_disabled: 'Desactivado',
-        limit_label: 'Límite:',
-        limit_value: '{limit} mW'
-      }
-    },
     make_cocktail_customizer: {
       headline: 'Ajustar',
       boost_label: 'Intensidad',
@@ -1208,7 +1166,7 @@ export default {
       parent_group: 'Grupo padre'
     },
     ingredient_group_mgmt: {
-      create_btn_label: 'Crear grupo',
+      create_btn_label: 'Añadir grupo',
       refresh_btn_label: 'Actualizar',
       group_table: {
         search_field_label: 'Buscar',
@@ -1226,14 +1184,14 @@ export default {
         }
       },
       edit_headline: 'Editar grupo',
-      create_headline: 'Crear grupo',
+      create_headline: 'Añadir grupo',
       notifications: {
         group_created: 'Grupo creado',
         group_updated: 'Grupo actualizado'
       }
     },
     ingredient_mgmt: {
-      create_btn_label: 'Crear ingrediente',
+      create_btn_label: 'Añadir ingrediente',
       refresh_btn_label: 'Actualizar',
       ingredient_table: {
         search_field_label: 'Buscar',
@@ -1257,7 +1215,7 @@ export default {
         delete_btn_tooltip: 'Eliminar'
       },
       edit_dialog: {
-        headline_create: 'Crear ingrediente',
+        headline_create: 'Añadir ingrediente',
         headline_edit: 'Editar ingrediente'
       },
       delete_dialog: {
@@ -1295,7 +1253,7 @@ export default {
       i2c_backend_restarted: 'Backend I2C reiniciado'
     },
     pump_mgmt: {
-      headline: 'Gestión de bombas',
+      headline: 'Bombas',
       add_btn_label: 'Añadir',
       start_all_btn_label: 'Iniciar todas',
       stop_all_btn_label: 'Parar todas',

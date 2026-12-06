@@ -5,8 +5,8 @@ test('create an ingredient in the admin UI, add it to the bar and remove it agai
   try {
     // --- create the ingredient
     await page.goto('/admin/ingredient')
-    await page.getByRole('button', { name: 'Create ingredient' }).click()
-    const dialog = page.getByRole('dialog').filter({ hasText: 'Create ingredient' })
+    await page.getByRole('button', { name: 'Add ingredient' }).click()
+    const dialog = page.getByRole('dialog').filter({ hasText: 'Add ingredient' })
     await expect(dialog).toBeVisible()
     await dialog.getByRole('textbox', { name: 'Name' }).fill(name)
     await dialog.getByRole('spinbutton', { name: 'Alcohol content' }).fill('40')
@@ -21,7 +21,8 @@ test('create an ingredient in the admin UI, add it to the bar and remove it agai
     await expect(ingredientTable.getByRole('row').filter({ hasText: name })).toBeVisible()
 
     // --- add it to the bar
-    await page.getByRole('complementary').getByRole('link', { name: 'Bar' }).click()
+    await page.getByRole('complementary').getByRole('button', { name: /"Bar"/ }).click()
+    await page.getByRole('complementary').getByRole('link', { name: 'Bar', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Ingredients owned' })).toBeVisible()
     await page.getByRole('button', { name: 'Add ingredient' }).click()
     const addDialog = page.getByRole('dialog').filter({ hasText: 'Add Ingredient' })

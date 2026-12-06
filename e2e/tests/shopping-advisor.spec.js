@@ -110,6 +110,7 @@ test.describe('shopping advisor', () => {
   test('purchases build on each other, can be excluded and the page is kept when coming back', async ({ page }) => {
     const s = data.s
     await page.goto('/')
+    await page.getByRole('complementary').getByRole('button', { name: /"Bar"/ }).click()
     await page.getByRole('complementary').getByRole('link', { name: 'Shopping advisor' }).click()
     await chooseScope(page, `Calc ${s}`)
     await setSlider(page, 3)

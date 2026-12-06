@@ -1,6 +1,5 @@
 <template>
-  <q-page class="page-content q-gutter-y-lg" padding>
-    <h5>{{ $t('page.load_cell_mgmt.headline') }}</h5>
+  <div class="q-gutter-y-lg">
     <q-card
       :dark="color.cardItemGroupDark"
       class="q-pa-md bg-card-body text-card-body"
@@ -274,7 +273,7 @@
         </q-card>
       </div>
     </q-card>
-  </q-page>
+  </div>
 </template>
 
 <script>

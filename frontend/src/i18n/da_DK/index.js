@@ -10,6 +10,7 @@ export default {
   },
   header: {
     machine_name: 'CocktailPi',
+    simple_view: 'Simpel visning',
     profile: {
       profile_btn_label: 'Profil',
       reload_btn_label: 'Genindlæs',
@@ -53,33 +54,32 @@ export default {
   layout: {
     full_layout: {
       sidebar: {
-        me: {
-          label: 'Mig',
-          dashboard: 'Dashboard',
-          simple_view: 'Simpel visning',
-          bar: 'Bar',
-          shopping_advisor: 'Indkøbsrådgiver',
-          collections: 'Samlinger',
-          my_recipes: 'Mine opskrifter',
-          order_history: 'Ordrehistorik'
-        },
         cocktails: {
           label: 'Cocktails',
-          category_all: 'Alle',
-          ingredients: 'Ingredienser'
+          recipes: 'Opskrifter',
+          by_ingredient: 'Efter ingrediens',
+          collections: 'Samlinger',
+          my_recipes: 'Mine opskrifter'
         },
-        administration: {
-          label: 'Administration',
-          user_mgmt: 'Brugere',
-          ingredient_mgmt: 'Ingredienser',
-          category_mgmt: 'Kategorier',
-          gpio_mgmt: 'GPIO',
-          pump_mgmt: 'Pumper',
-          glass_mgmt: 'Glas',
-          event_mgmt: 'Begivenheder',
-          system_mgmt: 'System',
-          import_export: 'Overførsel'
-        }
+        bar: {
+          label: 'Bar',
+          bar: 'Bar',
+          shopping_advisor: 'Indkøbsrådgiver',
+          order_history: 'Ordrehistorik'
+        },
+        library: {
+          label: 'Bibliotek',
+          ingredients: 'Ingredienser',
+          categories: 'Kategorier',
+          glasses: 'Glas',
+          users: 'Brugere'
+        },
+        hardware: {
+          label: 'Hardware',
+          pumps: 'Pumper',
+          gpio: 'GPIO'
+        },
+        settings: 'Indstillinger'
       },
       donate_btn_label: 'Donér',
       menu_btn_label: 'Menu'
@@ -273,11 +273,11 @@ export default {
     },
     collections: {
       headline: 'Mine samlinger',
-      add_btn_label: 'Opret samling',
+      add_btn_label: 'Tilføj samling',
       refresh_btn_label: 'Opdater',
       no_collections_msg: 'Ingen samlinger fundet!',
       create_dialog: {
-        headline: 'Opret samling',
+        headline: 'Tilføj samling',
         name_field_label: 'Navn',
         abort_btn_label: 'Afbryd',
         create_btn_label: 'Opret'
@@ -301,7 +301,7 @@ export default {
     user_mgmt: {
       headline: 'Brugerstyring',
       default_user_off_note: 'Autologin bliver slået fra',
-      create_user_btn_label: 'Opret bruger',
+      create_user_btn_label: 'Tilføj bruger',
       login_with_password_only_label: 'Log ind med adgangskode kun',
       refresh_users_btn_label: 'Opdater',
       edit_user_btn_tooltip: 'Rediger',
@@ -374,7 +374,7 @@ export default {
     },
     category_mgmt: {
       headline: 'Kategoristyring',
-      create_btn_label: 'Opret kategori',
+      create_btn_label: 'Tilføj kategori',
       refresh_btn_label: 'Opdater',
       no_data_msg: 'Ingen kategorier fundet!',
       delete_dialog: {
@@ -398,14 +398,14 @@ export default {
       },
       create_dialog: {
         headline_edit: 'Rediger kategori',
-        headline_create: 'Opret kategori',
+        headline_create: 'Tilføj kategori',
         name_field_label: 'Navn',
         save_btn_label: 'Gem',
         abort_btn_label: 'Afbryd'
       }
     },
     gpio_mgmt: {
-      headline: 'GPIO-styring',
+      headline: 'GPIO',
       status_box: {
         headline: 'Status',
         pin_box: {
@@ -415,7 +415,6 @@ export default {
         },
         i2c_box: {
           headline: 'I2C',
-          configure_btn_label: 'Konfigurer',
           status: 'Status:',
           sda_pin: 'SDA-Pin:',
           scl_pin: 'SCL-Pin:'
@@ -439,7 +438,7 @@ export default {
     },
     glass_mgmt: {
       headline: 'Glasstyring',
-      add_glass_btn_label: 'Opret glas',
+      add_glass_btn_label: 'Tilføj glas',
       refresh_btn_label: 'Opdater',
       glass_table: {
         columns: {
@@ -459,7 +458,7 @@ export default {
         glass_created: 'Glas oprettet succesfuldt'
       },
       edit_dialog: {
-        headline_create: 'Opret glas',
+        headline_create: 'Tilføj glas',
         headline_edit: 'Rediger glas'
       },
       help_dialog: {
@@ -471,7 +470,7 @@ export default {
       }
     },
     event_mgmt: {
-      headline: 'Begivenhedsstyring',
+      headline: 'GPIO-handlinger',
       add_btn_label: 'Tilføj handling',
       refresh_btn_label: 'Opdater',
       delete_btn_label: 'Slet valgte handlinger',
@@ -497,7 +496,7 @@ export default {
         headline: 'Slet Handlinger?'
       },
       edit_dialog: {
-        headline_create: 'Opret ny handling',
+        headline_create: 'Tilføj handling',
         headline_edit: 'Rediger handling'
       },
       notifications: {
@@ -508,9 +507,8 @@ export default {
     system_mgmt: {
       general_btn_label: 'Generelt',
       network_btn_label: 'Netværk',
-      recipes_btn_label: 'Opskrifter',
       system: {
-        headline: 'Systemstyring',
+        headline: 'Indstillinger',
         shutdown_btn_label: 'Luk systemet',
         reverse_proxy_headline: 'Reverse proxy',
         reverse_proxy_label: 'Bag en reverse proxy',
@@ -670,7 +668,7 @@ export default {
     user_editor: {
       headline_edit: 'Rediger bruger',
       headline_profile: 'Min profil',
-      headline_create: 'Opret bruger',
+      headline_create: 'Tilføj bruger',
       form: {
         columns: {
           username: 'Brugernavn',
@@ -769,6 +767,8 @@ export default {
       }
     },
     collection: {
+      use_as_event_menu: 'Brug som eventmenu',
+      stop_event_mode: 'Stop eventtilstand',
       modify_recipes: 'Rediger opskrifter',
       stop_modify_recipes: 'Stop redigering af opskrifter',
       delete: 'Slet samling',
@@ -794,6 +794,7 @@ export default {
       breadcrumb: 'Samlinger'
     },
     transfer: {
+      headline: 'Backup og overførsel',
       backup_btn_label: 'Backup',
       backup: {
         download: {
@@ -825,7 +826,6 @@ export default {
           text: 'CocktailPi genstarter. Det tager omkring et minut.'
         }
       },
-      headline: 'Overførsel',
       export_btn_label: 'Eksport',
       import_btn_label: 'Import',
       import: {
@@ -1055,48 +1055,6 @@ export default {
       badge_global_default: 'Global standard',
       amount_to_produce_label: 'Mængde der skal produceres'
     },
-    pump_status: {
-      headline: 'Status',
-      configure_btn: 'Konfigurer',
-      pumps: {
-        headline: 'Pumper',
-        pumps_installed: 'Installerede pumper:',
-        ingredients_installed: 'Tilsluttede ingredienser:'
-      },
-      reverse_pumping: {
-        headline: 'Omvendt pumpning',
-        status: 'Status:',
-        status_enabled: 'Aktiveret',
-        status_disabled: 'Deaktiveret',
-        overshoot: 'Overshoot:',
-        timer: 'Timer:',
-        timer_no_timer_label: 'Aldrig',
-        overshoot_no_overshoot_label: 'Nej'
-      },
-      load_cell: {
-        headline: 'Vejecelle',
-        status: 'Status:',
-        status_enabled: 'Aktiveret',
-        status_disabled: 'Deaktiveret',
-        calibrated: 'Kalibreret:',
-        calibrated_yes: 'Ja',
-        calibrated_no: 'Nej',
-        check_glass_placed: 'Glasgenkendelse:',
-        check_glass_placed_yes: 'Ja',
-        check_glass_placed_no: 'Nej',
-        match_glass: 'Glastype-match:',
-        match_glass_yes: 'Ja',
-        match_glass_no: 'Nej'
-      },
-      power_limit: {
-        headline: 'Strømgrænse',
-        status: 'Status:',
-        status_enabled: 'Aktiveret',
-        status_disabled: 'Deaktiveret',
-        limit_label: 'Grænse:',
-        limit_value: '{limit} mW'
-      }
-    },
     make_cocktail_customizer: {
       headline: 'Tilpas',
       boost_label: 'Styrke',
@@ -1142,7 +1100,7 @@ export default {
       parent_group: 'Hovedgruppe'
     },
     ingredient_group_mgmt: {
-      create_btn_label: 'Opret gruppe',
+      create_btn_label: 'Tilføj gruppe',
       refresh_btn_label: 'Opdater',
       group_table: {
         search_field_label: 'Søg',
@@ -1160,14 +1118,14 @@ export default {
         }
       },
       edit_headline: 'Rediger gruppe',
-      create_headline: 'Opret gruppe',
+      create_headline: 'Tilføj gruppe',
       notifications: {
         group_created: 'Gruppe oprettet succesfuldt',
         group_updated: 'Gruppe opdateret succesfuldt'
       }
     },
     ingredient_mgmt: {
-      create_btn_label: 'Opret ingrediens',
+      create_btn_label: 'Tilføj ingrediens',
       refresh_btn_label: 'Opdater',
       ingredient_table: {
         search_field_label: 'Søg',
@@ -1191,7 +1149,7 @@ export default {
         delete_btn_tooltip: 'Slet'
       },
       edit_dialog: {
-        headline_create: 'Opret ingrediens',
+        headline_create: 'Tilføj ingrediens',
         headline_edit: 'Rediger ingrediens'
       },
       delete_dialog: {
@@ -1229,7 +1187,7 @@ export default {
       i2c_backend_restarted: 'I2C-backend genstartet'
     },
     pump_mgmt: {
-      headline: 'Pumpestyring',
+      headline: 'Pumper',
       add_btn_label: 'Tilføj',
       start_all_btn_label: 'Start alle',
       stop_all_btn_label: 'Stop alle',

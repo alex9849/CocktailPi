@@ -28,7 +28,7 @@ test('an admin enables the event mode, a user only sees the menu and no collecti
   }
 
   // the admin enables it in the system settings and keeps seeing everything, with a hint in the header
-  await page.goto('/admin/system/recipes')
+  await page.goto('/admin/system/event-mode')
   const card = page.locator('[data-test="event-mode-card"]')
   await card.locator('[data-test="event-mode-toggle"]').click()
   await card.locator('[data-test="event-mode-collection"]').click()
@@ -40,7 +40,7 @@ test('an admin enables the event mode, a user only sees the menu and no collecti
   await expect(page.getByRole('main').getByText('20th Century', { exact: true })).toBeVisible()
   // the hint leads back to the event mode settings
   await page.locator('[data-test="event-mode-chip"]').click()
-  await expect(page).toHaveURL(/\/admin\/system\/recipes$/)
+  await expect(page).toHaveURL(/\/admin\/system\/event-mode$/)
   await expect(card).toBeVisible()
 
   // a user only sees the menu
@@ -54,9 +54,9 @@ test('an admin enables the event mode, a user only sees the menu and no collecti
   await expect(page.locator('[data-test="event-mode-chip"]')).toHaveCount(0)
   // no collections and no single ingredients: not in the menu and their pages redirect
   const sidebar = page.locator('.q-drawer')
-  await expect(sidebar.getByText('All', { exact: true })).toBeVisible()
+  await expect(sidebar.getByText('Recipes', { exact: true })).toBeVisible()
   await expect(sidebar.getByText('Collections', { exact: true })).toHaveCount(0)
-  await expect(sidebar.getByText('Ingredients', { exact: true })).toHaveCount(0)
+  await expect(sidebar.getByText('By ingredient', { exact: true })).toHaveCount(0)
   await page.goto('/collection/own')
   await expect(page).toHaveURL(/\/recipe\/public$/)
   await page.goto(`/recipe/${menuId}`)
@@ -70,4 +70,20 @@ test('an admin enables the event mode, a user only sees the menu and no collecti
   await expect(page.getByText('20th Century', { exact: true })).toHaveCount(0)
   // only the recipes are left: no navigation buttons in the footer
   await expect(page.locator('.q-footer').getByRole('link')).toHaveCount(0)
+})
+
+test('an admin starts and stops the event mode on the collection page', async ({ page, api }) => {
+  const collectionName = `E2E Menu ${uid()}`
+  const collectionId = Api.idOf(await api.post('/api/collection/', { name: collectionName, description: 'x', completed: false }))
+  cleanup = () => api.delete(`/api/collection/${collectionId}`)
+
+  await page.goto(`/collection/${collectionId}`)
+  await page.locator('[data-test="collection-event-mode-btn"]').click()
+  await expect(notification(page, 'Settings updated!')).toBeVisible()
+  await expect(page.locator('[data-test="event-mode-chip"]')).toContainText(collectionName)
+  await expect(page.locator('[data-test="collection-event-mode-btn"]')).toHaveText(/Stop event mode/)
+
+  await page.locator('[data-test="collection-event-mode-btn"]').click()
+  await expect(page.locator('[data-test="event-mode-chip"]')).toHaveCount(0)
+  await expect(page.locator('[data-test="collection-event-mode-btn"]')).toHaveText(/Use as event menu/)
 })

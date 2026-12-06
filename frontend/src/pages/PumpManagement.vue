@@ -1,7 +1,7 @@
 <template>
-  <q-page class="page-content" padding>
+  <div>
     <div class="q-gutter-sm">
-      <TopButtonArranger :title="$t('component.pump_mgmt.headline')">
+      <TopButtonArranger>
         <q-btn
           color="positive"
           :label="$t('component.pump_mgmt.add_btn_label')"
@@ -37,41 +37,34 @@
         />
       </TopButtonArranger>
     </div>
-    <div class="row q-col-gutter-lg q-mt-md reverse">
-      <div class="col-lg-3 col-12">
-        <c-pump-status />
+    <div class="row q-col-gutter-sm q-mt-sm">
+      <div
+        class="col-12 col-sm-6 col-lg-4 col-xl-3"
+        v-bind:key="pump.id"
+        v-for="pump in pumps"
+      >
+        <c-pump-card
+          style="height: 100%"
+          :pump="pump"
+          :show-detailed="showPumpDetails"
+        />
       </div>
-      <div class="col-lg-9 col-12">
-        <div class="row q-col-gutter-sm">
-          <div
-            class="col-12 col-sm-6 col-lg-4"
-            v-bind:key="pump.id"
-            v-for="pump in pumps"
-          >
-            <c-pump-card
-              style="height: 100%"
-              :pump="pump"
-              :show-detailed="showPumpDetails"
-            />
+      <div
+        class="col-12"
+        v-if="pumps.length === 0"
+      >
+        <q-card flat bordered class="bg-card-header text-card-header">
+          <div class="row q-pa-md items-center q-gutter-sm">
+            <q-icon size="sm" :name="mdiAlert" />
+            <p class="">{{ $t('component.pump_mgmt.no_pumps_found') }}</p>
           </div>
-          <div
-            class="col-12"
-            v-if="pumps.length === 0"
-          >
-            <q-card flat bordered class="bg-card-header text-card-header">
-              <div class="row q-pa-md items-center q-gutter-sm">
-                <q-icon size="sm" :name="mdiAlert" />
-                <p class="">{{ $t('component.pump_mgmt.no_pumps_found') }}</p>
-              </div>
-            </q-card>
-          </div>
-        </div>
+        </q-card>
       </div>
     </div>
     <c-pump-setup-type-selector
       v-model:show="showAddDialog"
     />
-  </q-page>
+  </div>
 </template>
 
 <script>
@@ -82,11 +75,10 @@ import CPumpSetupTypeSelector from '@/components/pumpsetup/CPumpSetupTypeSelecto
 import { mdiChevronDoubleUp, mdiChevronDoubleDown, mdiAlert, mdiDelete, mdiPencilOutline, mdiPlay, mdiPlusCircleOutline, mdiStop } from '@mdi/js'
 import PumpService from '@/services/pump.service.js'
 import { mapGetters } from 'vuex'
-import CPumpStatus from '@/components/CPumpStatus.vue'
 
 export default {
   name: 'PumpManagement',
-  components: { CPumpStatus, CPumpSetupTypeSelector, CPumpCard, TopButtonArranger },
+  components: { CPumpSetupTypeSelector, CPumpCard, TopButtonArranger },
   created () {
     this.mdiDelete = mdiDelete
     this.mdiPencilOutline = mdiPencilOutline

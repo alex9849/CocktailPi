@@ -6,8 +6,8 @@ test('admin creates a low privileged user who cannot see or use the administrati
   try {
     // --- admin creates the user
     await page.goto('/admin/user')
-    await page.getByRole('link', { name: 'Create user' }).click()
-    await expect(page.getByRole('heading', { name: 'Create user' })).toBeVisible()
+    await page.getByRole('link', { name: 'Add user' }).click()
+    await expect(page.getByRole('heading', { name: 'Add user' })).toBeVisible()
     await page.getByRole('textbox', { name: 'Username' }).fill(username)
     await page.getByRole('textbox', { name: 'Password' }).fill(password)
     await page.getByRole('combobox', { name: 'Role' }).click()
@@ -27,10 +27,11 @@ test('admin creates a low privileged user who cannot see or use the administrati
 
     // only the entries of the "User" role are shown in the sidebar
     const sidebar = page.getByRole('complementary')
-    await expect(sidebar.getByRole('link', { name: 'Dashboard' })).toBeVisible()
-    await expect(sidebar.getByRole('link', { name: 'Bar' })).toBeVisible()
-    await expect(sidebar.getByRole('button', { name: /ADMINISTRATION/ })).toHaveCount(0)
-    for (const entry of ['Users', 'Pumps', 'GPIO', 'System', 'Glasses', 'Events', 'Transfer', 'My recipes']) {
+    await expect(sidebar.getByRole('link', { name: 'Recipes', exact: true })).toBeVisible()
+    await sidebar.getByRole('button', { name: /"Bar"/ }).click()
+    await expect(sidebar.getByRole('link', { name: 'Bar', exact: true })).toBeVisible()
+    await expect(sidebar.getByRole('button', { name: /Library|Hardware/ })).toHaveCount(0)
+    for (const entry of ['Users', 'Pumps', 'GPIO', 'Settings', 'Glasses', 'My recipes']) {
       await expect(sidebar.getByRole('link', { name: entry, exact: true })).toHaveCount(0)
     }
     // Recipe creation is not offered either

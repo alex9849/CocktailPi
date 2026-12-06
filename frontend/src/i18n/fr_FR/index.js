@@ -10,6 +10,7 @@ export default {
   },
   header: {
     machine_name: 'CocktailPi',
+    simple_view: 'Vue simple',
     profile: {
       profile_btn_label: 'Profil',
       reload_btn_label: 'Recharger',
@@ -53,33 +54,32 @@ export default {
   layout: {
     full_layout: {
       sidebar: {
-        me: {
-          label: 'Moi',
-          dashboard: 'Tableau de bord',
-          simple_view: 'Vue simple',
-          bar: 'Bar',
-          shopping_advisor: 'Conseiller d’achat',
-          collections: 'Collections',
-          my_recipes: 'Mes recettes',
-          order_history: 'Historique'
-        },
         cocktails: {
           label: 'Cocktails',
-          category_all: 'Tous',
-          ingredients: 'Ingrédients'
+          recipes: 'Recettes',
+          by_ingredient: 'Par ingrédient',
+          collections: 'Collections',
+          my_recipes: 'Mes recettes'
         },
-        administration: {
-          label: 'Administration',
-          user_mgmt: 'Utilisateurs',
-          ingredient_mgmt: 'Ingrédients',
-          category_mgmt: 'Catégories',
-          gpio_mgmt: 'GPIO',
-          pump_mgmt: 'Pompes',
-          glass_mgmt: 'Verres',
-          event_mgmt: 'Événements',
-          system_mgmt: 'Système',
-          import_export: 'Transfert'
-        }
+        bar: {
+          label: 'Bar',
+          bar: 'Bar',
+          shopping_advisor: 'Conseiller d’achat',
+          order_history: 'Historique'
+        },
+        library: {
+          label: 'Bibliothèque',
+          ingredients: 'Ingrédients',
+          categories: 'Catégories',
+          glasses: 'Verres',
+          users: 'Utilisateurs'
+        },
+        hardware: {
+          label: 'Matériel',
+          pumps: 'Pompes',
+          gpio: 'GPIO'
+        },
+        settings: 'Paramètres'
       },
       donate_btn_label: 'Faire un don',
       menu_btn_label: 'Menu'
@@ -273,11 +273,11 @@ export default {
     },
     collections: {
       headline: 'Mes collections',
-      add_btn_label: 'Créer une collection',
+      add_btn_label: 'Ajouter une collection',
       refresh_btn_label: 'Actualiser',
       no_collections_msg: 'Aucune collection trouvée !',
       create_dialog: {
-        headline: 'Créer une collection',
+        headline: 'Ajouter une collection',
         name_field_label: 'Nom',
         abort_btn_label: 'Annuler',
         create_btn_label: 'Créer'
@@ -301,7 +301,7 @@ export default {
     user_mgmt: {
       headline: 'Gestion des utilisateurs',
       default_user_off_note: 'La connexion automatique sera désactivée',
-      create_user_btn_label: 'Créer un utilisateur',
+      create_user_btn_label: 'Ajouter un utilisateur',
       login_with_password_only_label: 'Connexion par mot de passe uniquement',
       refresh_users_btn_label: 'Actualiser',
       edit_user_btn_tooltip: 'Modifier',
@@ -389,7 +389,7 @@ export default {
     },
     category_mgmt: {
       headline: 'Gestion des catégories',
-      create_btn_label: 'Créer une catégorie',
+      create_btn_label: 'Ajouter une catégorie',
       refresh_btn_label: 'Actualiser',
       no_data_msg: 'Aucune catégorie trouvée !',
       delete_dialog: {
@@ -413,14 +413,14 @@ export default {
       },
       create_dialog: {
         headline_edit: 'Modifier la catégorie',
-        headline_create: 'Créer une catégorie',
+        headline_create: 'Ajouter une catégorie',
         name_field_label: 'Nom',
         save_btn_label: 'Enregistrer',
         abort_btn_label: 'Annuler'
       }
     },
     gpio_mgmt: {
-      headline: 'Gestion des GPIO',
+      headline: 'GPIO',
       status_box: {
         headline: 'État',
         pin_box: {
@@ -430,7 +430,6 @@ export default {
         },
         i2c_box: {
           headline: 'I2C',
-          configure_btn_label: 'Configurer',
           status: 'État :',
           sda_pin: 'Pin SDA :',
           scl_pin: 'Pin SCL :'
@@ -454,7 +453,7 @@ export default {
     },
     glass_mgmt: {
       headline: 'Gestion des verres',
-      add_glass_btn_label: 'Créer un verre',
+      add_glass_btn_label: 'Ajouter un verre',
       refresh_btn_label: 'Actualiser',
       glass_table: {
         columns: {
@@ -474,7 +473,7 @@ export default {
         glass_created: 'Verre créé'
       },
       edit_dialog: {
-        headline_create: 'Créer un verre',
+        headline_create: 'Ajouter un verre',
         headline_edit: 'Modifier le verre'
       },
       help_dialog: {
@@ -495,7 +494,7 @@ export default {
       }
     },
     event_mgmt: {
-      headline: 'Gestion des événements',
+      headline: 'Actions GPIO',
       add_btn_label: 'Ajouter une action',
       refresh_btn_label: 'Actualiser',
       delete_btn_label: 'Supprimer la sélection',
@@ -521,7 +520,7 @@ export default {
         headline: 'Supprimer les actions ?'
       },
       edit_dialog: {
-        headline_create: 'Créer une action',
+        headline_create: 'Ajouter une action',
         headline_edit: 'Modifier l’action'
       },
       notifications: {
@@ -532,9 +531,8 @@ export default {
     system_mgmt: {
       general_btn_label: 'Général',
       network_btn_label: 'Réseau',
-      recipes_btn_label: 'Recettes',
       system: {
-        headline: 'Gestion du système',
+        headline: 'Paramètres',
         shutdown_btn_label: 'Éteindre le système',
         reverse_proxy_headline: 'Proxy inverse',
         reverse_proxy_label: 'Derrière un reverse proxy',
@@ -694,7 +692,7 @@ export default {
     user_editor: {
       headline_edit: 'Modifier l’utilisateur',
       headline_profile: 'Mon profil',
-      headline_create: 'Créer un utilisateur',
+      headline_create: 'Ajouter un utilisateur',
       form: {
         columns: {
           username: 'Nom d’utilisateur',
@@ -835,6 +833,8 @@ export default {
       }
     },
     collection: {
+      use_as_event_menu: 'Utiliser comme menu de l’événement',
+      stop_event_mode: 'Arrêter le mode événement',
       modify_recipes: 'Modifier les recettes',
       stop_modify_recipes: 'Terminer les modifications',
       delete: 'Supprimer la collection',
@@ -860,6 +860,7 @@ export default {
       breadcrumb: 'Collections'
     },
     transfer: {
+      headline: 'Sauvegarde et transfert',
       backup_btn_label: 'Sauvegarde',
       backup: {
         download: {
@@ -891,7 +892,6 @@ export default {
           text: 'CocktailPi redémarre. Cela prend environ une minute.'
         }
       },
-      headline: 'Transfert',
       export_btn_label: 'Exporter',
       import_btn_label: 'Importer',
       import: {
@@ -1121,48 +1121,6 @@ export default {
       badge_global_default: 'Défaut global',
       amount_to_produce_label: 'Quantité à préparer'
     },
-    pump_status: {
-      headline: 'État',
-      configure_btn: 'Configurer',
-      pumps: {
-        headline: 'Pompes',
-        pumps_installed: 'Pompes installées :',
-        ingredients_installed: 'Ingrédients installés :'
-      },
-      reverse_pumping: {
-        headline: 'Pompage inverse',
-        status: 'État :',
-        status_enabled: 'Activé',
-        status_disabled: 'Désactivé',
-        overshoot: 'Dépassement :',
-        timer: 'Minuterie :',
-        timer_no_timer_label: 'Jamais',
-        overshoot_no_overshoot_label: 'Non'
-      },
-      load_cell: {
-        headline: 'Capteur de poids',
-        status: 'État :',
-        status_enabled: 'Activé',
-        status_disabled: 'Désactivé',
-        calibrated: 'Étalonné :',
-        calibrated_yes: 'Oui',
-        calibrated_no: 'Non',
-        check_glass_placed: 'Détection du verre :',
-        check_glass_placed_yes: 'Oui',
-        check_glass_placed_no: 'Non',
-        match_glass: 'Reconnaissance du verre :',
-        match_glass_yes: 'Oui',
-        match_glass_no: 'Non'
-      },
-      power_limit: {
-        headline: 'Limite de puissance',
-        status: 'État :',
-        status_enabled: 'Activée',
-        status_disabled: 'Désactivée',
-        limit_label: 'Limite :',
-        limit_value: '{limit} mW'
-      }
-    },
     make_cocktail_customizer: {
       headline: 'Ajuster',
       boost_label: 'Intensité',
@@ -1208,7 +1166,7 @@ export default {
       parent_group: 'Groupe parent'
     },
     ingredient_group_mgmt: {
-      create_btn_label: 'Créer un groupe',
+      create_btn_label: 'Ajouter un groupe',
       refresh_btn_label: 'Actualiser',
       group_table: {
         search_field_label: 'Rechercher',
@@ -1226,14 +1184,14 @@ export default {
         }
       },
       edit_headline: 'Modifier le groupe',
-      create_headline: 'Créer un groupe',
+      create_headline: 'Ajouter un groupe',
       notifications: {
         group_created: 'Groupe créé',
         group_updated: 'Groupe mis à jour'
       }
     },
     ingredient_mgmt: {
-      create_btn_label: 'Créer un ingrédient',
+      create_btn_label: 'Ajouter un ingrédient',
       refresh_btn_label: 'Actualiser',
       ingredient_table: {
         search_field_label: 'Rechercher',
@@ -1257,7 +1215,7 @@ export default {
         delete_btn_tooltip: 'Supprimer'
       },
       edit_dialog: {
-        headline_create: 'Créer un ingrédient',
+        headline_create: 'Ajouter un ingrédient',
         headline_edit: 'Modifier l’ingrédient'
       },
       delete_dialog: {
@@ -1295,7 +1253,7 @@ export default {
       i2c_backend_restarted: 'Backend I2C redémarré'
     },
     pump_mgmt: {
-      headline: 'Gestion des pompes',
+      headline: 'Pompes',
       add_btn_label: 'Ajouter',
       start_all_btn_label: 'Tout démarrer',
       stop_all_btn_label: 'Tout arrêter',

@@ -1,6 +1,5 @@
 <template>
-  <q-page class="page-content" padding>
-    <h5>{{ $t('page.i2c_mgmt.headline') }}</h5>
+  <div>
     <q-card
       flat
       bordered
@@ -92,7 +91,7 @@
         </div>
       </q-form>
     </q-card>
-  </q-page>
+  </div>
 
 </template>
 

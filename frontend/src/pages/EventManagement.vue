@@ -1,6 +1,6 @@
 <template>
-  <q-page class="page-content" padding>
-    <TopButtonArranger :title="$t('page.event_mgmt.headline')">
+  <div>
+    <TopButtonArranger>
       <q-btn
         color="negative"
         :label="$t('page.event_mgmt.delete_btn_label')"
@@ -206,7 +206,7 @@
         </q-card-section>
       </q-card>
     </q-dialog>
-  </q-page>
+  </div>
 </template>
 
 <script>

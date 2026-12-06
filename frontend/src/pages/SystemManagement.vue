@@ -19,7 +19,7 @@
               class="full-height"
               :class="[
                 $q.screen.lt.sm ? 'q-pa-sm' : 'q-pa-md',
-                $route.name === button.routeName ? 'bg-primary text-primary' : 'bg-card-item-group text-card-item-group'
+                $route.matched.some(r => r.name === button.routeName) ? 'bg-primary text-primary' : 'bg-card-item-group text-card-item-group'
               ]"
             >
               <div :class="$q.screen.lt.sm ? 'column items-center text-center' : 'row no-wrap items-center'">
@@ -57,12 +57,16 @@ const tiles = computed(() => [{
   name: t('page.system_mgmt.network_btn_label'),
   routeName: 'systemnetwork'
 }, {
-  icon: 'menu_book',
-  name: t('page.system_mgmt.recipes_btn_label'),
-  routeName: 'systemrecipes'
-}, {
   icon: 'palette',
   name: t('page.system_mgmt.appearance.headline'),
   routeName: 'systemappearance'
+}, {
+  icon: 'celebration',
+  name: t('page.system_mgmt.event_mode.headline'),
+  routeName: 'systemeventmode'
+}, {
+  icon: 'settings_backup_restore',
+  name: t('page.transfer.headline'),
+  routeName: 'importexport'
 }])
 </script>

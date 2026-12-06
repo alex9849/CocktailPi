@@ -12,11 +12,13 @@ async function ingredientNames (api) {
 }
 
 test('only super admins get the backup tile of the transfer page', async ({ page, api, browser }) => {
+  // the old address of the transfer page still works
   await page.goto('/admin/transfer')
-  const tiles = page.locator('.page-content a')
-  await expect(tiles).toHaveText([/Export$/, /Import$/, /Backup$/])
-  await page.getByRole('link', { name: 'Backup' }).click()
-  await expect(page).toHaveURL(/\/admin\/transfer\/backup$/)
+  await expect(page).toHaveURL(/\/admin\/system\/transfer\/export$/)
+  const tabs = page.locator('.q-btn-toggle').getByRole('button')
+  await expect(tabs).toHaveText([/Export$/, /Import$/, /Backup$/])
+  await tabs.getByText('Backup', { exact: true }).click()
+  await expect(page).toHaveURL(/\/admin\/system\/transfer\/backup$/)
   await expect(page.getByText('Restore backup', { exact: true })).toBeVisible()
 
   const admin = { username: `e2eadmin${uid()}`, password: 'secret123' }
@@ -27,9 +29,9 @@ test('only super admins get the backup tile of the transfer page', async ({ page
     await adminPage.goto('/login')
     await loginViaForm(adminPage, admin)
     await expect(adminPage).toHaveURL(/\/dashboard$/)
-    await adminPage.goto('/admin/transfer')
-    await expect(adminPage.locator('.page-content a')).toHaveText([/Export$/, /Import$/])
-    await adminPage.goto('/admin/transfer/backup')
+    await adminPage.goto('/admin/system/transfer')
+    await expect(adminPage.locator('.q-btn-toggle').getByRole('button')).toHaveText([/Export$/, /Import$/])
+    await adminPage.goto('/admin/system/transfer/backup')
     await expect(adminPage).toHaveURL(/\/access-denied$/)
   } finally {
     await context.close()
@@ -41,7 +43,7 @@ test('only super admins get the backup tile of the transfer page', async ({ page
 })
 
 test('a file that is no backup is rejected', async ({ page }) => {
-  await page.goto('/admin/transfer/backup')
+  await page.goto('/admin/system/transfer/backup')
   await chooseBackupFile(page, { name: 'notes.db', mimeType: 'application/octet-stream', buffer: Buffer.from('no backup') })
   await expect(notification(page, "This file isn't a CocktailPi backup.")).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)
@@ -53,7 +55,7 @@ test('a downloaded backup is restored after a restart', async ({ page, api, requ
   const kept = `e2e-bk-kept-${uid()}`
   const later = `e2e-bk-later-${uid()}`
   const keptId = await api.createIngredient(kept)
-  await page.goto('/admin/transfer/backup')
+  await page.goto('/admin/system/transfer/backup')
   const downloadPromise = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download', exact: true }).click()
   const download = await downloadPromise
