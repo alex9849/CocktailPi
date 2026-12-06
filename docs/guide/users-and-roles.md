@@ -31,6 +31,23 @@ Some details worth knowing:
 - A **locked** user can't log in. Unlock them in the user editor or, if you are locked out yourself, on the
   [command line](./cli).
 
+## Restriction levels
+
+Roles decide what a user may do, **restriction levels** decide which ingredients they may use, e.g. no alcohol
+for the kids. Levels are managed under **Administration → Ingredients** and assigned in the user and
+ingredient editors.
+
+- Users without a level may use everything, ingredients without a level are available to everyone.
+- The further down a level is in the list, the more restricted it is: an ingredient on a level is available
+  to the users of that level and of the levels above it.
+- Recipes with an unavailable ingredient are hidden from the user and don't count in collections. A recipe
+  with an [ingredient group](./ingredients-and-recipes) is shown if one of the group's ingredients is
+  available, and only those are offered and picked automatically.
+- Unavailable ingredients don't show up in the ingredient lists of the user, e.g. when adding an ingredient
+  to an order.
+- Deleting a level moves its users and ingredients to the level you choose.
+- Imports of recipes and ingredients don't carry levels. Restoring a [backup](./backup-and-updates) does.
+
 ## The first user
 
 On the first start CocktailPi creates the user **`Admin`** with the password **`123456`** and the role

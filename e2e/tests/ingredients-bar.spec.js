@@ -16,7 +16,8 @@ test('create an ingredient in the admin UI, add it to the bar and remove it agai
     await expect(dialog).toBeHidden()
 
     // it is listed in the ingredient table
-    const ingredientTable = page.getByRole('main').getByRole('table').last()
+    // groups, ingredients, restriction levels
+    const ingredientTable = page.getByRole('main').getByRole('table').nth(1)
     await page.getByRole('main').getByPlaceholder('Search').last().fill(name)
     await expect(ingredientTable.getByRole('row').filter({ hasText: name })).toBeVisible()
 

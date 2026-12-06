@@ -332,7 +332,14 @@ export default {
           headline: 'Ingrediensgrupper:',
           text: 'Ingrediensgrupper er kategorier, der samler flere relaterede ingredienser eller andre undergrupper af ingredienser. I opskrifter, hvor der anvendes ingrediensgrupper, skal brugeren eller systemet erstatte gruppen med en specifik ingrediens, der hører til denne gruppe. Hvis en ingrediens allerede er tildelt til en automatisk pumpe eller er markeret som tilgængelig i baren, foretager systemet denne erstatning automatisk. Ingredienser, der er tilknyttet pumper, prioriteres i dette valg. \n\nLad os tage et eksempel for at illustrere dette: Forestil dig, at du har en ingrediens ved navn \'Whisky 08/15\', som er en type Bourbon. Bourbon er en undergruppe af den bredere kategori \'Whisky\'. Indenfor kategorien \'Whisky\' findes også en anden undergruppe kaldet \'Scotch\'. \n\nDu har tilføjet \'Whisky 08/15\' til lageret i din bar. CocktailPi genkender nu, at \'Whisky 08/15\' kan bruges i enhver opskrift, der kræver Bourbon eller Whisky generelt. Det er vigtigt at bemærke, at selvom \'Whisky 08/15\' falder under \'Whisky\'-kategorien, kan den ikke bruges i opskrifter, der specifikt kræver \'Scotch\' eller andre specifikke whiskyer, der ikke er Bourbon.'
         },
+        restriction_levels: {
+          headline: 'Begrænsningsniveauer:',
+          text: 'Begrænsningsniveauer bestemmer, hvilke ingredienser en bruger må bruge. Brugere uden niveau må bruge alt. Jo længere nede et niveau står, jo mere begrænset er det: en ingrediens på et niveau er tilgængelig for brugerne på dette niveau og niveauerne over det, en ingrediens uden niveau for alle. Opskrifter med en utilgængelig ingrediens skjules.'
+        },
         close_btn_label: 'Luk'
+      },
+      restriction_levels: {
+        headline: 'Begrænsningsniveauer'
       },
       ingredient_groups: {
         headline: 'Ingrediensgrupper',
@@ -676,8 +683,10 @@ export default {
           username: 'Brugernavn',
           password: 'Adgangskode',
           role: 'Rolle',
-          locked: 'Låst'
+          locked: 'Låst',
+          restriction_level: 'Begrænsningsniveau'
         },
+        no_restriction_level: 'Ubegrænset',
         default_user: {
           checkbox_local: 'Autologin (lokal)',
           checkbox_remote: 'Autologin (fjernadgang)',
@@ -1166,6 +1175,30 @@ export default {
         group_updated: 'Gruppe opdateret succesfuldt'
       }
     },
+    ingredient_restriction_level_mgmt: {
+      create_btn_label: 'Opret niveau',
+      refresh_btn_label: 'Opdater',
+      level_table: {
+        columns: {
+          level: 'Niveau',
+          actions: 'Handlinger'
+        },
+        move_up_btn_tooltip: 'Flyt op',
+        move_down_btn_tooltip: 'Flyt ned',
+        edit_btn_tooltip: 'Rediger',
+        delete_btn_tooltip: 'Slet'
+      },
+      create_headline: 'Opret niveau',
+      edit_headline: 'Rediger niveau',
+      delete_headline: 'Slet {name}?',
+      move_to_label: 'Flyt brugere og ingredienser til',
+      no_level: 'Intet niveau',
+      notifications: {
+        level_created: 'Niveau oprettet succesfuldt',
+        level_updated: 'Niveau opdateret succesfuldt',
+        level_deleted: 'Niveau slettet succesfuldt'
+      }
+    },
     ingredient_mgmt: {
       create_btn_label: 'Opret ingrediens',
       refresh_btn_label: 'Opdater',
@@ -1204,6 +1237,8 @@ export default {
       }
     },
     ingredient_form: {
+      restriction_level: 'Begrænsningsniveau',
+      no_restriction_level: 'Alle',
       name: 'Navn',
       alc_content: 'Alkoholindhold',
       tab_automated: 'Automatiseret',

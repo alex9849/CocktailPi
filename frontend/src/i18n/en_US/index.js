@@ -347,7 +347,14 @@ export default {
             'or \'Whisky\'. However, it\'s important to note that \'Whisky 08/15\' cannot substitute for recipes that ' +
             'specifically demand \'Scotch\' or other distinct ingredients. '
         },
+        restriction_levels: {
+          headline: 'Restriction levels:',
+          text: 'Restriction levels decide which ingredients a user may use. Users without a level may use everything. The further down a level is, the more restricted it is: an ingredient on a level is available to the users of that level and of the levels above it, an ingredient without a level to everyone. Recipes with an unavailable ingredient are hidden.'
+        },
         close_btn_label: 'Close'
+      },
+      restriction_levels: {
+        headline: 'Restriction levels'
       },
       ingredient_groups: {
         headline: 'Ingredient groups',
@@ -700,8 +707,10 @@ export default {
           username: 'Username',
           password: 'Password',
           role: 'Role',
-          locked: 'Locked'
+          locked: 'Locked',
+          restriction_level: 'Restriction level'
         },
+        no_restriction_level: 'Unrestricted',
         default_user: {
           checkbox_local: 'Autologin (local)',
           checkbox_remote: 'Autologin (remote)',
@@ -1232,6 +1241,30 @@ export default {
         group_updated: 'Group updated successfully'
       }
     },
+    ingredient_restriction_level_mgmt: {
+      create_btn_label: 'Create level',
+      refresh_btn_label: 'Refresh',
+      level_table: {
+        columns: {
+          level: 'Level',
+          actions: 'Actions'
+        },
+        move_up_btn_tooltip: 'Move up',
+        move_down_btn_tooltip: 'Move down',
+        edit_btn_tooltip: 'Edit',
+        delete_btn_tooltip: 'Delete'
+      },
+      create_headline: 'Create level',
+      edit_headline: 'Edit level',
+      delete_headline: 'Delete {name}?',
+      move_to_label: 'Move users and ingredients to',
+      no_level: 'No level',
+      notifications: {
+        level_created: 'Level created successfully',
+        level_updated: 'Level updated successfully',
+        level_deleted: 'Level deleted successfully'
+      }
+    },
     ingredient_mgmt: {
       create_btn_label: 'Create ingredient',
       refresh_btn_label: 'Refresh',
@@ -1270,6 +1303,8 @@ export default {
       }
     },
     ingredient_form: {
+      restriction_level: 'Restriction level',
+      no_restriction_level: 'Everyone',
       name: 'Name',
       alc_content: 'Alcohol content',
       tab_automated: 'Automated',

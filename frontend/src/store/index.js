@@ -3,6 +3,7 @@ import auth from './modules/auth/index.js'
 import cocktailProgress from './modules/cocktailprogress/index.js'
 import pumpLayout from './modules/pumplayout/index.js'
 import category from './modules/category/index.js'
+import ingredientRestrictionLevel from './modules/ingredientRestrictionLevel/index.js'
 import websocket from './modules/websocket/index.js'
 import common from './modules/common/index.js'
 import appearance from '@/store/modules/appearance/index.js'
@@ -16,6 +17,7 @@ const store = createStore({
     cocktailProgress,
     pumpLayout,
     category,
+    ingredientRestrictionLevel,
     websocket,
     appearance,
     updater,

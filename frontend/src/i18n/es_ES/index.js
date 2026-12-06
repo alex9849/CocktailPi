@@ -347,7 +347,14 @@ export default {
             'o \'Whisky\'. Pero ten en cuenta que \'Whisky 08/15\' no puede sustituir a ingredientes en recetas que ' +
             'piden expresamente \'Scotch\' u otros ingredientes distintos. '
         },
+        restriction_levels: {
+          headline: 'Niveles de restricción:',
+          text: 'Los niveles de restricción deciden qué ingredientes puede usar un usuario. Los usuarios sin nivel pueden usar todo. Cuanto más abajo está un nivel, más restringido es: un ingrediente de un nivel está disponible para los usuarios de ese nivel y de los niveles superiores, un ingrediente sin nivel para todos. Las recetas con un ingrediente no disponible se ocultan.'
+        },
         close_btn_label: 'Cerrar'
+      },
+      restriction_levels: {
+        headline: 'Niveles de restricción'
       },
       ingredient_groups: {
         headline: 'Grupos de ingredientes',
@@ -700,8 +707,10 @@ export default {
           username: 'Usuario',
           password: 'Contraseña',
           role: 'Rol',
-          locked: 'Bloqueado'
+          locked: 'Bloqueado',
+          restriction_level: 'Nivel de restricción'
         },
+        no_restriction_level: 'Sin restricción',
         default_user: {
           checkbox_local: 'Autologin (local)',
           checkbox_remote: 'Autologin (remoto)',
@@ -1232,6 +1241,30 @@ export default {
         group_updated: 'Grupo actualizado'
       }
     },
+    ingredient_restriction_level_mgmt: {
+      create_btn_label: 'Crear nivel',
+      refresh_btn_label: 'Actualizar',
+      level_table: {
+        columns: {
+          level: 'Nivel',
+          actions: 'Acciones'
+        },
+        move_up_btn_tooltip: 'Subir',
+        move_down_btn_tooltip: 'Bajar',
+        edit_btn_tooltip: 'Editar',
+        delete_btn_tooltip: 'Eliminar'
+      },
+      create_headline: 'Crear nivel',
+      edit_headline: 'Editar nivel',
+      delete_headline: '¿Eliminar {name}?',
+      move_to_label: 'Mover usuarios e ingredientes a',
+      no_level: 'Sin nivel',
+      notifications: {
+        level_created: 'Nivel creado',
+        level_updated: 'Nivel actualizado',
+        level_deleted: 'Nivel eliminado'
+      }
+    },
     ingredient_mgmt: {
       create_btn_label: 'Crear ingrediente',
       refresh_btn_label: 'Actualizar',
@@ -1270,6 +1303,8 @@ export default {
       }
     },
     ingredient_form: {
+      restriction_level: 'Nivel de restricción',
+      no_restriction_level: 'Todos',
       name: 'Nombre',
       alc_content: 'Graduación',
       tab_automated: 'Automático',

@@ -254,6 +254,12 @@ export default {
           align: 'center'
         },
         {
+          name: 'restrictionLevel',
+          label: this.$t('component.ingredient_form.restriction_level'),
+          field: row => this.getRestrictionLevelName(row.restrictionLevelId) ?? this.$t('component.ingredient_form.no_restriction_level'),
+          align: 'center'
+        },
+        {
           name: 'parentGroup',
           label: this.$t('component.ingredient_mgmt.ingredient_table.columns.parent_group'),
           field: 'parentGroupName',
@@ -294,6 +300,7 @@ export default {
           pumpTimeMultiplier: 1.0,
           alcoholContent: 0,
           bottlePrice: null,
+          restrictionLevelId: null,
           bottleSize: null,
           hasImage: false,
           type: 'automated',
@@ -305,6 +312,7 @@ export default {
           pumpTimeMultiplier: 1.0,
           alcoholContent: 0,
           bottlePrice: null,
+          restrictionLevelId: null,
           bottleSize: null,
           hasImage: false,
           type: 'automated',
@@ -374,6 +382,7 @@ export default {
     },
     fetchAll () {
       this.loading = true
+      this.$store.dispatch('ingredientRestrictionLevel/fetchRestrictionLevels')
       IngredientService.getIngredientsFilter(null, null,
         null, true, null, null, null, null)
         .then(ingredients => {
@@ -404,7 +413,8 @@ export default {
   },
   computed: {
     ...mapGetters({
-      color: 'appearance/getNormalColors'
+      color: 'appearance/getNormalColors',
+      getRestrictionLevelName: 'ingredientRestrictionLevel/getRestrictionLevelName'
     }),
     isEditIngredientNew () {
       return this.editOptions.editIngredient.id === -1
