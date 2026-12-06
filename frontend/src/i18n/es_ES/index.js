@@ -1198,7 +1198,7 @@ export default {
       }
     },
     ingredient_restriction_level_mgmt: {
-      create_btn_label: 'Crear nivel',
+      create_btn_label: 'Añadir nivel',
       refresh_btn_label: 'Actualizar',
       level_table: {
         columns: {
@@ -1214,7 +1214,7 @@ export default {
         delete_btn_tooltip: 'Eliminar',
         higher_is_more_restricted: 'Un nivel más alto está más restringido. Los usuarios pueden usar los ingredientes hasta su nivel.'
       },
-      create_headline: 'Crear nivel',
+      create_headline: 'Añadir nivel',
       edit_headline: 'Editar nivel',
       delete_headline: '¿Eliminar {name}?',
       public: 'Público',

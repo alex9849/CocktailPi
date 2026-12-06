@@ -1145,7 +1145,7 @@ export default {
       }
     },
     ingredient_restriction_level_mgmt: {
-      create_btn_label: 'Stufe erstellen',
+      create_btn_label: 'Stufe hinzufügen',
       refresh_btn_label: 'Aktualisieren',
       level_table: {
         columns: {
@@ -1161,7 +1161,7 @@ export default {
         delete_btn_tooltip: 'Löschen',
         higher_is_more_restricted: 'Eine höhere Stufe ist stärker eingeschränkt. Benutzer dürfen Zutaten bis zu ihrer Stufe verwenden.'
       },
-      create_headline: 'Stufe erstellen',
+      create_headline: 'Stufe hinzufügen',
       edit_headline: 'Stufe bearbeiten',
       delete_headline: '{name} löschen?',
       public: 'Öffentlich',

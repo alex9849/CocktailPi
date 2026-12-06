@@ -1132,7 +1132,7 @@ export default {
       }
     },
     ingredient_restriction_level_mgmt: {
-      create_btn_label: 'Opret niveau',
+      create_btn_label: 'Tilføj niveau',
       refresh_btn_label: 'Opdater',
       level_table: {
         columns: {
@@ -1148,7 +1148,7 @@ export default {
         delete_btn_tooltip: 'Slet',
         higher_is_more_restricted: 'Et højere niveau er mere begrænset. Brugere må bruge ingredienserne op til deres niveau.'
       },
-      create_headline: 'Opret niveau',
+      create_headline: 'Tilføj niveau',
       edit_headline: 'Rediger niveau',
       delete_headline: 'Slet {name}?',
       public: 'Offentlig',
