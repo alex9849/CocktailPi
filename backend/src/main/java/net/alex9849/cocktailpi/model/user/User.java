@@ -13,6 +13,8 @@ public class User implements UserDetails {
     private String username;
     private boolean isAccountNonLocked;
     private ERole role;
+    /** null: no restriction */
+    private Long restrictionLevelId;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
@@ -34,6 +36,14 @@ public class User implements UserDetails {
 
     public String getUsername() {
         return username;
+    }
+
+    public Long getRestrictionLevelId() {
+        return restrictionLevelId;
+    }
+
+    public void setRestrictionLevelId(Long restrictionLevelId) {
+        this.restrictionLevelId = restrictionLevelId;
     }
 
     public String getPassword() {

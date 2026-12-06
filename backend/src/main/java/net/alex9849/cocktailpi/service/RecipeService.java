@@ -56,6 +56,9 @@ public class RecipeService {
     GlassService glassService;
 
     @Autowired
+    IngredientRestrictionLevelService restrictionLevelService;
+
+    @Autowired
     EventModeService eventModeService;
 
 
@@ -78,6 +81,10 @@ public class RecipeService {
         Set<Long> visibleIds = eventModeService.getVisibleRecipeIds();
         if(visibleIds != null) {
             idsToFindSetList.add(visibleIds);
+        }
+        Set<Long> availableIds = restrictionLevelService.getAvailableRecipeIds();
+        if(availableIds != null) {
+            idsToFindSetList.add(availableIds);
         }
 
         if(inCategory != null) {
@@ -141,7 +148,7 @@ public class RecipeService {
 
     public IngredientRecipe getIngredientRecipe(long ingredientId) {
         Ingredient ingredient = ingredientService.getIngredient(ingredientId);
-        if(ingredient == null || eventModeService.isRestricted()) {
+        if(ingredient == null || eventModeService.isRestricted() || !restrictionLevelService.isAvailable(ingredient)) {
             return null;
         }
         return genIngredientRecipe(ingredient);
@@ -181,10 +188,14 @@ public class RecipeService {
         return recipe;
     }
 
-    /** @return null also if the recipe is locked by the event mode */
+    /** @return null also if the recipe is locked by the event mode or the restriction level of the user */
     public Recipe getById(long id) {
         Set<Long> visibleIds = eventModeService.getVisibleRecipeIds();
         if(visibleIds != null && !visibleIds.contains(id)) {
+            return null;
+        }
+        Set<Long> availableIds = restrictionLevelService.getAvailableRecipeIds();
+        if(availableIds != null && !availableIds.contains(id)) {
             return null;
         }
         return recipeRepository.findById(id).orElse(null);

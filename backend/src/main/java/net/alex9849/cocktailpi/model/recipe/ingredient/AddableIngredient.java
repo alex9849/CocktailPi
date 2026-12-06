@@ -6,6 +6,8 @@ public abstract class AddableIngredient extends Ingredient {
 
     private boolean hasImage;
     private Double bottlePrice;
+    /** null: available to everyone */
+    private Long restrictionLevelId;
 
     public int getAlcoholContent() {
         return alcoholContent;
@@ -30,6 +32,14 @@ public abstract class AddableIngredient extends Ingredient {
 
     public void setHasImage(boolean hasImage) {
         this.hasImage = hasImage;
+    }
+
+    public Long getRestrictionLevelId() {
+        return restrictionLevelId;
+    }
+
+    public void setRestrictionLevelId(Long restrictionLevelId) {
+        this.restrictionLevelId = restrictionLevelId;
     }
 
     public Double getBottlePrice() {

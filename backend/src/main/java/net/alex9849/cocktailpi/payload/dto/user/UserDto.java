@@ -18,12 +18,13 @@ public class UserDto {
     public interface AdminLevel { int getAdminLevel(); }
     public interface DefaultUser { Boolean getDefaultUserLocal(); Boolean getDefaultUserRemote(); }
     public interface DefaultUserIdleTimeout { Integer getDefaultUserIdleTimeoutSeconds(); }
+    public interface RestrictionLevelId { Long getRestrictionLevelId(); }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     public static class Request {
         @Getter @Setter @EqualsAndHashCode
         public static class Create implements Username, IsAccountNonLocked, Password, AdminLevel, DefaultUser,
-                DefaultUserIdleTimeout {
+                DefaultUserIdleTimeout, RestrictionLevelId {
             String username;
             boolean isAccountNonLocked;
             String password;
@@ -31,17 +32,19 @@ public class UserDto {
             Boolean defaultUserLocal;
             Boolean defaultUserRemote;
             Integer defaultUserIdleTimeoutSeconds;
+            Long restrictionLevelId;
         }
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
     public static class Response {
         @Getter @Setter @EqualsAndHashCode
-        public static class Detailed implements Id, Username, IsAccountNonLocked, AdminLevel, DefaultUser {
+        public static class Detailed implements Id, Username, IsAccountNonLocked, AdminLevel, DefaultUser, RestrictionLevelId {
             long id;
             String username;
             boolean isAccountNonLocked;
             int adminLevel;
+            Long restrictionLevelId;
             /** Only reported by the user endpoint (null: not included). Also true if the user is locked. */
             @JsonInclude(JsonInclude.Include.NON_NULL)
             Boolean defaultUserLocal;

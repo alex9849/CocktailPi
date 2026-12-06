@@ -31,7 +31,7 @@ public class IngredientRepository extends JdbcDaoSupport {
 
         return getJdbcTemplate().execute((ConnectionCallback<List<Ingredient>>) con -> {
             String stmt = "SELECT id, name, dType, unit, alcohol_content, in_bar, pump_time_multiplier, bottle_size, " +
-                    "bottle_price, parent_group_id, last_update, image IS NOT NULL AS has_image FROM ingredients i WHERE i.id IN (";
+                    "bottle_price, parent_group_id, restriction_level_id, last_update, image IS NOT NULL AS has_image FROM ingredients i WHERE i.id IN (";
             stmt += String.join(",", Arrays.stream(ids).map(x -> "?").collect(Collectors.toList()));
             stmt += ") order by i.name";
 
@@ -102,10 +102,16 @@ public class IngredientRepository extends JdbcDaoSupport {
             } else {
                 pstmt.setNull(10, Types.DOUBLE);
             }
+            if(aIngredient.getRestrictionLevelId() != null) {
+                pstmt.setLong(11, aIngredient.getRestrictionLevelId());
+            } else {
+                pstmt.setNull(11, Types.BIGINT);
+            }
         } else {
             pstmt.setNull(4, Types.INTEGER);
             pstmt.setNull(7, Types.BOOLEAN);
             pstmt.setNull(10, Types.DOUBLE);
+            pstmt.setNull(11, Types.BIGINT);
         }
         if(ingredient instanceof ManualIngredient manualIngredient) {
             pstmt.setString(5, manualIngredient.getUnit().toString());
@@ -152,6 +158,17 @@ public class IngredientRepository extends JdbcDaoSupport {
     }
 
 
+    /** Ingredient groups have no level: they are always contained. */
+    public Set<Long> findIdsAvailableForRestrictionLevel(long restrictionLevelId) {
+        return getJdbcTemplate().execute((ConnectionCallback<Set<Long>>) con -> {
+            PreparedStatement pstmt = con.prepareStatement("SELECT i.id FROM ingredients i " +
+                    "LEFT JOIN ingredient_restriction_level irl ON irl.id = i.restriction_level_id " +
+                    "WHERE irl.position IS NULL OR irl.position >= (SELECT position FROM ingredient_restriction_level WHERE id = ?)");
+            pstmt.setLong(1, restrictionLevelId);
+            return DbUtils.executeGetIdsPstmt(pstmt);
+        });
+    }
+
     public Set<Long> findIdsWithoutParents() {
         return getJdbcTemplate().execute((ConnectionCallback<Set<Long>>) con -> {
             PreparedStatement pstmt = con.prepareStatement("SELECT i.id FROM ingredients i WHERE i.parent_group_id IS NULL");
@@ -179,7 +196,7 @@ public class IngredientRepository extends JdbcDaoSupport {
     public Ingredient create(Ingredient ingredient) {
         return getJdbcTemplate().execute((ConnectionCallback<Ingredient>) con -> {
             PreparedStatement pstmt = con.prepareStatement("INSERT INTO ingredients (dtype, name, normal_name, alcohol_content, " +
-                    "unit, pump_time_multiplier, in_bar, parent_group_id, bottle_size, bottle_price, last_update) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)", Statement.RETURN_GENERATED_KEYS);
+                    "unit, pump_time_multiplier, in_bar, parent_group_id, bottle_size, bottle_price, restriction_level_id, last_update) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)", Statement.RETURN_GENERATED_KEYS);
             setParameters(ingredient, pstmt);
             pstmt.execute();
             ResultSet rs = pstmt.getGeneratedKeys();
@@ -193,9 +210,9 @@ public class IngredientRepository extends JdbcDaoSupport {
     public boolean update(Ingredient ingredient) {
         return Boolean.TRUE.equals(getJdbcTemplate().execute((ConnectionCallback<Boolean>) con -> {
             PreparedStatement pstmt = con.prepareStatement("UPDATE ingredients SET dtype = ?, name = ?, normal_name = ?, alcohol_content = ?, " +
-                    "unit = ?, pump_time_multiplier = ?, in_bar = ?, parent_group_id = ?, bottle_size = ?, bottle_price = ?, last_update = CURRENT_TIMESTAMP WHERE id = ?");
+                    "unit = ?, pump_time_multiplier = ?, in_bar = ?, parent_group_id = ?, bottle_size = ?, bottle_price = ?, restriction_level_id = ?, last_update = CURRENT_TIMESTAMP WHERE id = ?");
             setParameters(ingredient, pstmt);
-            pstmt.setLong(11, ingredient.getId());
+            pstmt.setLong(12, ingredient.getId());
             return pstmt.executeUpdate() != 0;
         }));
     }
@@ -238,6 +255,12 @@ public class IngredientRepository extends JdbcDaoSupport {
             ingredient = new IngredientGroup();
         } else {
             throw new IllegalArgumentException("IngredientType doesn't exist: " + dType);
+        }
+        if(ingredient instanceof AddableIngredient addableIngredient) {
+            addableIngredient.setRestrictionLevelId(resultSet.getLong("restriction_level_id"));
+            if(resultSet.wasNull()) {
+                addableIngredient.setRestrictionLevelId(null);
+            }
         }
         ingredient.setId(resultSet.getLong("id"));
         ingredient.setParentGroupId(resultSet.getLong("parent_group_id"));

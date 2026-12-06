@@ -100,7 +100,7 @@ class FeasibilityFactoryTest {
                 stepIngredient(syrup, 10, false, false)));
 
         FeasibilityFactory factory = new FeasibilityFactory(recipe, order(250, 100), List.of(
-                dcPump(vodka, 700, 1000), dcPump(juice, 700, 1000), dcPump(syrup, 700, 1000)));
+                dcPump(vodka, 700, 1000), dcPump(juice, 700, 1000), dcPump(syrup, 700, 1000)), null);
 
         assertThat(amountsByName(factory)).containsExactlyInAnyOrderEntriesOf(Map.of("Vodka", 60, "Juice", 180, "Syrup", 10));
         assertThat(factory.getFeasibilityReport().getTotalAmountInMl()).isEqualTo(250);
@@ -112,7 +112,7 @@ class FeasibilityFactoryTest {
         AutomatedIngredient juice = automated("Juice");
         Recipe recipe = recipe(step(stepIngredient(vodka, 40), stepIngredient(juice, 120)));
 
-        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(199, 100), List.of());
+        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(199, 100), List.of(), null);
 
         assertThat(factory.getFeasibilityReport().getTotalAmountInMl()).isBetween(199 - 2, 199);
     }
@@ -125,7 +125,7 @@ class FeasibilityFactoryTest {
                 stepIngredient(vodka, 40, true, true),
                 stepIngredient(juice, 120, true, false)));
 
-        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(240, 150), List.of());
+        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(240, 150), List.of(), null);
 
         // vodka boosted to 60 -> 60:120 scaled to 240 ml
         assertThat(amountsByName(factory)).containsExactlyInAnyOrderEntriesOf(Map.of("Vodka", 80, "Juice", 160));
@@ -136,7 +136,7 @@ class FeasibilityFactoryTest {
         AutomatedIngredient juice = automated("Juice");
         Recipe recipe = recipe(step(stepIngredient(juice, 120, true, false)));
 
-        assertThatThrownBy(() -> new FeasibilityFactory(recipe, order(200, 120), List.of()))
+        assertThatThrownBy(() -> new FeasibilityFactory(recipe, order(200, 120), List.of(), null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("not boostable");
     }
@@ -147,7 +147,7 @@ class FeasibilityFactoryTest {
         AutomatedIngredient syrup = automated("Syrup");
         Recipe recipe = recipe(step(stepIngredient(juice, 100, true, false), stepIngredient(syrup, 150, false, false)));
 
-        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(100, 100), List.of());
+        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(100, 100), List.of(), null);
 
         assertThat(amountsByName(factory)).containsEntry("Juice", 0).containsEntry("Syrup", 150);
     }
@@ -159,7 +159,7 @@ class FeasibilityFactoryTest {
         ice.setInBar(true);
         Recipe recipe = recipe(step(stepIngredient(juice, 100), stepIngredient(ice, 3, false, false)));
 
-        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(200, 100), List.of());
+        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(200, 100), List.of(), null);
 
         assertThat(amountsByName(factory)).containsEntry("Juice", 200).containsEntry("Ice", 3);
         assertThat(factory.getFeasibilityReport().getTotalAmountInMl()).isEqualTo(200);
@@ -171,7 +171,7 @@ class FeasibilityFactoryTest {
         AutomatedIngredient vodka = automated("Vodka");
         Recipe recipe = recipe(step(stepIngredient(juice, 100)));
 
-        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(200, 100, additional(vodka, 20)), List.of());
+        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(200, 100, additional(vodka, 20)), List.of(), null);
 
         List<ProductionStep> steps = factory.getFeasibleRecipe().getFeasibleProductionSteps();
         assertThat(steps).hasSize(2);
@@ -188,7 +188,7 @@ class FeasibilityFactoryTest {
         AutomatedIngredient juice = automated("Juice");
         Recipe recipe = recipe(step(stepIngredient(juice, 50, false, false), stepIngredient(juice, 30, false, false)));
 
-        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(80, 100), List.of());
+        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(80, 100), List.of(), null);
 
         assertThat(((AddIngredientsProductionStep) factory.getFeasibleRecipe().getFeasibleProductionSteps().get(0))
                 .getStepIngredients()).singleElement().satisfies(psi -> assertThat(psi.getAmount()).isEqualTo(80));
@@ -205,7 +205,7 @@ class FeasibilityFactoryTest {
         CocktailOrderConfiguration config = order(50, 100);
         config.getProductionStepReplacements().put(rum.getId(), havana);
 
-        FeasibilityFactory factory = new FeasibilityFactory(recipe, config, List.of(dcPump(havana, 500, 1000)));
+        FeasibilityFactory factory = new FeasibilityFactory(recipe, config, List.of(dcPump(havana, 500, 1000)), null);
 
         assertThat(amountsByName(factory)).containsOnlyKeys("Havana");
         assertThat(factory.getFeasibilityReport().getIngredientGroupReplacements()).singleElement()
@@ -221,7 +221,7 @@ class FeasibilityFactoryTest {
         CocktailOrderConfiguration config = order(50, 100);
         config.getProductionStepReplacements().put(rum.getId(), vodka);
 
-        assertThatThrownBy(() -> new FeasibilityFactory(recipe, config, List.of()))
+        assertThatThrownBy(() -> new FeasibilityFactory(recipe, config, List.of(), null))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("can't be replaced");
     }
@@ -236,7 +236,7 @@ class FeasibilityFactoryTest {
         Recipe recipe = recipe(step(stepIngredient(rum, 50, false, false)));
 
         FeasibilityFactory factory = new FeasibilityFactory(recipe, order(50, 100),
-                List.of(dcPump(bacardi, 100, 1000), dcPump(havana, 600, 1000)));
+                List.of(dcPump(bacardi, 100, 1000), dcPump(havana, 600, 1000)), null);
 
         assertThat(amountsByName(factory)).containsOnlyKeys("Havana");
     }
@@ -249,7 +249,7 @@ class FeasibilityFactoryTest {
         IngredientGroup rum = group("Rum", bacardi, captain);
         Recipe recipe = recipe(step(stepIngredient(rum, 50, false, false)));
 
-        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(50, 100), List.of());
+        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(50, 100), List.of(), null);
 
         assertThat(amountsByName(factory)).containsOnlyKeys("Captain");
         assertThat(factory.getFeasibilityReport().isFeasible()).isTrue();
@@ -260,7 +260,7 @@ class FeasibilityFactoryTest {
         IngredientGroup rum = group("Rum", automated("Bacardi"));
         Recipe recipe = recipe(step(stepIngredient(rum, 50, false, false)));
 
-        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(50, 100), List.of());
+        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(50, 100), List.of(), null);
 
         assertThat(factory.getFeasibilityReport().isAllIngredientGroupsReplaced()).isFalse();
         assertThat(factory.getFeasibilityReport().isFeasible()).isFalse();
@@ -275,7 +275,7 @@ class FeasibilityFactoryTest {
         Recipe recipe = recipe(step(stepIngredient(juice, 200, false, false)));
 
         FeasibilityFactory factory = new FeasibilityFactory(recipe, order(200, 100),
-                List.<Pump>of(dcPump(juice, 80, 1000), dcPump(juice, 70, 1000)));
+                List.<Pump>of(dcPump(juice, 80, 1000), dcPump(juice, 70, 1000)), null);
 
         FeasibilityReport.RequiredIngredient required = requiredByName(factory.getFeasibilityReport()).get("Juice");
         assertThat(required.getAmountRequired()).isEqualTo(200);
@@ -289,7 +289,7 @@ class FeasibilityFactoryTest {
         Recipe recipe = recipe(step(stepIngredient(juice, 200, false, false)));
 
         FeasibilityFactory factory = new FeasibilityFactory(recipe, order(200, 100),
-                List.<Pump>of(dcPump(juice, 150, 1000), dcPump(juice, 70, 1000)));
+                List.<Pump>of(dcPump(juice, 150, 1000), dcPump(juice, 70, 1000)), null);
 
         assertThat(requiredByName(factory.getFeasibilityReport()).get("Juice").getAmountMissing()).isZero();
         assertThat(factory.getFeasibilityReport().isFeasible()).isTrue();
@@ -301,7 +301,7 @@ class FeasibilityFactoryTest {
         AutomatedIngredient juice = automated("Juice");
         Recipe recipe = recipe(step(stepIngredient(juice, 100, false, false)));
 
-        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(100, 100), List.of(dcPump(juice, 500, 1000)));
+        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(100, 100), List.of(dcPump(juice, 500, 1000)), null);
 
         assertThat(factory.getFeasibilityReport().isFailNoGlass()).isTrue();
         assertThat(factory.getFeasibilityReport().isFeasible()).isFalse();
@@ -319,7 +319,7 @@ class FeasibilityFactoryTest {
         lime.setInBar(true);
         Recipe recipe = recipe(step(stepIngredient(vodka, 50, false, false), stepIngredient(lime, 2, false, false)));
 
-        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(50, 100), List.of());
+        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(50, 100), List.of(), null);
 
         // 14.00 * 50 / 700 = 1.00, plus 2 * 0.25
         assertThat(factory.getFeasibilityReport().getTotalPrice()).isEqualTo(1.5);
@@ -332,7 +332,7 @@ class FeasibilityFactoryTest {
         AutomatedIngredient juice = automated("Juice");
         Recipe recipe = recipe(step(stepIngredient(vodka, 50, false, false), stepIngredient(juice, 100, false, false)));
 
-        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(150, 100), List.of());
+        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(150, 100), List.of(), null);
 
         assertThat(factory.getFeasibilityReport().getTotalPrice()).isNull();
     }
@@ -345,7 +345,7 @@ class FeasibilityFactoryTest {
         vodka.setBottleSize(0);
         Recipe recipe = recipe(step(stepIngredient(vodka, 50, false, false)));
 
-        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(50, 100), List.of());
+        FeasibilityFactory factory = new FeasibilityFactory(recipe, order(50, 100), List.of(), null);
 
         assertThat(factory.getFeasibilityReport().getTotalPrice()).isNull();
     }
