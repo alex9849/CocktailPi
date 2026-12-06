@@ -62,7 +62,11 @@ test('simple view: recipe tiles render and a cocktail can be ordered and cancell
     await page.goto('/simple/recipe')
     await expect(page.getByRole('heading', { name: 'Recipes' })).toBeVisible()
     await expect(page.getByRole('main').getByText('20th Century', { exact: true })).toBeVisible()
-    await expect(page.getByRole('navigation', { name: 'Pagination' }).first()).toBeVisible()
+    // scrolling down loads more tiles
+    const tiles = page.getByRole('main').locator('.q-card')
+    const loaded = await tiles.count()
+    await page.mouse.wheel(0, 100_000)
+    await expect.poll(() => tiles.count()).toBeGreaterThan(loaded)
 
     // navigate collections -> collection -> recipe tile
     await page.goto('/simple/collection')

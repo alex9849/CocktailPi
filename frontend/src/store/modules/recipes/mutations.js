@@ -17,6 +17,7 @@ export const setPagination = (state, pagination) => {
 export const setApplicableRoute = (state, route) => {
   state.applicableRoute.query = route.query
   state.applicableRoute.name = route.name
+  state.applicableRoute.params = route.params
 }
 
 export const reset = (state) => {
