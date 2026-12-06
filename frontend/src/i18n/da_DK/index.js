@@ -334,7 +334,7 @@ export default {
         },
         restriction_levels: {
           headline: 'Begrænsningsniveauer:',
-          text: 'Begrænsningsniveauer fungerer som adgangsniveauer og bestemmer, hvilke ingredienser en bruger må bruge. Ingredienser uden niveau er ubegrænsede og tilgængelige for alle. En ingrediens på et niveau er kun tilgængelig for brugere på det niveau eller et højere: et højere niveau er mere begrænset. Brugere uden niveau må kun bruge de ubegrænsede ingredienser, administratorer alt. Opskrifter med en utilgængelig ingrediens skjules.'
+          text: 'Begrænsningsniveauer fungerer som adgangsniveauer og bestemmer, hvilke ingredienser en bruger må bruge. Ingredienser på niveauet "Offentlig" er tilgængelige for alle. En ingrediens på et højere niveau er kun tilgængelig for brugere på det niveau eller et højere: et højere niveau er mere begrænset. Brugere på "Offentlig" må kun bruge de offentlige ingredienser, administratorer alt. Opskrifter med en utilgængelig ingrediens skjules.'
         },
         close_btn_label: 'Luk'
       },
@@ -686,7 +686,6 @@ export default {
           locked: 'Låst',
           restriction_level: 'Begrænsningsniveau'
         },
-        no_restriction_level: 'Ubegrænset',
         default_user: {
           checkbox_local: 'Autologin (lokal)',
           checkbox_remote: 'Autologin (fjernadgang)',
@@ -1190,12 +1189,12 @@ export default {
         move_down_btn_tooltip: 'Flyt ned',
         edit_btn_tooltip: 'Rediger',
         delete_btn_tooltip: 'Slet',
-        higher_is_more_restricted: 'Et højere niveau er mere begrænset'
+        higher_is_more_restricted: 'Et højere niveau er mere begrænset. Brugere må bruge ingredienserne op til deres niveau.'
       },
       create_headline: 'Opret niveau',
       edit_headline: 'Rediger niveau',
       delete_headline: 'Slet {name}?',
-      unrestricted: 'Ubegrænset',
+      public: 'Offentlig',
       notifications: {
         level_created: 'Niveau oprettet succesfuldt',
         level_updated: 'Niveau opdateret succesfuldt',
@@ -1241,7 +1240,6 @@ export default {
     },
     ingredient_form: {
       restriction_level: 'Begrænsningsniveau',
-      no_restriction_level: 'Alle',
       name: 'Navn',
       alc_content: 'Alkoholindhold',
       tab_automated: 'Automatiseret',

@@ -33,7 +33,6 @@
     <c-ingredient-restriction-level-select
       :dark="color.cardBodyDark"
       :label="$t('component.ingredient_form.restriction_level')"
-      :none-label="$t('component.ingredient_form.no_restriction_level')"
       :disable="disable"
       hide-bottom-space
       :model-value="modelValue.restrictionLevelId"

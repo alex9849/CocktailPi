@@ -167,7 +167,7 @@ export default {
         {
           name: 'name',
           label: this.$t('component.ingredient_restriction_level_mgmt.level_table.columns.name'),
-          field: level => level.name ?? this.$t('component.ingredient_restriction_level_mgmt.unrestricted'),
+          field: level => level.name ?? this.$t('component.ingredient_restriction_level_mgmt.public'),
           align: 'center'
         },
         {

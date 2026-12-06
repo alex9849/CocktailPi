@@ -359,7 +359,7 @@ export default {
         },
         restriction_levels: {
           headline: 'Einschränkungsstufen:',
-          text: 'Einschränkungsstufen funktionieren wie Freigaben und legen fest, welche Zutaten ein Benutzer verwenden darf. Zutaten ohne Stufe sind uneingeschränkt und für alle verfügbar. Eine Zutat auf einer Stufe ist nur für Benutzer dieser oder einer höheren Stufe verfügbar: Eine höhere Stufe ist stärker eingeschränkt. Benutzer ohne Stufe dürfen nur die uneingeschränkten Zutaten verwenden, Admins alles. Rezepte mit einer nicht verfügbaren Zutat werden ausgeblendet.'
+          text: 'Einschränkungsstufen funktionieren wie Freigaben und legen fest, welche Zutaten ein Benutzer verwenden darf. Zutaten auf der Stufe "Öffentlich" sind für alle verfügbar. Eine Zutat auf einer höheren Stufe ist nur für Benutzer dieser oder einer höheren Stufe verfügbar: Eine höhere Stufe ist stärker eingeschränkt. Benutzer auf "Öffentlich" dürfen nur die öffentlichen Zutaten verwenden, Admins alles. Rezepte mit einer nicht verfügbaren Zutat werden ausgeblendet.'
         },
         close_btn_label: 'Schließen'
       },
@@ -712,7 +712,6 @@ export default {
           locked: 'Gesperrt',
           restriction_level: 'Einschränkungsstufe'
         },
-        no_restriction_level: 'Uneingeschränkt',
         default_user: {
           checkbox_local: 'Autologin (lokal)',
           checkbox_remote: 'Autologin (Fernzugriff)',
@@ -1203,12 +1202,12 @@ export default {
         move_down_btn_tooltip: 'Nach unten',
         edit_btn_tooltip: 'Bearbeiten',
         delete_btn_tooltip: 'Löschen',
-        higher_is_more_restricted: 'Eine höhere Stufe ist eingeschränkter'
+        higher_is_more_restricted: 'Eine höhere Stufe ist stärker eingeschränkt. Benutzer dürfen Zutaten bis zu ihrer Stufe verwenden.'
       },
       create_headline: 'Stufe erstellen',
       edit_headline: 'Stufe bearbeiten',
       delete_headline: '{name} löschen?',
-      unrestricted: 'Uneingeschränkt',
+      public: 'Öffentlich',
       notifications: {
         level_created: 'Stufe erfolgreich erstellt',
         level_updated: 'Stufe erfolgreich aktualisiert',
@@ -1254,7 +1253,6 @@ export default {
     },
     ingredient_form: {
       restriction_level: 'Einschränkungsstufe',
-      no_restriction_level: 'Alle',
       name: 'Name',
       alc_content: 'Alkoholgehalt',
       tab_automated: 'Automatisch',

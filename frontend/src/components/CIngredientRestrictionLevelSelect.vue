@@ -5,7 +5,7 @@
     emit-value
     :model-value="modelValue"
     :options="options"
-    :display-value="modelValue == null ? noneLabel : undefined"
+    :display-value="modelValue == null ? $t('component.ingredient_restriction_level_mgmt.public') : undefined"
     @update:model-value="$emit('update:modelValue', $event)"
   />
 </template>
@@ -19,11 +19,6 @@ export default {
     modelValue: {
       type: Number,
       default: null
-    },
-    // the option for no level (null)
-    noneLabel: {
-      type: String,
-      required: true
     }
   },
   emits: ['update:modelValue'],
@@ -42,7 +37,7 @@ export default {
   computed: {
     options () {
       return this.restrictionLevels
-        .map(level => ({ value: level.id, label: level.name ?? this.noneLabel }))
+        .map(level => ({ value: level.id, label: level.name ?? this.$t('component.ingredient_restriction_level_mgmt.public') }))
     }
   }
 }

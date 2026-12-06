@@ -349,7 +349,7 @@ export default {
         },
         restriction_levels: {
           headline: 'Niveaux de restriction :',
-          text: 'Les niveaux de restriction fonctionnent comme des habilitations et décident quels ingrédients un utilisateur peut utiliser. Les ingrédients sans niveau ne sont pas restreints et sont disponibles pour tous. Un ingrédient sur un niveau n\'est disponible que pour les utilisateurs de ce niveau ou d\'un niveau supérieur : un niveau plus élevé est plus restreint. Les utilisateurs sans niveau ne peuvent utiliser que les ingrédients non restreints, les administrateurs tout. Les recettes avec un ingrédient indisponible sont masquées.'
+          text: 'Les niveaux de restriction fonctionnent comme des habilitations et décident quels ingrédients un utilisateur peut utiliser. Les ingrédients du niveau "Public" sont disponibles pour tous. Un ingrédient d\'un niveau supérieur n\'est disponible que pour les utilisateurs de ce niveau ou d\'un niveau supérieur : un niveau plus élevé est plus restreint. Les utilisateurs au niveau "Public" ne peuvent utiliser que les ingrédients publics, les administrateurs tout. Les recettes avec un ingrédient indisponible sont masquées.'
         },
         close_btn_label: 'Fermer'
       },
@@ -710,7 +710,6 @@ export default {
           locked: 'Bloqué',
           restriction_level: 'Niveau de restriction'
         },
-        no_restriction_level: 'Sans restriction',
         default_user: {
           checkbox_local: 'Connexion auto (locale)',
           checkbox_remote: 'Connexion auto (à distance)',
@@ -1256,12 +1255,12 @@ export default {
         move_down_btn_tooltip: 'Descendre',
         edit_btn_tooltip: 'Modifier',
         delete_btn_tooltip: 'Supprimer',
-        higher_is_more_restricted: 'Un niveau plus élevé est plus restreint'
+        higher_is_more_restricted: 'Un niveau plus élevé est plus restreint. Les utilisateurs peuvent utiliser les ingrédients jusqu\'à leur niveau.'
       },
       create_headline: 'Créer un niveau',
       edit_headline: 'Modifier le niveau',
       delete_headline: 'Supprimer {name} ?',
-      unrestricted: 'Sans restriction',
+      public: 'Public',
       notifications: {
         level_created: 'Niveau créé',
         level_updated: 'Niveau mis à jour',
@@ -1307,7 +1306,6 @@ export default {
     },
     ingredient_form: {
       restriction_level: 'Niveau de restriction',
-      no_restriction_level: 'Tous',
       name: 'Nom',
       alc_content: 'Teneur en alcool',
       tab_automated: 'Automatique',

@@ -258,7 +258,7 @@ export default {
         {
           name: 'restrictionLevel',
           label: this.$t('component.ingredient_form.restriction_level'),
-          field: row => this.restrictionLevels.find(level => level.id === row.restrictionLevelId)?.name ?? this.$t('component.ingredient_form.no_restriction_level'),
+          field: row => this.restrictionLevels.find(level => level.id === row.restrictionLevelId)?.name ?? this.$t('component.ingredient_restriction_level_mgmt.public'),
           align: 'center'
         },
         {

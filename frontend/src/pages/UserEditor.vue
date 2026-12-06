@@ -66,7 +66,6 @@
                   hide-bottom-space
                   :disable="form.loading || form.disable"
                   :label="$t('page.user_editor.form.columns.restriction_level')"
-                  :none-label="$t('page.user_editor.form.no_restriction_level')"
                 />
                 <q-checkbox
                   :dark="color.cardItemGroupDark"

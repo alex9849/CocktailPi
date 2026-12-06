@@ -349,7 +349,7 @@ export default {
         },
         restriction_levels: {
           headline: 'Niveles de restricción:',
-          text: 'Los niveles de restricción funcionan como autorizaciones y deciden qué ingredientes puede usar un usuario. Los ingredientes sin nivel no tienen restricción y están disponibles para todos. Un ingrediente en un nivel solo está disponible para los usuarios de ese nivel o de uno superior: un nivel más alto está más restringido. Los usuarios sin nivel solo pueden usar los ingredientes sin restricción, los administradores todo. Las recetas con un ingrediente no disponible se ocultan.'
+          text: 'Los niveles de restricción funcionan como autorizaciones y deciden qué ingredientes puede usar un usuario. Los ingredientes del nivel "Público" están disponibles para todos. Un ingrediente de un nivel superior solo está disponible para los usuarios de ese nivel o de uno superior: un nivel más alto está más restringido. Los usuarios en "Público" solo pueden usar los ingredientes públicos, los administradores todo. Las recetas con un ingrediente no disponible se ocultan.'
         },
         close_btn_label: 'Cerrar'
       },
@@ -710,7 +710,6 @@ export default {
           locked: 'Bloqueado',
           restriction_level: 'Nivel de restricción'
         },
-        no_restriction_level: 'Sin restricción',
         default_user: {
           checkbox_local: 'Autologin (local)',
           checkbox_remote: 'Autologin (remoto)',
@@ -1256,12 +1255,12 @@ export default {
         move_down_btn_tooltip: 'Bajar',
         edit_btn_tooltip: 'Editar',
         delete_btn_tooltip: 'Eliminar',
-        higher_is_more_restricted: 'Un nivel más alto está más restringido'
+        higher_is_more_restricted: 'Un nivel más alto está más restringido. Los usuarios pueden usar los ingredientes hasta su nivel.'
       },
       create_headline: 'Crear nivel',
       edit_headline: 'Editar nivel',
       delete_headline: '¿Eliminar {name}?',
-      unrestricted: 'Sin restricción',
+      public: 'Público',
       notifications: {
         level_created: 'Nivel creado',
         level_updated: 'Nivel actualizado',
@@ -1307,7 +1306,6 @@ export default {
     },
     ingredient_form: {
       restriction_level: 'Nivel de restricción',
-      no_restriction_level: 'Todos',
       name: 'Nombre',
       alc_content: 'Graduación',
       tab_automated: 'Automático',

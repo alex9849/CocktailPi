@@ -172,7 +172,7 @@ export default {
         { name: 'username', label: this.$t('page.user_mgmt.user_table.columns.username'), field: 'username', align: 'center' },
         { name: 'nonLocked', label: this.$t('page.user_mgmt.user_table.columns.active'), field: 'nonLocked', align: 'center' },
         { name: 'role', label: this.$t('page.user_mgmt.user_table.columns.role'), field: 'role', align: 'center' },
-        { name: 'restrictionLevel', label: this.$t('page.user_editor.form.columns.restriction_level'), field: row => this.restrictionLevels.find(level => level.id === row.restrictionLevelId)?.name ?? this.$t('page.user_editor.form.no_restriction_level'), align: 'center' },
+        { name: 'restrictionLevel', label: this.$t('page.user_editor.form.columns.restriction_level'), field: row => this.restrictionLevels.find(level => level.id === row.restrictionLevelId)?.name ?? this.$t('component.ingredient_restriction_level_mgmt.public'), align: 'center' },
         { name: 'defaultUserLocal', label: this.$t('page.user_mgmt.user_table.columns.default_user_local'), field: 'defaultUserLocal', align: 'center' },
         { name: 'defaultUserRemote', label: this.$t('page.user_mgmt.user_table.columns.default_user_remote'), field: 'defaultUserRemote', align: 'center' },
         { name: 'actions', label: this.$t('page.user_mgmt.user_table.columns.actions'), field: '', align: 'center' }
