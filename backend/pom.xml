@@ -124,7 +124,7 @@
                                 <!-- maintained drop-in replacement for com.jcraft:jsch (same packages) -->
                                 <groupId>com.github.mwiede</groupId>
                                 <artifactId>jsch</artifactId>
-                                <version>2.28.8</version>
+                                <version>2.28.9</version>
                             </dependency>
                             <dependency>
                                 <groupId>org.apache.ant</groupId>
