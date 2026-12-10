@@ -699,6 +699,19 @@ export default {
       abort_btn_label: 'Abort'
     },
     user_editor: {
+      limits: {
+        title: 'Consumption limits',
+        hint: 'Only listed liquids are limited. All other accessible ingredients remain unlimited.',
+        ingredient: 'Ingredient or group',
+        amount: 'Amount',
+        period: 'Period',
+        daily: 'Daily',
+        weekly: 'Weekly',
+        monthly: 'Monthly',
+        add: 'Add limit',
+        remove: 'Remove limit',
+        load_error: 'Could not load ingredients.'
+      },
       headline_edit: 'Edit user',
       headline_profile: 'My profile',
       headline_create: 'Create user',

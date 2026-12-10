@@ -699,6 +699,19 @@ export default {
       abort_btn_label: 'Annuler'
     },
     user_editor: {
+      limits: {
+        title: 'Limites de consommation',
+        hint: 'Seuls les liquides indiqués sont limités. Les autres ingrédients accessibles restent illimités.',
+        ingredient: 'Ingrédient ou groupe',
+        amount: 'Quantité',
+        period: 'Période',
+        daily: 'Quotidien',
+        weekly: 'Hebdomadaire',
+        monthly: 'Mensuel',
+        add: 'Ajouter une limite',
+        remove: 'Supprimer la limite',
+        load_error: 'Impossible de charger les ingrédients.'
+      },
       headline_edit: 'Modifier l’utilisateur',
       headline_profile: 'Mon profil',
       headline_create: 'Créer un utilisateur',

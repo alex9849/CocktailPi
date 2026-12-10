@@ -115,6 +115,13 @@
               </q-card-section>
             </q-card>
           </div>
+          <div v-if="!isProfile" class="col-12">
+            <c-consumption-limits
+              v-model="editUser.consumptionLimits"
+              :dark="color.cardItemGroupDark"
+              :disable="form.loading || form.disable"
+            />
+          </div>
           <div class="col-12">
             <q-card-actions
               v-if="isProfile && !form.profileEdit"
@@ -158,6 +165,7 @@
 </template>
 
 <script>
+import CConsumptionLimits from '@/components/CConsumptionLimits.vue'
 import UserService from '../services/user.service.js'
 import { mapActions, mapGetters } from 'vuex'
 import useVuelidate from '@vuelidate/core'
@@ -168,7 +176,7 @@ import CIngredientRestrictionLevelSelect from '@/components/CIngredientRestricti
 
 export default {
   name: 'UserEditor',
-  components: { CIngredientRestrictionLevelSelect },
+  components: { CIngredientRestrictionLevelSelect, CConsumptionLimits },
   data () {
     return {
       user: {
@@ -185,6 +193,7 @@ export default {
         adminLevel: '',
         accountNonLocked: true,
         restrictionLevelId: null,
+        consumptionLimits: [],
         defaultUserLocal: false,
         defaultUserRemote: false
       },
@@ -220,7 +229,7 @@ export default {
     return vm => {
       vm.user = user
       vm.user.password = ''
-      vm.editUser = user
+      vm.editUser = { ...user, consumptionLimits: user.consumptionLimits ?? [] }
       vm.editUser.password = ''
       vm.form.disable = disableForm
     }
@@ -290,8 +299,11 @@ export default {
       if (this.v.editUser.$invalid) {
         return
       }
-      this.loading = true
+      this.form.loading = true
       const updateUser = Object.assign({}, this.editUser)
+      if (!this.isProfile) {
+        updateUser.consumptionLimits = this.editUser.consumptionLimits.map(({ ingredientId, amountMl, period }) => ({ ingredientId, amountMl, period }))
+      }
       if (!this.isProfile) {
         updateUser.defaultUserIdleTimeoutSeconds = this.isDefaultUser ? this.idleTimeoutSeconds : null
       }
@@ -351,10 +363,10 @@ export default {
       }
 
       promise.catch(error => {
-        this.error = error.response.data.message
+        this.form.error = error.response?.data?.message ?? error.message
       })
         .finally(() => {
-          this.loading = false
+          this.form.loading = false
           if (this.isProfile) {
             this.form.disable = true
           }

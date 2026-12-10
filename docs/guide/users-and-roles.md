@@ -86,3 +86,25 @@ If a reverse proxy runs on the Pi, every request looks local. Read
 **Administration → Users → Login with password only** hides the username field on the login page:
 users log in with their password alone. This is handy on a touchscreen. Make sure every user has a
 different password: if a password matches several users, CocktailPi logs in the one with the highest role.
+
+## Consumption limits
+
+An administrator can add optional consumption limits in the create/edit user form. Each row selects a
+liquid ingredient or ingredient group, a quantity, and a daily, weekly or monthly period. Ingredients
+without a limit remain unlimited, subject to the user's existing role and ingredient restriction level.
+Limits apply to administrators too if configured. When ingredient and group limits overlap, both must
+have enough remaining allowance. Nested groups include their liquid descendants.
+
+The machine stores whole millilitres. A US fluid ounce input is converted and rounded down to the
+nearest whole millilitre. Daily periods begin at local midnight, weekly periods on Monday, monthly
+periods on the first day of the month. The machine's time zone is used; unused allowances do not carry over.
+
+Before production, the server checks the final ingredient amounts (including glass size, substitutions
+and extras) and rejects orders that exceed a limit. Completed and cancelled orders count their recorded
+dispensed quantities, attributed to the ordering account and order start time. An interrupted order without
+a terminal history record conservatively counts its reserved amount until its period expires. Manually
+added liquid is measured by the recipe's confirmed manual quantities, not actual ingestion.
+
+Existing history is included in current-period totals. Group limits use current liquid group membership.
+Removing a limit removes that restriction; deleting an ingredient or a user removes its associated
+limit records. Stage 1 does not add a pending order queue or a remaining-allowance dashboard.

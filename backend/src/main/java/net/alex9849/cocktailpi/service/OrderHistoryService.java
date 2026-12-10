@@ -56,6 +56,15 @@ public class OrderHistoryService {
         orderHistoryRepository.create(entry, dispensedAmountByIngredientId);
     }
 
+    @Autowired
+    private ConsumptionLimitService consumptionLimitService;
+
+    public void recordReserved(User user, Recipe recipe, CocktailOrderConfiguration orderConfig, FeasibilityReport report,
+                               CocktailProgress.State state, long orderedAt, Map<Long, Integer> dispensed, String token) {
+        record(user, recipe, orderConfig, report, state, orderedAt, dispensed);
+        consumptionLimitService.release(token);
+    }
+
     /** During the event mode only of the orders of recipes on the menu, like the history */
     public OrderStatistics getStatistics(long from, long to) {
         Long menuCollectionId = menuCollectionId();
