@@ -675,6 +675,19 @@ export default {
       abort_btn_label: 'Afbryd'
     },
     user_editor: {
+      limits: {
+        title: 'Forbrugsgrænser',
+        hint: 'Kun angivne væsker begrænses. Andre tilgængelige ingredienser er ubegrænsede.',
+        ingredient: 'Ingrediens eller gruppe',
+        amount: 'Mængde',
+        period: 'Periode',
+        daily: 'Dagligt',
+        weekly: 'Ugentligt',
+        monthly: 'Månedligt',
+        add: 'Tilføj grænse',
+        remove: 'Fjern grænse',
+        load_error: 'Ingredienser kunne ikke indlæses.'
+      },
       headline_edit: 'Rediger bruger',
       headline_profile: 'Min profil',
       headline_create: 'Opret bruger',

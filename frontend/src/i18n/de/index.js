@@ -701,6 +701,19 @@ export default {
       abort_btn_label: 'Abbrechen'
     },
     user_editor: {
+      limits: {
+        title: 'Verbrauchslimits',
+        hint: 'Nur aufgeführte Flüssigkeiten sind begrenzt. Alle anderen verfügbaren Zutaten bleiben unbegrenzt.',
+        ingredient: 'Zutat oder Gruppe',
+        amount: 'Menge',
+        period: 'Zeitraum',
+        daily: 'Täglich',
+        weekly: 'Wöchentlich',
+        monthly: 'Monatlich',
+        add: 'Limit hinzufügen',
+        remove: 'Limit entfernen',
+        load_error: 'Zutaten konnten nicht geladen werden.'
+      },
       headline_edit: 'Benutzer bearbeiten',
       headline_profile: 'Mein Profil',
       headline_create: 'Benutzer erstellen',

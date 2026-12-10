@@ -16,6 +16,8 @@ import net.alex9849.cocktailpi.payload.dto.cocktail.CocktailOrderConfigurationDt
 import net.alex9849.cocktailpi.payload.dto.cocktail.FeasibilityReportDto;
 import net.alex9849.cocktailpi.payload.dto.system.settings.PowerLimitSettingsDto;
 import net.alex9849.cocktailpi.service.EventService;
+import net.alex9849.cocktailpi.service.ConsumptionLimitService;
+import org.springframework.transaction.annotation.Propagation;
 import net.alex9849.cocktailpi.service.GlassService;
 import net.alex9849.cocktailpi.service.IngredientRestrictionLevelService;
 import net.alex9849.cocktailpi.service.IngredientService;
@@ -69,6 +71,10 @@ public class CocktailOrderService {
     private IngredientRestrictionLevelService restrictionLevelService;
 
 
+    @Autowired
+    private ConsumptionLimitService consumptionLimitService;
+
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public synchronized void orderCocktail(User user, Recipe recipe, CocktailOrderConfiguration orderConfiguration, Runnable onFinishCallback) {
         if(this.cocktailFactory != null) {
             throw new IllegalArgumentException("A cocktail is already being fabricated!");
@@ -87,6 +93,7 @@ public class CocktailOrderService {
             powerLimit = powerLimitSettings.getLimit();
         }
         long orderedAt = System.currentTimeMillis();
+        String reservation = consumptionLimitService.reserve(user.getId(), report, orderedAt);
         CocktailFactory cocktailFactory = new CocktailFactory(feasibilityFactory.getFeasibleRecipe(), user,
                 new HashSet<>(pumpDataService.getAllCompletedPumps()), powerLimit, this::onRequestPumpPersist)
                 .subscribeProgress(this::onCocktailProgressSubscriptionChange)
@@ -94,8 +101,8 @@ public class CocktailOrderService {
                     switch (progess.getState()) {
                         case FINISHED, CANCELLED, ERROR -> {
                             onFinishCallback.run();
-                            orderHistoryService.record(user, recipe, orderConfiguration, report, progess.getState(), orderedAt,
-                                    this.cocktailFactory.getDispensedAmountByIngredientId());
+                            orderHistoryService.recordReserved(user, recipe, orderConfiguration, report, progess.getState(), orderedAt,
+                                    this.cocktailFactory.getDispensedAmountByIngredientId(), reservation);
                         }
                     }
                 });

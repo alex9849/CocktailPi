@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
+import java.util.List;
+import net.alex9849.cocktailpi.model.user.ConsumptionLimit;
 import net.alex9849.cocktailpi.model.user.User;
 import org.springframework.beans.BeanUtils;
 
@@ -33,6 +35,7 @@ public class UserDto {
             Boolean defaultUserRemote;
             Integer defaultUserIdleTimeoutSeconds;
             Long restrictionLevelId;
+            List<ConsumptionLimit> consumptionLimits;
         }
     }
 
@@ -45,6 +48,7 @@ public class UserDto {
             boolean isAccountNonLocked;
             int adminLevel;
             Long restrictionLevelId;
+            List<ConsumptionLimit> consumptionLimits;
             /** Only reported by the user endpoint (null: not included). Also true if the user is locked. */
             @JsonInclude(JsonInclude.Include.NON_NULL)
             Boolean defaultUserLocal;

@@ -1,6 +1,8 @@
 package net.alex9849.cocktailpi.endpoints;
 
 import jakarta.validation.Valid;
+import net.alex9849.cocktailpi.service.ConsumptionLimitService;
+import org.springframework.transaction.annotation.Transactional;
 import net.alex9849.cocktailpi.model.user.ERole;
 import net.alex9849.cocktailpi.model.user.User;
 import net.alex9849.cocktailpi.payload.dto.user.UserDto;
@@ -27,13 +29,19 @@ public class UserEndpoint {
     UserService userService;
 
 
+    @Autowired
+    ConsumptionLimitService consumptionLimitService;
+
     private UserDto.Response.Detailed toDto(User user) {
-        return new UserDto.Response.Detailed(user, userService.isDefaultUser(user, DefaultUserService.Origin.LOCAL),
+        UserDto.Response.Detailed dto = new UserDto.Response.Detailed(user, userService.isDefaultUser(user, DefaultUserService.Origin.LOCAL),
                 userService.isDefaultUser(user, DefaultUserService.Origin.REMOTE));
+        dto.setConsumptionLimits(consumptionLimitService.get(user.getId()));
+        return dto;
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
     @RequestMapping(value = "", method = RequestMethod.POST)
+    @Transactional
     public ResponseEntity<Object> createUser(@Valid @RequestBody UserDto.Request.Create createUser, UriComponentsBuilder uriBuilder) {
         User user = userService.fromDto(createUser);
         user.setAuthority(userService.toRole(createUser.getAdminLevel()));
@@ -47,6 +55,7 @@ public class UserEndpoint {
 
         user = userService.createUser(user, createUser.getDefaultUserLocal(), createUser.getDefaultUserRemote(),
                 createUser.getDefaultUserIdleTimeoutSeconds());
+        consumptionLimitService.replace(user.getId(), createUser.getConsumptionLimits());
         UriComponents uriComponents = uriBuilder.path("/api/user/{id}").buildAndExpand(user.getId());
         return ResponseEntity.created(uriComponents.toUri()).build();
     }
@@ -54,6 +63,7 @@ public class UserEndpoint {
     // A password-less session (default user) may only edit its own profile if the user may manage other users
     @PreAuthorize("hasAuthority('ADMIN') or !hasAuthority('DEFAULT_USER_SESSION')")
     @RequestMapping(value = {"{id}", "current"}, method = RequestMethod.PUT)
+    @Transactional
     public ResponseEntity<?> updateUser(@PathVariable(value = "id", required = false) Long userId, @Valid @RequestBody UpdateUserRequest updateUserRequest) {
         User principal = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         ERole authority = principal.getAuthority();
@@ -97,8 +107,10 @@ public class UserEndpoint {
             return ResponseEntity.ok(toDto(userService.updateUser(updateUser, updateUserRequest.isUpdatePassword(),
                     null, null, null)));
         }
-        return ResponseEntity.ok(toDto(userService.updateUser(updateUser, updateUserRequest.isUpdatePassword(),
-                dto.getDefaultUserLocal(), dto.getDefaultUserRemote(), dto.getDefaultUserIdleTimeoutSeconds())));
+        User updated = userService.updateUser(updateUser, updateUserRequest.isUpdatePassword(),
+                dto.getDefaultUserLocal(), dto.getDefaultUserRemote(), dto.getDefaultUserIdleTimeoutSeconds());
+        consumptionLimitService.replace(updated.getId(), dto.getConsumptionLimits());
+        return ResponseEntity.ok(toDto(updated));
     }
 
 

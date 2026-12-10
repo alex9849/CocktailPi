@@ -699,6 +699,19 @@ export default {
       abort_btn_label: 'Cancelar'
     },
     user_editor: {
+      limits: {
+        title: 'Límites de consumo',
+        hint: 'Solo se limitan los líquidos indicados. Los demás ingredientes disponibles no tienen límite.',
+        ingredient: 'Ingrediente o grupo',
+        amount: 'Cantidad',
+        period: 'Período',
+        daily: 'Diario',
+        weekly: 'Semanal',
+        monthly: 'Mensual',
+        add: 'Añadir límite',
+        remove: 'Eliminar límite',
+        load_error: 'No se pudieron cargar los ingredientes.'
+      },
       headline_edit: 'Editar usuario',
       headline_profile: 'Mi perfil',
       headline_create: 'Crear usuario',
